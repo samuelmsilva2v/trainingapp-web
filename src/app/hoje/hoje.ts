@@ -188,6 +188,9 @@ export class HojeTela implements OnInit {
     this.api.hoje().subscribe({
       next: hoje => {
         this.hoje.set(hoje);
+        // O app reaberto não tem a sessão no store: retomá-la já aqui faz a notificação fixa do treino voltar.
+        const sessao = hoje.sessaoEmAndamento;
+        if (sessao && this.store.sessao()?.id !== sessao.id) this.store.retomar(sessao);
         this.carregando.set(false);
       },
       error: e => {
@@ -229,7 +232,7 @@ export class HojeTela implements OnInit {
   protected continuar(): void {
     const sessao = this.hoje()?.sessaoEmAndamento;
     if (!sessao) return;
-    if (this.store.sessao()?.id !== sessao.id) this.store.retomar(sessao);
+    if (this.store.sessao()?.id !== sessao.id) this.store.retomar(sessao); // já retomada ao carregar; aqui por garantia
     this.roteador.navigate(['/treino']);
   }
 

@@ -142,7 +142,12 @@ export class TreinoStore {
   gravarTela(tela: TelaTreino): void {
     const local = lerLocal();
     if (local && local.sessao.id === this.sessao()?.id) gravarLocal({ ...local, tela });
+    const sessaoId = this.sessao()?.id;
+    if (sessaoId) this.telaAtual.set({ sessaoId, tela });
   }
+
+  /** O mesmo que `gravarTela` guarda, como signal: a notificação fixa do treino acompanha o exercício e o descanso. */
+  readonly telaAtual = signal<{ sessaoId: string; tela: TelaTreino } | null>(null);
 
   /** Cria a sessão a partir do próximo dia da rotação, com as reps e cargas do último treino de cada exercício, e a grava na API. */
   async iniciar(planoId: string, planoNome: string, dia: DiaHoje): Promise<void> {

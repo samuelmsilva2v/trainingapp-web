@@ -5,6 +5,7 @@ import { kg } from '../core/formatos';
 import { salvarNoPlanoLigado, salvarSalvarNoPlano } from '../core/plano-da-sessao';
 import { ConfigLembrete, lerLembrete, salvarLembrete } from '../core/lembrete';
 import { avisoDescansoLigado, salvarAvisoDescanso } from '../core/android';
+import { notificacaoTreinoLigada, salvarNotificacaoTreino } from '../core/notificacao-treino';
 
 /** Opções de treino, todas guardadas no aparelho (sem API): na tela de Configurações e na folha do treino em andamento. */
 @Component({
@@ -22,6 +23,7 @@ export class OpcoesTreino {
   protected readonly salvarNoPlano = signal(salvarNoPlanoLigado());
   protected readonly lembrete = signal<ConfigLembrete>(lerLembrete());
   protected readonly avisoDescanso = signal(avisoDescansoLigado());
+  protected readonly notificacaoTreino = notificacaoTreinoLigada;
   protected readonly diasDaSemana = [
     { valor: 0, letra: 'D', nome: 'Domingo' },
     { valor: 1, letra: 'S', nome: 'Segunda' },
@@ -46,6 +48,11 @@ export class OpcoesTreino {
   protected alternarAvisoDescanso(): void {
     this.avisoDescanso.update(ligado => !ligado);
     salvarAvisoDescanso(this.avisoDescanso());
+  }
+
+  /** Notificação fixa do treino: some ou volta na hora (ver notificacao-treino.ts). */
+  protected alternarNotificacaoTreino(): void {
+    salvarNotificacaoTreino(!this.notificacaoTreino());
   }
 
   /** Lembrete de treino: reagendado a cada mudança. */

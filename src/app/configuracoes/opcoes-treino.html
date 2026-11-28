@@ -40,6 +40,15 @@
       <p class="suave dica">Notificação quando o descanso entre séries acaba, mesmo com a tela bloqueada. Desligado, o fim do descanso fica só no cronômetro do treino.</p>
     </div>
 
+    <div class="bloco">
+      <label class="alternar">
+        <input type="checkbox" role="switch" [checked]="notificacaoTreino()" (change)="alternarNotificacaoTreino()" />
+        <span class="trilho" aria-hidden="true"></span>
+        <span class="legenda">Treino em andamento</span>
+      </label>
+      <p class="suave dica">Notificação fixa com o tempo do treino enquanto ele está rolando; no descanso, a contagem regressiva.</p>
+    </div>
+
     @if (comLembrete()) {
       <div class="bloco">
         <label class="alternar">

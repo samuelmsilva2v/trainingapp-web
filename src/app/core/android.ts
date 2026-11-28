@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, Injector, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
@@ -12,6 +12,7 @@ import { buscarAtualizacao } from './atualizacao';
 import { NO_APP } from './cofre';
 import { guardar, lerArmazenado } from './armazenamento';
 import { CANAL_LEMBRETE, reagendarLembretes } from './lembrete';
+import { ligarNotificacaoDoTreino } from './notificacao-treino';
 
 /** Onde o voltar do sistema fecha o app: a tela inicial de quem está logado e a de quem não está. */
 const SAIDAS = ['/hoje', '/entrar'];
@@ -24,6 +25,7 @@ export class IntegracaoAndroid {
   private readonly router = inject(Router);
   private readonly dialogo = inject(MatDialog);
   private readonly aviso = inject(MatSnackBar);
+  private readonly injector = inject(Injector);
 
   iniciar(): void {
     void App.addListener('backButton', ({ canGoBack }) => this.voltar(canGoBack));
@@ -41,6 +43,7 @@ export class IntegracaoAndroid {
         if (agora !== antes) void reagendarLembretes();
       });
     });
+    ligarNotificacaoDoTreino(this.injector);
     void this.avisarAtualizacao();
   }
 
