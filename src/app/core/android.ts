@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 import { App } from '@capacitor/app';
@@ -7,6 +8,7 @@ import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Share } from '@capacitor/share';
 import { alarmeExato, conferirAlarmeExato } from './alarme-exato';
+import { buscarAtualizacao } from './atualizacao';
 import { NO_APP } from './cofre';
 import { guardar, lerArmazenado } from './armazenamento';
 import { CANAL_LEMBRETE, reagendarLembretes } from './lembrete';
@@ -21,6 +23,7 @@ const ABAS = ['/planos', '/historico', '/perfil'];
 export class IntegracaoAndroid {
   private readonly router = inject(Router);
   private readonly dialogo = inject(MatDialog);
+  private readonly aviso = inject(MatSnackBar);
 
   iniciar(): void {
     void App.addListener('backButton', ({ canGoBack }) => this.voltar(canGoBack));
@@ -38,6 +41,16 @@ export class IntegracaoAndroid {
         if (agora !== antes) void reagendarLembretes();
       });
     });
+    void this.avisarAtualizacao();
+  }
+
+  /** Uma vez por abertura: se há APK mais novo no GitHub Release, oferece baixar (o Android pede para confirmar a instalação). */
+  private async avisarAtualizacao(): Promise<void> {
+    const nova = await buscarAtualizacao((await App.getInfo()).version);
+    if (!nova) return;
+    this.aviso.open(`Nova versão ${nova.versao} disponível`, 'Baixar', { duration: 15000 })
+      // Fora do host do app, o Capacitor abre o link no navegador do sistema, que baixa o APK.
+      .onAction().subscribe(() => window.open(nova.url, '_blank'));
   }
 
   /** À parte para os testes espiarem: mock de módulo do Capacitor falhava às vezes no CI (ordem dos arquivos). */
