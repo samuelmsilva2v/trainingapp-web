@@ -1,5 +1,25 @@
 import { Anterior, Exercicio, ExercicioLocal, SerieLocal, TipoSerie } from './modelos';
-import { blocos, cargaDoDrop, ehPesoCorporal, repsDoDrop, totalSeries } from './series';
+import { META_PADRAO, blocos, cargaDoDrop, ehPesoCorporal, repsDoDrop, totalSeries } from './series';
+
+/**
+ * Exercício adicionado no treino: as metas padrão do editor (3 × 8–12, 90 s, sem carga alvo) e, daí em diante, as
+ * mesmas regras da troca (cargas do último treino do exercício, drop-set da folha). Sem item do plano de origem.
+ */
+export function exercicioAdicionado(
+  id: string,
+  novo: Exercicio,
+  config: ConfigTroca,
+  anterior: Anterior | undefined,
+  novaSerie: (reps: number | null, carga: number | null, tipo: TipoSerie) => SerieLocal,
+): ExercicioLocal {
+  const base: ExercicioLocal = {
+    id, exercicioId: novo.id, nome: novo.nome, grupoMuscular: novo.grupoMuscular, equipamento: novo.equipamento,
+    metaSeries: META_PADRAO.series, metaRepsMin: META_PADRAO.repsMin, metaRepsMax: META_PADRAO.repsMax, metaCarga: null,
+    metaDescansoSegundos: META_PADRAO.descansoSegundos, metaDrops: 0, posicaoPlano: null,
+    series: Array.from({ length: META_PADRAO.series }, () => novaSerie(null, null, 'NORMAL')),
+  };
+  return trocarExercicio(base, novo, config, anterior, novaSerie);
+}
 
 /** Como o exercício novo entra: drops = 0 é série normal; com drop-set, `reps` são as da primeira etapa. */
 export interface ConfigTroca {

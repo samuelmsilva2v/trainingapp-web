@@ -11,7 +11,7 @@ import { Carregando } from '../../compartilhado/carregando';
 import { DiaPlano, Exercicio, ItemPlano, Objetivo, Plano, PlanoRequest } from '../../core/modelos';
 import { OBJETIVOS, rotuloEquipamento, rotuloGrupo } from '../../core/rotulos';
 import { lerPassoCarga, limparCarga, passoCarga } from '../../core/carga';
-import { MAX_DROPS, ehPesoCorporal, repsDoDrop } from '../../core/series';
+import { MAX_DROPS, META_PADRAO, ehPesoCorporal, repsDoDrop } from '../../core/series';
 import { ConfirmarDialogo } from '../../compartilhado/confirmar-dialogo';
 import { NovoExercicio } from '../novo-exercicio/novo-exercicio';
 import { DadosSeletor, SeletorExercicio } from '../seletor-exercicio/seletor-exercicio';
@@ -214,11 +214,8 @@ export class PlanoEditor implements OnInit {
       exercicioNome: exercicio.nome,
       grupoMuscular: exercicio.grupoMuscular,
       equipamento: exercicio.equipamento,
-      series: 3,
-      repsMin: 8,
-      repsMax: 12,
+      ...META_PADRAO,
       cargaAlvo: null,
-      descansoSegundos: 90,
     };
     this.atualizarDia(this.diaAtivo(), d => ({ ...d, exercicios: [...d.exercicios, item] }));
   }

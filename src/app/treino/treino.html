@@ -30,8 +30,8 @@
       </div>
       <div class="hud-acoes">
         <!-- Sem série feita, o destaque cheio fica para o check da série atual. -->
-        <button type="button" class="btn finalizar" [class.btn-primario]="store.seriesConcluidas() > 0"
-                [class.btn-secundario]="store.seriesConcluidas() === 0" (click)="abrirResumo()">
+        <!-- Sempre discreto: o destaque de encerrar é a barra de baixo. -->
+        <button type="button" class="btn btn-secundario finalizar" (click)="abrirResumo()">
           Finalizar <span class="icone" aria-hidden="true">flag</span>
         </button>
         <button type="button" class="abandonar" aria-label="Abandonar treino" (click)="abandonar()">
@@ -43,7 +43,10 @@
     @if (exercicio(); as ex) {
       <section class="cartao-ex">
         <div class="cartao-topo">
-          <span class="badge-ex">Exercício {{ indice() + 1 }} de {{ s.exercicios.length }}</span>
+          <button type="button" class="badge-ex" [attr.aria-label]="'Exercício ' + (indice() + 1) + ' de ' + s.exercicios.length + ': ver os exercícios do treino'"
+                  (click)="abrirLista()">
+            Exercício {{ indice() + 1 }} de {{ s.exercicios.length }} <span class="icone" aria-hidden="true">expand_more</span>
+          </button>
           <div class="navegar">
             <button type="button" aria-label="Exercício anterior" [disabled]="indice() === 0" (click)="irPara(-1)">
               <span class="icone" aria-hidden="true">chevron_left</span>
@@ -62,12 +65,24 @@
               <p class="ex-sub">{{ rotuloGrupo(ex.grupoMuscular) }} · {{ rotuloEquipamento(ex.equipamento) }}</p>
             }
           </div>
-          <!-- Só antes da primeira série concluída; vale nesta sessão (ao concluir, pode ir para o plano). -->
-          @if (podeTrocar()) {
-            <button type="button" class="btn-icone trocar" aria-label="Trocar exercício" title="Trocar exercício" (click)="trocarExercicio()">
-              <span class="icone" aria-hidden="true">find_replace</span>
+          <button type="button" class="btn-icone" aria-label="Opções do exercício" [matMenuTriggerFor]="opcoes">
+            <span class="icone" aria-hidden="true">more_vert</span>
+          </button>
+          <!-- Trocar e remover só antes da primeira série concluída; tudo vale nesta sessão (ao concluir, pode ir para o plano). -->
+          <mat-menu #opcoes="matMenu" xPosition="before" class="menu-exercicio">
+            <button mat-menu-item [disabled]="!podeTrocar()" (click)="trocarExercicio()">
+              <span class="icone" aria-hidden="true">find_replace</span> Trocar exercício
             </button>
-          }
+            <button mat-menu-item (click)="adicionarExercicio()">
+              <span class="icone" aria-hidden="true">add</span> Adicionar depois deste
+            </button>
+            <button mat-menu-item (click)="abrirLista()">
+              <span class="icone" aria-hidden="true">reorder</span> Reordenar exercícios
+            </button>
+            <button mat-menu-item class="perigo" [disabled]="!podeTrocar()" (click)="removerAtual()">
+              <span class="icone" aria-hidden="true">delete</span> Remover do treino
+            </button>
+          </mat-menu>
         </div>
         <div class="fotos">
           @for (foto of ex.imagens ?? []; track foto) {
@@ -199,6 +214,15 @@
       <p class="vazio suave">Este treino não tem exercícios.</p>
     }
   </div>
+
+  <!-- O descanso ocupa o lugar da barra enquanto corre; aí dá para finalizar pelo topo. -->
+  @if (!descansoRestante() && s.exercicios.length > 0) {
+    <div class="barra-fim">
+      <button type="button" class="btn" [class.btn-primario]="completo()" [class.btn-secundario]="!completo()" (click)="abrirResumo()">
+        <span class="icone" aria-hidden="true">flag</span> Finalizar treino
+      </button>
+    </div>
+  }
 
   @if (descansoRestante(); as restante) {
     <aside class="descanso" role="timer" aria-label="Descanso" [style.--decorrido]="100 - descansoProgresso()">

@@ -6,8 +6,10 @@ import { ConfigTroca } from '../core/troca';
 
 export interface DadosTroca {
   exercicio: Exercicio;
-  /** Nome do exercício que sai, para a folha dizer o que está sendo trocado. */
+  /** Nome do exercício que sai (ou, ao adicionar, o que fica antes do novo), para a folha dizer o que acontece. */
   original: string;
+  /** Adicionar o exercício depois do atual, em vez de trocar. */
+  adicionar?: boolean;
   /** Reps iniciais da 1ª etapa se o drop-set for ligado (as mínimas do exercício original). */
   reps: number;
 }

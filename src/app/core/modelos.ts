@@ -136,6 +136,8 @@ export interface ExercicioLocal {
   metaDescansoSegundos: number | null;
   /** Snapshot dos drops planejados em cada série. */
   metaDrops?: number;
+  /** Item do dia do plano de onde veio (0, 1, 2...); null = adicionado no treino; ausente em sessão de antes do campo. */
+  posicaoPlano?: number | null;
   series: SerieLocal[];
   /** Só a API preenche: XP das séries concluídas deste exercício. */
   xp?: number;

@@ -185,3 +185,72 @@ describe('Treino: reabrir no meio do treino (web#62)', () => {
     expect(store.lerTela()).toEqual({ indice: 1, descanso: null });
   });
 });
+
+describe('Treino: lista de exercícios e barra de finalizar', () => {
+  let fixture: ComponentFixture<Treino>;
+  const doisExercicios = (): SessaoLocal => {
+    const s = sessao();
+    const [a] = s.exercicios;
+    return { ...s, exercicios: [{ ...a, posicaoPlano: 0 }, { ...a, id: 'e2', exercicioId: 'x2', nome: 'Remada', posicaoPlano: 1, series: [{ id: 'r2', reps: 8, carga: 40, concluida: false }] }] };
+  };
+
+  function abrir(s: SessaoLocal): HTMLElement {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: SessoesApi, useValue: { anteriores: () => of([]), salvar: (x: SessaoLocal) => of(x), obter: () => of(null) } },
+      ],
+    });
+    TestBed.inject(TreinoStore).retomar(s);
+    fixture = TestBed.createComponent(Treino);
+    fixture.detectChanges();
+    return fixture.nativeElement;
+  }
+  /** O afterClosed do diálogo só sai depois da animação de fechar. */
+  async function atualizar() {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise(r => setTimeout(r, 200));
+    fixture.detectChanges();
+  }
+  afterEach(() => TestBed.inject(MatDialog).closeAll());
+
+  it('barra secundária com série pendente; concluir a última abre o resumo sozinho e a barra fica em destaque', async () => {
+    const tela = abrir(sessao());
+    expect(tela.querySelector('.barra-fim .btn')?.classList).toContain('btn-secundario');
+    expect(tela.querySelector('.finalizar')?.classList).toContain('btn-secundario');
+
+    tela.querySelector<HTMLButtonElement>('.check[data-serie="0"]')!.click();
+    await atualizar();
+    expect(tela.querySelector('[aria-label="Resumo da sessão"]')).not.toBeNull();
+    expect(tela.querySelector('.barra-fim .btn')?.classList).toContain('btn-primario');
+    expect(tela.querySelector('.finalizar')?.classList).toContain('btn-secundario');
+  });
+
+  it('o badge abre a lista; remover pede confirmação e tira o exercício do treino', async () => {
+    const tela = abrir(doisExercicios());
+    tela.querySelector<HTMLButtonElement>('.badge-ex')!.click();
+    await atualizar();
+    const folha = document.querySelector('app-exercicios-treino')!;
+    expect([...folha.querySelectorAll('.nome')].map(n => n.textContent?.trim())).toEqual(['1. Supino', '2. Remada']);
+
+    folha.querySelector<HTMLButtonElement>('[aria-label="Remover Remada"]')!.click();
+    await atualizar();
+    const confirmar = [...document.querySelectorAll<HTMLButtonElement>('app-confirmar-dialogo button')].find(b => b.textContent?.trim() === 'Remover')!;
+    confirmar.click();
+    await atualizar();
+    expect(TestBed.inject(TreinoStore).sessao()!.exercicios.map(e => e.nome)).toEqual(['Supino']);
+  });
+
+  it('tocar num exercício da lista vai até ele', async () => {
+    const tela = abrir(doisExercicios());
+    tela.querySelector<HTMLButtonElement>('.badge-ex')!.click();
+    await atualizar();
+    document.querySelectorAll<HTMLButtonElement>('app-exercicios-treino .ir')[1].click();
+    await atualizar();
+    expect(tela.querySelector('.ex-nome h2')?.textContent).toContain('Remada');
+    expect(tela.querySelector('.badge-ex')?.textContent).toContain('Exercício 2 de 2');
+  });
+});

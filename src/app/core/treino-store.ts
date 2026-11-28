@@ -161,8 +161,9 @@ export class TreinoStore {
       iniciadaEm: agora,
       finalizadaEm: null,
       atualizadoEm: agora,
-      exercicios: dia.exercicios.map(item => ({
+      exercicios: dia.exercicios.map((item, posicao) => ({
         id: novoId(),
+        posicaoPlano: posicao,
         exercicioId: item.exercicioId,
         nome: item.exercicioNome,
         grupoMuscular: item.grupoMuscular,
@@ -238,6 +239,24 @@ export class TreinoStore {
         return { ...novo, series: espelharDrops(novo.series) };
       }),
     }));
+  }
+
+  /** Põe o exercício na posição dada (adicionado no treino). */
+  inserirExercicio(indice: number, ex: ExercicioLocal): void {
+    this.atualizar(s => ({ ...s, exercicios: [...s.exercicios.slice(0, indice), ex, ...s.exercicios.slice(indice)] }));
+  }
+
+  removerExercicio(indice: number): void {
+    this.atualizar(s => ({ ...s, exercicios: s.exercicios.filter((_, i) => i !== indice) }));
+  }
+
+  moverExercicio(de: number, para: number): void {
+    if (de === para) return;
+    this.atualizar(s => {
+      const exercicios = [...s.exercicios];
+      exercicios.splice(para, 0, ...exercicios.splice(de, 1));
+      return { ...s, exercicios };
+    });
   }
 
   atualizarSerie(exercicio: number, serie: number, mudanca: (s: SerieLocal) => SerieLocal): void {

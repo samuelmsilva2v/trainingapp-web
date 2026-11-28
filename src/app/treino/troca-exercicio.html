@@ -1,9 +1,15 @@
 <section class="folha">
   <header class="cabecalho">
     <div>
-      <p class="rotulo suave">Trocar {{ dados.original }} por</p>
-      <h2 class="titulo-sm">{{ dados.exercicio.nome }}</h2>
-      <p class="suave nota">Vale neste treino. Ao concluir, dá para levar a troca para o plano.</p>
+      @if (dados.adicionar) {
+        <p class="rotulo suave">Adicionar ao treino</p>
+        <h2 class="titulo-sm">{{ dados.exercicio.nome }}</h2>
+        <p class="suave nota">Entra depois de {{ dados.original }}, com 3 séries de 8 a 12 e 90 s de descanso. Vale neste treino; ao concluir, dá para levar para o plano.</p>
+      } @else {
+        <p class="rotulo suave">Trocar {{ dados.original }} por</p>
+        <h2 class="titulo-sm">{{ dados.exercicio.nome }}</h2>
+        <p class="suave nota">Vale neste treino. Ao concluir, dá para levar a troca para o plano.</p>
+      }
     </div>
     <button type="button" class="btn-icone" aria-label="Fechar" (click)="fechar()">
       <span class="icone" aria-hidden="true">close</span>
@@ -43,7 +49,11 @@
   <div class="acoes">
     <button type="button" class="btn btn-secundario" (click)="fechar()">Cancelar</button>
     <button type="button" class="btn btn-primario" (click)="confirmar()">
-      <span class="icone" aria-hidden="true">swap_horiz</span> Trocar
+      @if (dados.adicionar) {
+        <span class="icone" aria-hidden="true">add</span> Adicionar
+      } @else {
+        <span class="icone" aria-hidden="true">swap_horiz</span> Trocar
+      }
     </button>
   </div>
 </section>

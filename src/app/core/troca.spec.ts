@@ -1,5 +1,5 @@
 import { Anterior, Exercicio, ExercicioLocal, SerieLocal, TipoSerie } from './modelos';
-import { trocarExercicio } from './troca';
+import { exercicioAdicionado, trocarExercicio } from './troca';
 
 let n = 0;
 const nova = (reps: number | null, carga: number | null, tipo: TipoSerie): SerieLocal =>
@@ -70,5 +70,14 @@ describe('trocarExercicio: peso corporal', () => {
     const deBarra: ExercicioLocal = { ...original, equipamento: 'PESO_CORPORAL', metaCarga: null, series: original.series.map(s => ({ ...s, carga: null })) };
     const r = trocarExercicio(deBarra, curvada, { drops: 0, reps: 8 }, anterior([{ ordem: 0, reps: 10, carga: 50, tipo: 'NORMAL' }]), nova);
     expect(r.series.map(s => s.carga)).toEqual([50, 50, 50]);
+  });
+});
+
+describe('exercicioAdicionado', () => {
+  it('nasce com as metas padrão do editor, sem item do plano, e as cargas do último treino', () => {
+    const r = exercicioAdicionado('novo1', curvada, { drops: 0, reps: 8 }, anterior([{ ordem: 0, reps: 10, carga: 50, tipo: 'NORMAL' }]), nova);
+    expect([r.id, r.exercicioId, r.posicaoPlano]).toEqual(['novo1', 'remada-curvada', null]);
+    expect([r.metaSeries, r.metaRepsMin, r.metaRepsMax, r.metaCarga, r.metaDescansoSegundos, r.metaDrops]).toEqual([3, 8, 12, null, 90, 0]);
+    expect(r.series.map(s => [s.reps, s.carga])).toEqual([[8, 50], [8, 50], [8, 50]]);
   });
 });

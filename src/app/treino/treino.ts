@@ -17,19 +17,22 @@ import { GamificacaoStore } from '../core/gamificacao-store';
 import { TreinoStore } from '../core/treino-store';
 import { ConfirmarDialogo } from '../compartilhado/confirmar-dialogo';
 import { verFotos } from '../compartilhado/ver-fotos';
-import { Bloco, MAX_DROPS, blocos, cargaDoDrop, editarSerie, ehDrop, ehPesoCorporal, linhasComRecorde, repsDoDrop, seriesFeitas, totalSeries, xpDoTreino } from '../core/series';
+import { Bloco, MAX_DROPS, META_PADRAO, blocos, cargaDoDrop, editarSerie, ehDrop, ehPesoCorporal, linhasComRecorde, repsDoDrop, seriesFeitas, totalSeries, xpDoTreino } from '../core/series';
 import { ResultadoTreino } from './resultado-treino';
 import { DadosTroca, TrocaExercicio } from './troca-exercicio';
 import { ConfiguracoesTreino } from './configuracoes-treino';
 import { DadosSeletor, SeletorExercicio } from '../planos/seletor-exercicio/seletor-exercicio';
-import { ConfigTroca, trocarExercicio } from '../core/troca';
+import { ConfigTroca, exercicioAdicionado, trocarExercicio } from '../core/troca';
 import { mudancasDoPlano } from '../core/plano-da-sessao';
+import { MatMenuModule } from '@angular/material/menu';
+import { novoId } from '../core/treino-store';
+import { DadosLista, ExerciciosTreino, ResultadoLista, confirmarRemocao } from './exercicios-treino';
 
 const REPS_MAX = 1000;
 
 @Component({
   selector: 'app-treino',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, MatMenuModule],
   templateUrl: './treino.html',
   styleUrl: './treino.scss',
 })
@@ -136,6 +139,8 @@ export class Treino implements OnInit, OnDestroy {
   protected readonly sessao = this.store.sessao;
   protected readonly exercicio = computed(() => this.sessao()?.exercicios[this.indice()] ?? null);
   protected readonly proximo = computed(() => this.sessao()?.exercicios[this.indice() + 1] ?? null);
+  /** Todas as séries do treino concluídas: a barra "Finalizar treino" fica em destaque. */
+  protected readonly completo = computed(() => this.store.totalSeries() > 0 && this.store.seriesConcluidas() === this.store.totalSeries());
   protected readonly decorrido = computed(() => {
     const s = this.sessao();
     return s ? (this.agora() - new Date(s.iniciadaEm).getTime()) / 1000 : 0;
@@ -296,6 +301,87 @@ export class Treino implements OnInit, OnDestroy {
       });
   }
 
+  // --- adicionar, reordenar e remover exercícios (só nesta sessão; ao concluir, podem ir para o plano) ---
+
+  /** Volta a tela para o exercício `id` (a lista pode tê-lo movido); se ele saiu, fica na mesma posição. */
+  private seguir(id: string | undefined): void {
+    const exercicios = this.sessao()?.exercicios ?? [];
+    const i = exercicios.findIndex(e => e.id === id);
+    this.indice.set(i !== -1 ? i : Math.max(0, Math.min(this.indice(), exercicios.length - 1)));
+    this.serieAberta.set(null);
+  }
+
+  protected abrirLista(): void {
+    const atual = this.exercicio()?.id;
+    if (!atual) return;
+    this.dialogo
+      .open<ExerciciosTreino, DadosLista, ResultadoLista>(ExerciciosTreino, {
+        panelClass: 'dialogo-folha',
+        position: { bottom: '0' },
+        width: '512px',
+        maxWidth: '100vw',
+        ariaLabel: 'Exercícios do treino',
+        data: { atualId: atual },
+      })
+      .afterClosed()
+      .subscribe(r => {
+        this.seguir(r && 'ir' in r ? r.ir : atual);
+        if (r && 'adicionar' in r) this.adicionarExercicio();
+      });
+  }
+
+  /** Seletor com o catálogo inteiro e a folha da troca ("Adicionar"); entra depois do atual e a tela vai para ele. */
+  protected adicionarExercicio(): void {
+    const ex = this.exercicio();
+    if (!ex) return;
+    this.dialogo
+      .open<SeletorExercicio, DadosSeletor, Exercicio>(SeletorExercicio, {
+        panelClass: 'dialogo-cheio',
+        maxWidth: '100vw',
+        width: '100vw',
+        height: '100dvh',
+        data: {},
+      })
+      .afterClosed()
+      .subscribe(novo => {
+        if (!novo) return;
+        this.dialogo
+          .open<TrocaExercicio, DadosTroca, ConfigTroca>(TrocaExercicio, {
+            panelClass: 'dialogo-folha',
+            position: { bottom: '0' },
+            width: '512px',
+            maxWidth: '100vw',
+            ariaLabel: 'Adicionar exercício',
+            data: { exercicio: novo, original: ex.nome, reps: META_PADRAO.repsMin, adicionar: true },
+          })
+          .afterClosed()
+          .subscribe(config => config && this.aplicarAdicao(ex.id, novo, config));
+      });
+  }
+
+  private aplicarAdicao(depoisDe: string, novo: Exercicio, config: ConfigTroca): void {
+    // Sem histórico (ou se a busca falhar) as cargas começam vazias, como na troca.
+    this.api.anteriores([novo.id]).pipe(catchError(() => of([]))).subscribe(lista => {
+      const anterior = lista[0];
+      if (anterior) this.anteriores.update(m => new Map(m).set(novo.id, anterior));
+      const adicionado = exercicioAdicionado(novoId(), novo, config, anterior, (reps, carga, tipo) => this.store.serieNova(reps, carga, tipo));
+      const posicao = (this.sessao()?.exercicios.findIndex(e => e.id === depoisDe) ?? -1) + 1;
+      this.store.inserirExercicio(posicao, adicionado);
+      this.seguir(adicionado.id);
+    });
+  }
+
+  protected removerAtual(): void {
+    const ex = this.exercicio();
+    if (!ex || !this.podeTrocar()) return;
+    confirmarRemocao(this.dialogo, ex.nome).subscribe(ok => {
+      const i = this.sessao()?.exercicios.findIndex(e => e.id === ex.id) ?? -1;
+      if (!ok || i === -1) return;
+      this.store.removerExercicio(i);
+      this.seguir(undefined);
+    });
+  }
+
   /** Configurações por cima do treino: sair da tela encerraria o descanso em curso. */
   protected abrirConfiguracoes(): void {
     this.dialogo
@@ -395,6 +481,8 @@ export class Treino implements OnInit, OnDestroy {
       const numero = this.blocos().findIndex(b => b.inicio === serie) + 1;
       this.iniciarDescanso(ex.metaDescansoSegundos, `${ex.nome}, série ${numero}`);
     }
+    // Concluiu a última série que faltava: o resumo abre sozinho, por cima do descanso (que segue correndo).
+    if (!atual.concluida && this.completo() && !this.resumoAberto()) this.abrirResumo();
   }
 
   protected adicionarSerie(): void {

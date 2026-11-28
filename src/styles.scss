@@ -1203,6 +1203,13 @@ a.btn { text-decoration: none; }
 .dialogo-confirmar .mat-mdc-dialog-surface { border-radius: var(--r-lg) !important; background: var(--c-sup-1) !important; }
 // Folha na base da tela (formulário "Novo exercício")
 .dialogo-folha .mat-mdc-dialog-surface { border-radius: 24px 24px 0 0 !important; background: var(--c-sup-2) !important; }
+// Menu ⋮ do exercício no treino (o painel vai para o overlay, fora do escopo do componente)
+.menu-exercicio.mat-mdc-menu-panel { background: var(--c-sup-2); border: 1px solid var(--c-borda); border-radius: var(--r-md); min-width: 240px; }
+.menu-exercicio .mat-mdc-menu-item { min-height: var(--alvo); color: var(--c-texto); }
+.menu-exercicio .mat-mdc-menu-item-text { display: flex; align-items: center; gap: 12px; font: 500 14px/20px var(--fonte-corpo); }
+.menu-exercicio .mat-mdc-menu-item .icone { font-size: 22px; color: var(--c-texto-2); }
+.menu-exercicio .perigo, .menu-exercicio .perigo .icone { color: var(--c-perigo); }
+.menu-exercicio .mat-mdc-menu-item[disabled] { opacity: 0.4; }
 // Fotos do exercício em tela cheia
 .dialogo-fotos .mat-mdc-dialog-surface { border-radius: 0 !important; background: #000 !important; }
 

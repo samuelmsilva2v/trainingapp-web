@@ -1,0 +1,46 @@
+<section class="folha">
+  <header class="cabecalho">
+    <div>
+      <p class="rotulo suave">{{ sessao()?.diaNome }} · {{ exercicios().length }} {{ exercicios().length === 1 ? 'exercício' : 'exercícios' }}</p>
+      <h2 class="titulo-sm">Exercícios do treino</h2>
+      <p class="suave nota">Arraste pela alça para mudar a ordem. Toque num exercício para ir até ele.</p>
+    </div>
+    <button type="button" class="btn-icone" aria-label="Fechar" (click)="ref.close()">
+      <span class="icone" aria-hidden="true">close</span>
+    </button>
+  </header>
+
+  <ol class="lista" cdkDropList (cdkDropListDropped)="mover($event)">
+    @for (e of exercicios(); track e.id; let i = $index) {
+      <li class="item" [class.atual]="e.id === dados.atualId" cdkDrag cdkDragLockAxis="y">
+        <button type="button" class="btn-icone alca" cdkDragHandle [attr.aria-label]="'Mover ' + e.nome">
+          <span class="icone" aria-hidden="true">drag_indicator</span>
+        </button>
+        <button type="button" class="ir" (click)="ir(e.id)">
+          <span class="nome">{{ i + 1 }}. {{ e.nome }}</span>
+          <span class="suave num estado">
+            @if (seriesFeitas(e) === totalSeries(e) && totalSeries(e) > 0) {
+              <span class="icone cheio feito" aria-hidden="true">check_circle</span>
+            }
+            {{ seriesFeitas(e) }}/{{ totalSeries(e) }} {{ totalSeries(e) === 1 ? 'série' : 'séries' }}
+            @if (e.id === dados.atualId) { · atual }
+            @if (e.posicaoPlano === null) { <span class="chip adicionado">Adicionado</span> }
+          </span>
+        </button>
+        <!-- Só sem série concluída: série feita não some do treino (recorde e XP). -->
+        @if (seriesFeitas(e) === 0) {
+          <button type="button" class="btn-icone remover" [attr.aria-label]="'Remover ' + e.nome" (click)="remover(e.id)">
+            <span class="icone" aria-hidden="true">delete</span>
+          </button>
+        } @else {
+          <span class="vaga" aria-hidden="true"></span>
+        }
+      </li>
+    }
+  </ol>
+
+  <button type="button" class="faixa-add" (click)="adicionar()">
+    <span class="icone" aria-hidden="true">add</span>
+    <span>Adicionar exercício @if (atual(); as a) { <small class="suave">entra depois de {{ a.nome }}</small> }</span>
+  </button>
+</section>

@@ -114,4 +114,58 @@ describe('mudancasDoPlano', () => {
     expect(mudancasDoPlano(mudou, { ...plano, dias: [plano.dias[0]] })).toBeNull();
     expect(mudancasDoPlano(mudou, { ...plano, dias: [plano.dias[0], { ...plano.dias[1], exercicios: [supino] }] })).toBeNull();
   });
+
+  describe('com posicaoPlano (adicionar, remover, reordenar)', () => {
+    const remada = item('remada', 'Remada');
+    const plano3: Plano = { ...plano, dias: [plano.dias[0], { nome: 'Treino B', exercicios: [supino, crucifixo, remada] }] };
+    const de = (it: ItemPlano, p: number | null, series: SerieLocal[]) => linha(it, series, { posicaoPlano: p });
+    const adicionado = (series: SerieLocal[]) =>
+      linha(item('flexao', 'Flexão', { cargaAlvo: null, descansoSegundos: 90 }), series, { posicaoPlano: null });
+
+    it('adicionado com série feita entra no plano na posição da sessão, sem carga alvo', () => {
+      const r = mudancasDoPlano(sessao([de(supino, 0, normais(3)), adicionado(normais(2)), de(crucifixo, 1, comDrops(2, 2, 2)), de(remada, 2, normais(3))]), plano3)!;
+      expect(r.mudancas).toEqual([{ icone: 'add', texto: 'Flexão adicionado (2 séries)' }]);
+      expect(r.plano.dias[1].exercicios.map(e => e.exercicioId)).toEqual(['supino-reto', 'flexao', 'crucifixo', 'remada']);
+      expect(r.plano.dias[1].exercicios[1]).toEqual({ exercicioId: 'flexao', series: 2, repsMin: 8, repsMax: 12, cargaAlvo: null, descansoSegundos: 90, drops: 0 });
+    });
+
+    it('adicionado sem série concluída não vai para o plano', () => {
+      const pendente = normais(3).map(s => ({ ...s, concluida: false }));
+      expect(mudancasDoPlano(sessao([de(supino, 0, normais(3)), de(crucifixo, 1, comDrops(2, 2, 2)), de(remada, 2, normais(3)), adicionado(pendente)]), plano3)).toBeNull();
+    });
+
+    it('removido sai do plano', () => {
+      const r = mudancasDoPlano(sessao([de(supino, 0, normais(3)), de(remada, 2, normais(3))]), plano3)!;
+      expect(r.mudancas).toEqual([{ icone: 'delete', texto: 'Crucifixo removido' }]);
+      expect(r.plano.dias[1].exercicios.map(e => e.exercicioId)).toEqual(['supino-reto', 'remada']);
+    });
+
+    it('nova ordem vira uma linha só, com a ordem final', () => {
+      const r = mudancasDoPlano(sessao([de(remada, 2, normais(3)), de(supino, 0, normais(3)), de(crucifixo, 1, comDrops(2, 2, 2))]), plano3)!;
+      expect(r.mudancas).toEqual([{ icone: 'swap_vert', texto: 'Nova ordem: Remada, Supino reto, Crucifixo' }]);
+      expect(r.plano.dias[1].exercicios.map(e => e.exercicioId)).toEqual(['remada', 'supino-reto', 'crucifixo']);
+      expect(r.plano.dias[1].exercicios[2]).toMatchObject({ cargaAlvo: 60, drops: 2 });
+    });
+
+    it('troca reordenada casa pelo item de origem, não pela posição', () => {
+      const r = mudancasDoPlano(sessao([
+        de(crucifixo, 1, comDrops(2, 2, 2)),
+        de(supino, 0, normais(3), ),
+        de(remada, 2, normais(3)),
+      ].map((e, i) => (i === 1 ? { ...e, exercicioId: 'supino-inclinado', nome: 'Supino inclinado', metaCarga: null } : e))), plano3)!;
+      expect(r.mudancas.map(m => m.icone)).toEqual(['sync_alt', 'swap_vert']);
+      expect(r.mudancas[0].texto).toBe('Supino reto → Supino inclinado');
+    });
+
+    it('nova ordem num dia longo mostra os 3 primeiros e quantos faltam', () => {
+      const extras = ['a', 'b'].map(id => item(id, id.toUpperCase()));
+      const longo: Plano = { ...plano, dias: [plano.dias[0], { nome: 'Treino B', exercicios: [supino, crucifixo, remada, ...extras] }] };
+      const r = mudancasDoPlano(sessao([de(remada, 2, normais(3)), de(supino, 0, normais(3)), de(crucifixo, 1, comDrops(2, 2, 2)), de(extras[0], 3, normais(3)), de(extras[1], 4, normais(3))]), longo)!;
+      expect(r.mudancas[0].texto).toBe('Nova ordem: Remada, Supino reto, Crucifixo e mais 2');
+    });
+
+    it('sem mudança: posicaoPlano igual à posição não oferece nada', () => {
+      expect(mudancasDoPlano(sessao([de(supino, 0, normais(3)), de(crucifixo, 1, comDrops(2, 2, 2)), de(remada, 2, normais(3))]), plano3)).toBeNull();
+    });
+  });
 });

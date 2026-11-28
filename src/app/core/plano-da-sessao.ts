@@ -1,9 +1,9 @@
 import { ExercicioLocal, ItemPlano, Plano, PlanoRequest, SessaoLocal } from './modelos';
-import { blocos } from './series';
+import { blocos, seriesFeitas } from './series';
 
 /** Uma linha da lista "Mudanças no plano". */
 export interface Mudanca {
-  icone: 'sync_alt' | 'add' | 'remove' | 'trending_down';
+  icone: 'sync_alt' | 'add' | 'remove' | 'trending_down' | 'delete' | 'swap_vert';
   texto: string;
 }
 
@@ -34,21 +34,41 @@ export function salvarSalvarNoPlano(ligado: boolean): void {
 }
 
 /**
- * O que mudou na estrutura do dia (troca de exercício, número de séries, drop-set) entre o plano e a sessão concluída,
- * e o plano novo com essas mudanças. Reps, carga alvo e descanso ficam os do plano (a carga alvo do exercício trocado
- * some: não serve para outro aparelho). Null quando não há o que oferecer: sessão não concluída, sem mudança, ou o
- * plano mudou desde o início do treino (a sessão guarda as metas do plano daquele momento; a troca reescreve as do
- * exercício trocado, por isso um exercício diferente na mesma posição conta como troca).
+ * O que mudou na estrutura do dia (troca, número de séries, drop-set, exercício adicionado ou removido, ordem) entre o
+ * plano e a sessão concluída, e o plano novo com essas mudanças. Cada exercício da sessão aponta o item do plano de onde
+ * veio (`posicaoPlano`; nulo = adicionado no treino). Reps, carga alvo e descanso ficam os do plano (a carga alvo do
+ * exercício trocado some: não serve para outro aparelho); o adicionado leva as metas da sessão, sem carga alvo, e só se
+ * teve série concluída. Null quando não há o que oferecer: sessão não concluída, sem mudança, ou o plano mudou desde o
+ * início do treino (a sessão guarda as metas do plano daquele momento; a troca reescreve as do exercício trocado, por
+ * isso um exercício diferente no mesmo item conta como troca).
  */
 export function mudancasDoPlano(sessao: SessaoLocal, plano: Plano): MudancasDoPlano | null {
   if (sessao.estado !== 'CONCLUIDA' || sessao.planoId !== plano.id) return null;
   const dia = plano.dias[sessao.diaOrdem];
-  if (!dia || dia.exercicios.length !== sessao.exercicios.length) return null;
-  if (!sessao.exercicios.every((ex, i) => mesmoPonto(dia.exercicios[i], ex))) return null;
+  if (!dia) return null;
+  // Sessão de antes da `posicaoPlano` (começou antes do deploy): casa pela posição, como antes, e só com o mesmo tamanho.
+  const antiga = sessao.exercicios.every(ex => ex.posicaoPlano === undefined);
+  if (antiga && dia.exercicios.length !== sessao.exercicios.length) return null;
+  const origem = (ex: ExercicioLocal, i: number) => (antiga ? i : ex.posicaoPlano ?? null);
+  // shortcut: um item posto no plano durante o treino aparece como removido; tratar se editar o plano no meio do treino virar hábito.
+  if (!sessao.exercicios.every((ex, i) => { const p = origem(ex, i); return p === null || (!!dia.exercicios[p] && mesmoPonto(dia.exercicios[p], ex)); })) return null;
 
   const mudancas: Mudanca[] = [];
-  const itens = dia.exercicios.map((item, i) => {
-    const ex = sessao.exercicios[i];
+  const doPlano = sessao.exercicios.map(origem).filter((p): p is number => p !== null);
+  const itens: ItemPlano[] = [];
+  sessao.exercicios.forEach((ex, i) => {
+    const p = origem(ex, i);
+    if (p === null) {
+      if (seriesFeitas(ex) === 0) return;
+      const series = blocos(ex.series).length;
+      mudancas.push({ icone: 'add', texto: `${ex.nome} adicionado (${series} ${series === 1 ? 'série' : 'séries'})` });
+      itens.push({
+        exercicioId: ex.exercicioId, exercicioNome: ex.nome, grupoMuscular: ex.grupoMuscular, equipamento: ex.equipamento, series,
+        repsMin: ex.metaRepsMin, repsMax: ex.metaRepsMax, cargaAlvo: null, descansoSegundos: ex.metaDescansoSegundos, drops: dropsDaSessao(ex),
+      });
+      return;
+    }
+    const item = dia.exercicios[p];
     const novo = { ...item, drops: item.drops ?? 0 };
     if (ex.exercicioId !== item.exercicioId) {
       mudancas.push({ icone: 'sync_alt', texto: `${item.exercicioNome} → ${ex.nome}` });
@@ -66,8 +86,17 @@ export function mudancasDoPlano(sessao: SessaoLocal, plano: Plano): MudancasDoPl
       // Drop-set tem reps únicas (as da primeira etapa), como no editor.
       if (drops > 0) novo.repsMax = novo.repsMin;
     }
-    return novo;
+    itens.push(novo);
   });
+  dia.exercicios.forEach((item, p) => {
+    if (!doPlano.includes(p)) mudancas.push({ icone: 'delete', texto: `${item.exercicioNome} removido` });
+  });
+  if (doPlano.some((p, k) => k > 0 && p < doPlano[k - 1])) {
+    // Num dia longo a lista inteira ocupa a tela: os 3 primeiros dão a ideia.
+    const nomes = itens.map(it => it.exercicioNome);
+    const resto = nomes.length - 3;
+    mudancas.push({ icone: 'swap_vert', texto: `Nova ordem: ${nomes.slice(0, 3).join(', ')}${resto > 0 ? ` e mais ${resto}` : ''}` });
+  }
   if (mudancas.length === 0) return null;
 
   return {
