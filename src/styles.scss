@@ -1200,6 +1200,8 @@ a.btn { text-decoration: none; }
   box-sizing: border-box;
   padding: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) 0 var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
 }
+// Avisos (snackbar) acima da barra de navegação do Android no app edge-to-edge; 8px é a margem padrão do Material.
+.mat-mdc-snack-bar-container { margin-bottom: calc(8px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))) !important; }
 .dialogo-confirmar .mat-mdc-dialog-surface { border-radius: var(--r-lg) !important; background: var(--c-sup-1) !important; }
 // Folha na base da tela (formulário "Novo exercício")
 .dialogo-folha .mat-mdc-dialog-surface { border-radius: 24px 24px 0 0 !important; background: var(--c-sup-2) !important; }
