@@ -1,4 +1,4 @@
-import { blocos, cargaDoDrop, editarSerie, espelharDrops, linhasComRecorde, repsDoDrop, seriesFeitas, totalSeries, xpDoTreino } from './series';
+import { blocos, cargaDoDrop, editarSerie, espelharDrops, exercicioEmAndamento, linhasComRecorde, repsDoDrop, seriesFeitas, totalSeries, xpDoTreino } from './series';
 import { ExercicioLocal, SerieLocal, SessaoLocal } from './modelos';
 
 const exercicio = (series: SerieLocal[]): ExercicioLocal => ({
@@ -45,6 +45,18 @@ describe('séries', () => {
     expect(cargaDoDrop(10)).toBe(5);
     expect(cargaDoDrop(5)).toBeNull();
     expect(cargaDoDrop(null)).toBeNull();
+  });
+
+  it('o treino abre no exercício em andamento', () => {
+    const feito = exercicio([s(true, 10)]);
+    const pendente = exercicio([s(true, 10), s(false, 10)]);
+    expect(exercicioEmAndamento([feito, pendente, pendente], 2)).toBe(2); // o salvo ainda tem série por fazer
+    expect(exercicioEmAndamento([pendente, feito, pendente], 1)).toBe(2); // salvo completo: o próximo pendente
+    expect(exercicioEmAndamento([pendente, pendente, feito], 2)).toBe(0); // dá a volta
+    expect(exercicioEmAndamento([feito, pendente], null)).toBe(1); // sem posição guardada
+    expect(exercicioEmAndamento([feito, feito], 1)).toBe(1); // tudo feito: fica no salvo
+    expect(exercicioEmAndamento([pendente], 5)).toBe(0); // salvo fora da lista (exercício removido)
+    expect(exercicioEmAndamento([], null)).toBe(0);
   });
 });
 

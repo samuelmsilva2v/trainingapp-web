@@ -136,3 +136,19 @@ export function repsPesoCorporal(sessao: SessaoLocal): number {
 export function totalSeries(exercicio: ExercicioLocal): number {
   return blocos(exercicio.series).length;
 }
+
+/**
+ * Onde o treino deve abrir: o exercício `salvo` (a última posição da tela) se ainda tem série por fazer; senão o próximo
+ * com série por fazer, contando do salvo (e dando a volta); sem nada pendente, o salvo; sem salvo, o primeiro pendente.
+ */
+export function exercicioEmAndamento(exercicios: readonly ExercicioLocal[], salvo: number | null): number {
+  const n = exercicios.length;
+  if (n === 0) return 0;
+  const inicio = salvo !== null && salvo >= 0 && salvo < n ? salvo : 0;
+  const pendente = (e: ExercicioLocal) => seriesFeitas(e) < totalSeries(e);
+  for (let k = 0; k < n; k++) {
+    const i = (inicio + k) % n;
+    if (pendente(exercicios[i])) return i;
+  }
+  return inicio;
+}

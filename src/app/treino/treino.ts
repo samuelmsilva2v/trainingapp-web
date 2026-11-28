@@ -17,7 +17,7 @@ import { GamificacaoStore } from '../core/gamificacao-store';
 import { TreinoStore } from '../core/treino-store';
 import { ConfirmarDialogo } from '../compartilhado/confirmar-dialogo';
 import { verFotos } from '../compartilhado/ver-fotos';
-import { Bloco, MAX_DROPS, META_PADRAO, blocos, cargaDoDrop, editarSerie, ehDrop, ehPesoCorporal, linhasComRecorde, repsDoDrop, seriesFeitas, totalSeries, xpDoTreino } from '../core/series';
+import { Bloco, MAX_DROPS, META_PADRAO, blocos, cargaDoDrop, editarSerie, ehDrop, ehPesoCorporal, exercicioEmAndamento, linhasComRecorde, repsDoDrop, seriesFeitas, totalSeries, xpDoTreino } from '../core/series';
 import { ResultadoTreino } from './resultado-treino';
 import { DadosTroca, TrocaExercicio } from './troca-exercicio';
 import { ConfiguracoesTreino } from './configuracoes-treino';
@@ -67,11 +67,14 @@ export class Treino implements OnInit, OnDestroy {
     });
   }
 
-  /** Volta ao exercício e ao descanso de antes de o app ser fechado; descanso já vencido não volta. */
+  /**
+   * Abre no exercício em andamento: o da última vez, se ainda tem série por fazer; senão o próximo com série por fazer
+   * (sem posição guardada, ex.: outro aparelho, o primeiro). Volta também o descanso, se ainda não venceu.
+   */
   private restaurarTela(): void {
     const tela = this.store.lerTela();
+    this.indice.set(exercicioEmAndamento(this.sessao()?.exercicios ?? [], tela?.indice ?? null));
     if (!tela) return;
-    if (tela.indice < (this.sessao()?.exercicios.length ?? 0)) this.indice.set(tela.indice);
     if (tela.descanso && tela.descanso.fim > Date.now()) {
       this.textoDescanso = tela.descanso.texto;
       this.totalDescanso.set(tela.descanso.total);
