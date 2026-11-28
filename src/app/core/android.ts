@@ -47,10 +47,22 @@ export class IntegracaoAndroid {
     void this.avisarAtualizacao();
   }
 
-  /** Uma vez por abertura: se há APK mais novo no GitHub Release, oferece baixar (o Android pede para confirmar a instalação). */
-  private async avisarAtualizacao(): Promise<void> {
-    const nova = await buscarAtualizacao((await App.getInfo()).version);
-    if (!nova) return;
+  /**
+   * Se há APK mais novo no GitHub Release, oferece baixar (o Android pede para confirmar a instalação). Roda uma vez
+   * por abertura, em silêncio; no botão do Perfil (`manual`) também avisa quando já está na última ou sem rede.
+   */
+  async avisarAtualizacao(manual = false): Promise<void> {
+    let nova;
+    try {
+      nova = await buscarAtualizacao((await App.getInfo()).version);
+    } catch {
+      if (manual) this.aviso.open('Não foi possível buscar atualizações. Confira a internet.', 'OK', { duration: 5000 });
+      return;
+    }
+    if (!nova) {
+      if (manual) this.aviso.open('Você já está na versão mais recente.', 'OK', { duration: 4000 });
+      return;
+    }
     this.aviso.open(`Nova versão ${nova.versao} disponível`, 'Baixar', { duration: 15000 })
       // Fora do host do app, o Capacitor abre o link no navegador do sistema, que baixa o APK.
       .onAction().subscribe(() => window.open(nova.url, '_blank'));

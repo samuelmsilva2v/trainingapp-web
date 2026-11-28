@@ -331,6 +331,14 @@
           }
         </div>
       }
+      @if (versaoApp(); as versao) {
+        <button type="button" class="acao" (click)="buscarAtualizacao()">
+          <span class="texto">
+            <span class="legenda-forte">Buscar atualizações</span>
+            <span class="suave">Versão {{ versao }} instalada</span>
+          </span>
+        </button>
+      }
       @if (feedbackAtivo()) {
         <button type="button" class="acao" (click)="abrirFeedback()">
           <span class="texto"><span class="legenda-forte">Reportar bug ou sugestão</span></span>

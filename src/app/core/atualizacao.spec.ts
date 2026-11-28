@@ -24,11 +24,11 @@ describe('atualização do app', () => {
     expect(await buscarAtualizacao('0.16.0')).toBeNull();
   });
 
-  it('não consulta em build de dev e ignora falha de rede', async () => {
+  it('não consulta em build de dev e rejeita sem rede', async () => {
     const busca = vi.fn().mockRejectedValue(new Error('sem rede'));
     vi.stubGlobal('fetch', busca);
     expect(await buscarAtualizacao('0.0.0-dev')).toBeNull();
     expect(busca).not.toHaveBeenCalled();
-    expect(await buscarAtualizacao('0.15.0')).toBeNull();
+    await expect(buscarAtualizacao('0.15.0')).rejects.toThrow('sem rede');
   });
 });

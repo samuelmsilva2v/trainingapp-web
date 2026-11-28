@@ -14,6 +14,8 @@ import { formatarKg } from '../core/formatos';
 import { familias, metaComUnidade, visiveis } from '../core/conquistas';
 import { diasEntre, hojeIso } from '../core/peso';
 import { NO_APP } from '../core/cofre';
+import { IntegracaoAndroid } from '../core/android';
+import { App } from '@capacitor/app';
 import { ORDEM_DOS_TEMAS, Tema, aplicarTemaDaConta, lerTema, nomeDoTema, proximoTema, temasLiberados } from '../core/tema';
 import { AmostraTema } from '../compartilhado/amostra-tema';
 import { GoogleCodigo, criarClienteGoogle, idTokenDoGoogle } from '../core/google';
@@ -43,6 +45,7 @@ export class PerfilTela implements OnInit, OnDestroy {
   private readonly auth = inject(AuthStore);
   private readonly authApi = inject(AuthApi);
   private readonly roteador = inject(Router);
+  private readonly android = inject(IntegracaoAndroid);
   protected readonly gamificacao = inject(GamificacaoStore);
   protected readonly formatar = formatarKg;
   protected readonly titulo = TITULO_PADRAO;
@@ -59,6 +62,8 @@ export class PerfilTela implements OnInit, OnDestroy {
   protected readonly email = computed(() => this.salvo()?.email ?? '');
   protected readonly temSenha = computed(() => this.salvo()?.temSenha ?? false);
   protected readonly feedbackAtivo = computed(() => this.salvo()?.feedbackAtivo ?? false);
+  /** Só no app: o APK atualiza pelo GitHub Release; a web já é sempre a última. */
+  protected readonly versaoApp = signal<string | null>(null);
 
   // Foto do perfil (web#60): só aparece neste card.
   protected readonly fotoTipo = computed(() => this.salvo()?.fotoTipo ?? 'PADRAO');
@@ -124,6 +129,7 @@ export class PerfilTela implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.gamificacao.atualizar();
     this.carregar();
+    if (NO_APP) void App.getInfo().then(info => this.versaoApp.set(info.version));
   }
 
   protected carregar(): void {
@@ -374,6 +380,10 @@ export class PerfilTela implements OnInit, OnDestroy {
   protected abrirFeedback(): void {
     const tela = this.roteador.lastSuccessfulNavigation()?.previousNavigation?.finalUrl?.toString() ?? null;
     void this.roteador.navigate(['/feedback'], { state: { tela } });
+  }
+
+  protected buscarAtualizacao(): void {
+    void this.android.avisarAtualizacao(true);
   }
 
   protected sair(): void {

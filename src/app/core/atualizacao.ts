@@ -16,17 +16,13 @@ export function versaoMaior(a: string, b: string): boolean {
   return false;
 }
 
-/** Versão mais nova que a instalada, com o link do APK; null se já está na última, em build de dev ou sem rede. */
+/** Versão mais nova que a instalada, com o link do APK; null se já está na última ou em build de dev. Sem rede, rejeita. */
 export async function buscarAtualizacao(instalada: string): Promise<Atualizacao | null> {
   if (instalada.includes('-dev')) return null;
-  try {
-    const resposta = await fetch(ULTIMO_RELEASE);
-    if (!resposta.ok) return null;
-    const release = (await resposta.json()) as { tag_name: string; html_url: string; assets: { name: string; browser_download_url: string }[] };
-    if (!versaoMaior(release.tag_name, instalada)) return null;
-    const apk = release.assets.find(a => a.name.endsWith('.apk'));
-    return { versao: release.tag_name.replace(/^v/, ''), url: apk?.browser_download_url ?? release.html_url };
-  } catch {
-    return null;
-  }
+  const resposta = await fetch(ULTIMO_RELEASE);
+  if (!resposta.ok) throw new Error(`GitHub respondeu ${resposta.status}`);
+  const release = (await resposta.json()) as { tag_name: string; html_url: string; assets: { name: string; browser_download_url: string }[] };
+  if (!versaoMaior(release.tag_name, instalada)) return null;
+  const apk = release.assets.find(a => a.name.endsWith('.apk'));
+  return { versao: release.tag_name.replace(/^v/, ''), url: apk?.browser_download_url ?? release.html_url };
 }
