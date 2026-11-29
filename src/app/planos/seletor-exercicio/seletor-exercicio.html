@@ -65,6 +65,7 @@
               <span class="tags">
                 <span class="tag">{{ rotuloGrupo(e.grupoMuscular) }}</span>
                 <span class="tag">{{ rotuloEquipamento(e.equipamento) }}</span>
+                <app-estrelas class="tier" [tier]="e.tier" />
                 @if (e.personalizado) { <span class="tag meu">Meu</span> }
               </span>
             </span>

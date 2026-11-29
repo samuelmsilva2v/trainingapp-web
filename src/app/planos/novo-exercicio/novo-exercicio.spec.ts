@@ -7,7 +7,7 @@ import { Exercicio } from '../../core/modelos';
 import { NovoExercicio } from './novo-exercicio';
 
 const criado: Exercicio = {
-  id: 'x1', nome: 'Meu supino', grupoMuscular: 'PEITO', equipamento: 'BARRA', personalizado: true, imagens: [],
+  id: 'x1', nome: 'Meu supino', grupoMuscular: 'PEITO', equipamento: 'BARRA', personalizado: true, imagens: [], tier: 2,
 };
 
 describe('NovoExercicio', () => {

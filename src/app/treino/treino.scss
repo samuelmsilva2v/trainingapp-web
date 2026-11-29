@@ -56,6 +56,8 @@
   padding: 2px 8px; border-radius: 9999px; background: var(--c-sup-4); color: var(--c-texto-2);
   font: 600 11px/14px var(--fonte-corpo); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
 }
+/* Tier à direita, junto das setas (opção C da prévia). */
+.tier-ex { margin-left: auto; font-size: 20px; }
 .navegar { display: flex; gap: 4px; }
 .navegar button {
   width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--r-sm); background: var(--c-sup-3); color: var(--c-texto);

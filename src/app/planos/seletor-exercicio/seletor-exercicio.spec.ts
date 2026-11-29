@@ -7,7 +7,7 @@ import { Exercicio } from '../../core/modelos';
 import { DadosSeletor, SeletorExercicio } from './seletor-exercicio';
 
 const ex = (id: string, nome: string): Exercicio => ({
-  id, nome, grupoMuscular: 'PEITO', equipamento: 'BARRA', personalizado: false, imagens: [],
+  id, nome, grupoMuscular: 'PEITO', equipamento: 'BARRA', personalizado: false, imagens: [], tier: 2,
 });
 const catalogo = [ex('a', 'Supino'), ex('b', 'Crucifixo'), ex('c', 'Remada')];
 

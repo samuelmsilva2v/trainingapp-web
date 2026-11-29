@@ -35,6 +35,9 @@
         }
         <ul class="detalhe num">
           @if (sessao.xpSeries) { <li><span>Séries ({{ feitas }})</span><span>+{{ sessao.xpSeries }}</span></li> }
+          @if (sessao.xpProgresso) {
+            <li class="xp-progresso"><span><span class="icone" aria-hidden="true">trending_up</span> Progresso</span><span>+{{ sessao.xpProgresso }}</span></li>
+          }
           @if (sessao.xpRecordes) { <li><span>Recordes</span><span>+{{ sessao.xpRecordes }}</span></li> }
           @if (bonus) {
             <li class="xp-bonus"><span>Sequência ({{ diasSequencia }} {{ diasSequencia === 1 ? 'dia' : 'dias' }})</span><span>+{{ bonus }}</span></li>

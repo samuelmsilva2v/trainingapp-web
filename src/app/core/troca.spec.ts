@@ -11,14 +11,14 @@ const original: ExercicioLocal = {
   series: [nova(8, 60, 'NORMAL'), nova(8, 60, 'NORMAL'), nova(8, 60, 'NORMAL')],
 };
 const curvada: Exercicio = {
-  id: 'remada-curvada', nome: 'Remada curvada', grupoMuscular: 'COSTAS', equipamento: 'BARRA', personalizado: false, imagens: ['b.jpg'],
+  id: 'remada-curvada', nome: 'Remada curvada', grupoMuscular: 'COSTAS', equipamento: 'BARRA', personalizado: false, imagens: ['b.jpg'], tier: 3,
 };
 const anterior = (series: Anterior['series']): Anterior => ({ exercicioId: curvada.id, sessaoId: 'x', iniciadaEm: '', series });
 
 describe('trocarExercicio', () => {
   it('troca o exercício, mantém linha, séries e descanso e tira a carga alvo do original', () => {
     const r = trocarExercicio(original, curvada, { drops: 0, reps: 8 }, undefined, nova);
-    expect([r.id, r.exercicioId, r.nome, r.equipamento, r.imagens]).toEqual(['linha1', 'remada-curvada', 'Remada curvada', 'BARRA', ['b.jpg']]);
+    expect([r.id, r.exercicioId, r.nome, r.equipamento, r.imagens, r.tier]).toEqual(['linha1', 'remada-curvada', 'Remada curvada', 'BARRA', ['b.jpg'], 3]);
     expect([r.metaRepsMin, r.metaRepsMax, r.metaCarga, r.metaDescansoSegundos, r.metaDrops]).toEqual([8, 12, null, 90, 0]);
     // Nunca feito: cargas vazias, reps da meta.
     expect(r.series.map(s => [s.tipo, s.reps, s.carga])).toEqual([['NORMAL', 8, null], ['NORMAL', 8, null], ['NORMAL', 8, null]]);
@@ -55,7 +55,7 @@ describe('trocarExercicio', () => {
 
 describe('trocarExercicio: peso corporal', () => {
   const barra: Exercicio = {
-    id: 'barra-fixa', nome: 'Barra fixa', grupoMuscular: 'COSTAS', equipamento: 'PESO_CORPORAL', personalizado: false, imagens: [],
+    id: 'barra-fixa', nome: 'Barra fixa', grupoMuscular: 'COSTAS', equipamento: 'PESO_CORPORAL', personalizado: false, imagens: [], tier: 3,
   };
 
   it('para um de peso corporal, descarta as cargas (inclusive as do último treino) e não há drop-set', () => {

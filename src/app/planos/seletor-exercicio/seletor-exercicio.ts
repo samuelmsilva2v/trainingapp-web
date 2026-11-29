@@ -8,6 +8,7 @@ import { TelaErro } from '../../compartilhado/tela-erro';
 import { verFotos } from '../../compartilhado/ver-fotos';
 import { ConfirmarDados, ConfirmarDialogo } from '../../compartilhado/confirmar-dialogo';
 import { Carregando } from '../../compartilhado/carregando';
+import { Estrelas } from '../../compartilhado/estrelas';
 import { Equipamento, Exercicio, GrupoMuscular } from '../../core/modelos';
 import { EQUIPAMENTOS, GRUPOS, rotuloEquipamento, rotuloGrupo } from '../../core/rotulos';
 
@@ -26,7 +27,7 @@ export interface DadosSeletor {
 
 @Component({
   selector: 'app-seletor-exercicio',
-  imports: [TelaErro, Carregando],
+  imports: [TelaErro, Carregando, Estrelas],
   templateUrl: './seletor-exercicio.html',
   styleUrl: './seletor-exercicio.scss',
 })

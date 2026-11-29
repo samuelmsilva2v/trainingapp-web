@@ -16,6 +16,8 @@ export interface Exercicio {
   personalizado: boolean;
   /** Fotos da posição inicial e final; vazio nos exercícios do usuário. */
   imagens: string[];
+  /** Demanda física, 1 a 3 estrelas: define o XP base da série. */
+  tier: number;
 }
 
 /** Corpo do POST /api/exercicios (exercício próprio do usuário). */
@@ -41,6 +43,8 @@ export interface ItemPlano {
   equipamento: Equipamento;
   /** Só a API preenche (ou o seletor, ao adicionar um exercício). */
   imagens?: string[];
+  /** Só a API preenche (1 a 3 estrelas). */
+  tier?: number;
   series: number;
   repsMin: number;
   repsMax: number;
@@ -129,6 +133,8 @@ export interface ExercicioLocal {
   equipamento: Equipamento;
   /** Só a API preenche; o cliente apenas repassa. */
   imagens?: string[];
+  /** Só a API preenche (1 a 3 estrelas); o cliente apenas repassa. */
+  tier?: number;
   metaSeries: number;
   metaRepsMin: number;
   metaRepsMax: number;
@@ -158,6 +164,8 @@ export interface SessaoLocal {
   /** Só a API preenche, depois de concluir a sessão. */
   xpGanho?: number;
   xpSeries?: number;
+  /** Bônus por superar o último treino de cada exercício (já somado em xpGanho). */
+  xpProgresso?: number;
   xpRecordes?: number;
   /** Bônus da sequência de dias de treino (já somado em xpGanho). */
   xpStreak?: number;

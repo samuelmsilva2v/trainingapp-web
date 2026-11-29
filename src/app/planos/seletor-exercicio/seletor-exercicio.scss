@@ -92,6 +92,7 @@ button.miniatura { padding: 0; border: 0; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .tag { padding: 2px 8px; border-radius: 4px; background: var(--c-sup-3); color: var(--c-texto-2); font: 600 11px/14px var(--fonte-corpo); }
 .tag.meu { background: color-mix(in srgb, var(--c-secundaria) 15%, transparent); color: var(--c-secundaria-texto); }
+.tier { align-self: center; margin-left: 2px; }
 .mais {
   flex-shrink: 0;
   width: 48px;

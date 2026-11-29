@@ -174,6 +174,7 @@ export class TreinoStore {
         grupoMuscular: item.grupoMuscular,
         equipamento: item.equipamento,
         imagens: item.imagens,
+        tier: item.tier,
         metaSeries: item.series,
         metaRepsMin: item.repsMin,
         metaRepsMax: item.repsMax,

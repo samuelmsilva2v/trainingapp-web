@@ -72,6 +72,7 @@ export function trocarExercicio(
     grupoMuscular: novo.grupoMuscular,
     equipamento: novo.equipamento,
     imagens: novo.imagens,
+    tier: novo.tier,
     metaRepsMin: repsMin,
     metaRepsMax: repsMax,
     metaCarga: null,
