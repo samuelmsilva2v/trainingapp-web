@@ -8,6 +8,7 @@ import { AuthStore } from '../core/auth';
 import { Gamificacao, Perfil, Peso } from '../core/modelos';
 import { REDUZIR_FOTO } from '../core/foto';
 import { PerfilTela } from './perfil';
+import { TEMAS_DESBLOQUEAVEIS, lerTema } from '../core/tema';
 
 const gamificacao: Gamificacao = {
   xpTotal: 182, nivel: 1, titulo: 'Iniciante', xpInicioDoNivel: 0, xpProximoNivel: 283, streakAtual: 2, melhorStreak: 2,
@@ -284,7 +285,25 @@ describe('PerfilTela: peso', () => {
     expect(preferencias(tela).querySelector('input[autocomplete="name"]')).toBeNull();
   });
 
-  it('o tema em uso abre a tela de temas, e o próximo a liberar mostra o nível e o XP que falta', () => {
+  it.skipIf(TEMAS_DESBLOQUEAVEIS)('com os temas desbloqueáveis desligados, Escuro e Claro voltam aos dois botões e gravam na conta', () => {
+    localStorage.clear();
+    const escolherTema = vi.fn(() => of(undefined));
+    TestBed.overrideProvider(PerfilApi, { useValue: { obter: () => of({ nome: 'Samuel', email: 's@t.com', temSenha: true, lembretePesoDias: null }), atualizar, escolherTema } });
+    const { fixture, tela } = abrir({}, []);
+    const botoes = [...preferencias(tela).querySelectorAll<HTMLButtonElement>('.temas .opcao')];
+    expect(botoes.map(b => b.textContent!.trim())).toEqual(['dark_mode Escuro', 'light_mode Claro']);
+    expect(botoes[0].getAttribute('aria-pressed')).toBe('true');
+    expect(preferencias(tela).querySelector('.tema-atual')).toBeNull();
+    expect(preferencias(tela).querySelector('.proximo-tema')).toBeNull();
+
+    botoes[1].click();
+    fixture.detectChanges();
+    expect(lerTema()).toBe('claro');
+    expect(escolherTema).toHaveBeenCalledWith('claro');
+    expect(botoes[1].getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it.skipIf(!TEMAS_DESBLOQUEAVEIS)('o tema em uso abre a tela de temas, e o próximo a liberar mostra o nível e o XP que falta', () => {
     localStorage.clear();
     const { tela } = abrir({}, []);
     const entrada = preferencias(tela).querySelector<HTMLButtonElement>('.tema-atual')!;

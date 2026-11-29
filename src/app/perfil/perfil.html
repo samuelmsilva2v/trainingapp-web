@@ -115,6 +115,17 @@
 
       <div class="campo">
         <span class="legenda" id="rotulo-tema">Tema do aplicativo</span>
+        @if (!temasDesbloqueaveis) {
+          <!-- Temas desbloqueáveis desligados (core/tema.ts): os dois botões de antes. -->
+          <div class="tema temas" role="group" aria-labelledby="rotulo-tema">
+            @for (t of temasBasicos; track t.valor) {
+              <button type="button" class="opcao" [class.sel]="tema() === t.valor" [attr.aria-pressed]="tema() === t.valor"
+                      (click)="escolherTema(t.valor)">
+                <span class="icone" aria-hidden="true">{{ t.icone }}</span> {{ t.rotulo }}
+              </button>
+            }
+          </div>
+        } @else {
         <!-- O tema em uso abre a tela de temas; logo abaixo, o próximo a liberar (prévia aprovada em 2026-11-21). -->
         <button type="button" class="acao tema-atual" aria-describedby="rotulo-tema" (click)="abrirTemas()">
           <app-amostra-tema class="amostra" [tema]="tema()" [compacta]="true" />
@@ -135,6 +146,7 @@
               <i [style.width.%]="p.pct"></i>
             </div>
           </div>
+        }
         }
       </div>
 

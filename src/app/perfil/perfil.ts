@@ -16,7 +16,7 @@ import { diasEntre, hojeIso } from '../core/peso';
 import { NO_APP } from '../core/cofre';
 import { IntegracaoAndroid } from '../core/android';
 import { App } from '@capacitor/app';
-import { ORDEM_DOS_TEMAS, Tema, aplicarTemaDaConta, lerTema, nomeDoTema, proximoTema, temasLiberados } from '../core/tema';
+import { ORDEM_DOS_TEMAS, TEMAS_DESBLOQUEAVEIS, Tema, aplicarTemaDaConta, gravandoTema, lerTema, nomeDoTema, proximoTema, salvarTema, temasLiberados } from '../core/tema';
 import { AmostraTema } from '../compartilhado/amostra-tema';
 import { GoogleCodigo, criarClienteGoogle, idTokenDoGoogle } from '../core/google';
 import { GamificacaoStore } from '../core/gamificacao-store';
@@ -114,6 +114,11 @@ export class PerfilTela implements OnInit, OnDestroy {
   // Relê quando o nível chega: a GamificacaoStore pode ter voltado um tema travado ao padrão (conferirTema).
   protected readonly tema = linkedSignal<Tema>(() => (this.gamificacao.dados(), lerTema()));
   protected readonly nomeDoTema = nomeDoTema;
+  protected readonly temasDesbloqueaveis = TEMAS_DESBLOQUEAVEIS;
+  protected readonly temasBasicos: readonly { valor: Tema; rotulo: string; icone: string }[] = [
+    { valor: 'escuro', rotulo: 'Escuro', icone: 'dark_mode' },
+    { valor: 'claro', rotulo: 'Claro', icone: 'light_mode' },
+  ];
   protected readonly totalTemas = ORDEM_DOS_TEMAS.length;
   protected readonly temasLiberados = computed(() => temasLiberados(this.gamificacao.dados()?.nivel ?? 0));
   /** Próximo tema a liberar, com a barra do XP desde o último liberado (some quando todos estão livres). */
@@ -374,6 +379,21 @@ export class PerfilTela implements OnInit, OnDestroy {
 
   protected abrirTemas(): void {
     void this.roteador.navigate(['/temas']);
+  }
+
+  /** Escolha nos dois botões (temas desbloqueáveis desligados); grava no aparelho e na conta, como a tela de temas. */
+  protected escolherTema(tema: Tema): void {
+    if (tema === this.tema()) return;
+    salvarTema(tema);
+    this.tema.set(tema);
+    gravandoTema(true);
+    this.api.escolherTema(tema).subscribe({
+      next: () => gravandoTema(false),
+      error: () => {
+        gravandoTema(false);
+        this.aviso.open('Não deu para salvar o tema na conta: ele ficou só neste aparelho.', 'OK', { duration: 5000 });
+      },
+    });
   }
 
   /** Leva junto a tela de onde a pessoa veio para o Perfil, que vai no contexto do relato. */

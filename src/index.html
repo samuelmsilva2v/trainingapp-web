@@ -6,8 +6,9 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#121416">
-  <!-- Tema escolhido (core/tema.ts) antes da primeira pintura, para não piscar o escuro. -->
-  <script>try { document.documentElement.dataset.tema = localStorage.getItem('trainingapp.tema') || 'escuro'; } catch (e) {}</script>
+  <!-- Tema escolhido (core/tema.ts) antes da primeira pintura, para não piscar o escuro. Com os temas desbloqueáveis
+       desligados (TEMAS_DESBLOQUEAVEIS) só o claro vale; para religar: localStorage.getItem('trainingapp.tema') || 'escuro'. -->
+  <script>try { document.documentElement.dataset.tema = localStorage.getItem('trainingapp.tema') === 'claro' ? 'claro' : 'escuro'; } catch (e) {}</script>
   <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>

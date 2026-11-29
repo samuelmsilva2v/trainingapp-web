@@ -4,12 +4,13 @@ import { Subject, of } from 'rxjs';
 import { vi } from 'vitest';
 import { GamificacaoApi, PerfilApi } from '../../core/api';
 import { Gamificacao, Perfil } from '../../core/modelos';
-import { lerTema } from '../../core/tema';
+import { TEMAS_DESBLOQUEAVEIS, lerTema } from '../../core/tema';
 import { TemasTela } from './temas';
 
 const gamificacao = (nivel: number, xpTotal: number) => ({ nivel, xpTotal, xpInicioDoNivel: 0, xpProximoNivel: 0, conquistas: [] }) as unknown as Gamificacao;
 
-describe('TemasTela', () => {
+// Tela fora do Perfil enquanto os temas desbloqueáveis estão desligados (core/tema.ts).
+describe.skipIf(!TEMAS_DESBLOQUEAVEIS)('TemasTela', () => {
   let escolherTema: ReturnType<typeof vi.fn>;
 
   function abrir(nivel: number, xp: number, resposta = of({} as Perfil)) {

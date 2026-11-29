@@ -9,6 +9,12 @@ export const TEMAS = ['escuro', 'claro', 'ignite', 'chrome', 'electric', 'cyberp
   'japao-sakura', 'japao-hokusai', 'japao-sumie'] as const;
 export type Tema = (typeof TEMAS)[number];
 export const TEMA_PADRAO: Tema = 'escuro';
+/**
+ * Temas desbloqueáveis desligados em 2026-11-29: só Escuro e Claro valem e o Perfil volta aos dois botões.
+ * O código, as cores e a tela de temas ficam para religar trocando para true (e o script do index.html).
+ */
+export const TEMAS_DESBLOQUEAVEIS = false;
+const temaAtivo = (tema: Tema): boolean => TEMAS_DESBLOQUEAVEIS || tema === 'escuro' || tema === 'claro';
 /** Temas desbloqueáveis: nível mínimo para escolher. Só cosmético, por isso a trava fica no front. */
 export const NIVEL_DO_TEMA: Partial<Record<Tema, number>> = {
   // Ordem de desbloqueio: Chrome > Electric > Ignite > Commando > Cyberpunk > Japan.
@@ -45,7 +51,7 @@ const CLAROS: readonly Tema[] = ['claro', 'japao-sumie'];
 /** Guardado só no aparelho; valor estranho ou sem armazenamento volta ao padrão. */
 export function lerTema(): Tema {
   const guardado = lerArmazenado(CHAVE_TEMA);
-  return TEMAS.find(t => t === guardado) ?? TEMA_PADRAO;
+  return TEMAS.find(t => t === guardado && temaAtivo(t)) ?? TEMA_PADRAO;
 }
 
 export function salvarTema(tema: Tema): void {
@@ -72,7 +78,7 @@ export function aplicarTema(tema: Tema = lerTema()): void {
 export function aplicarTemaDaConta(tema: string | null | undefined): Tema {
   // A tela de temas grava a escolha sem esperar: um perfil que chegue antes da resposta traria o tema antigo.
   if (gravando) return lerTema();
-  const daConta = TEMAS.find(t => t === tema);
+  const daConta = TEMAS.find(t => t === tema && temaAtivo(t));
   if (daConta && daConta !== lerTema()) salvarTema(daConta);
   return lerTema();
 }

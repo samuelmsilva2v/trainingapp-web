@@ -1,4 +1,4 @@
-import { aplicarTemaDaConta, conferirTema, gravandoTema, iniciarTema, lerTema, proximoTema, salvarTema, temasLiberados, xpDoNivel } from './tema';
+import { TEMAS_DESBLOQUEAVEIS, aplicarTemaDaConta, conferirTema, gravandoTema, iniciarTema, lerTema, proximoTema, salvarTema, temasLiberados, xpDoNivel } from './tema';
 
 describe('tema', () => {
   beforeEach(() => {
@@ -40,38 +40,38 @@ describe('tema', () => {
     expect(document.documentElement.dataset['tema']).toBe('claro');
   });
 
-  it('Ignite é escuro com o fundo próprio na barra', () => {
+  it.skipIf(!TEMAS_DESBLOQUEAVEIS)('Ignite é escuro com o fundo próprio na barra', () => {
     salvarTema('ignite');
     expect(lerTema()).toBe('ignite');
     expect(corDaBarra()).toBe('#0b0c10');
   });
 
-  it('Chrome é escuro com o fundo próprio na barra', () => {
+  it.skipIf(!TEMAS_DESBLOQUEAVEIS)('Chrome é escuro com o fundo próprio na barra', () => {
     salvarTema('chrome');
     expect(lerTema()).toBe('chrome');
     expect(corDaBarra()).toBe('#151617');
   });
 
-  it('Electric é escuro com o fundo próprio na barra', () => {
+  it.skipIf(!TEMAS_DESBLOQUEAVEIS)('Electric é escuro com o fundo próprio na barra', () => {
     salvarTema('electric');
     expect(lerTema()).toBe('electric');
     expect(corDaBarra()).toBe('#0e0c1a');
   });
 
-  it('Cyberpunk é escuro com o fundo próprio na barra', () => {
+  it.skipIf(!TEMAS_DESBLOQUEAVEIS)('Cyberpunk é escuro com o fundo próprio na barra', () => {
     salvarTema('cyberpunk');
     expect(lerTema()).toBe('cyberpunk');
     expect(corDaBarra()).toBe('#0b1026');
   });
 
-  it('cada camuflagem do Commando é um tema guardado, com o fundo próprio na barra', () => {
+  it.skipIf(!TEMAS_DESBLOQUEAVEIS)('cada camuflagem do Commando é um tema guardado, com o fundo próprio na barra', () => {
     salvarTema('commando-deserto');
     expect(lerTema()).toBe('commando-deserto');
     expect(document.documentElement.dataset['tema']).toBe('commando-deserto');
     expect(corDaBarra()).toBe('#3b3427');
   });
 
-  it('as variantes do Japan são temas guardados; o Sumi-e tem fundo claro na barra', () => {
+  it.skipIf(!TEMAS_DESBLOQUEAVEIS)('as variantes do Japan são temas guardados; o Sumi-e tem fundo claro na barra', () => {
     salvarTema('japao-hokusai');
     expect(lerTema()).toBe('japao-hokusai');
     expect(corDaBarra()).toBe('#0c1828');
@@ -79,7 +79,7 @@ describe('tema', () => {
     expect(corDaBarra()).toBe('#efe8da');
   });
 
-  it('tema guardado acima do nível da conta volta ao padrão; liberado ou sem trava fica', () => {
+  it.skipIf(!TEMAS_DESBLOQUEAVEIS)('tema guardado acima do nível da conta volta ao padrão; liberado ou sem trava fica', () => {
     salvarTema('ignite'); // nível 15
     expect(conferirTema(15)).toBe('ignite');
     expect(conferirTema(4)).toBe('escuro');
@@ -90,7 +90,7 @@ describe('tema', () => {
     expect(conferirTema(1)).toBe('claro');
   });
 
-  it('tema da conta vence o do aparelho; conta sem tema ou com valor estranho mantém o do aparelho', () => {
+  it.skipIf(!TEMAS_DESBLOQUEAVEIS)('tema da conta vence o do aparelho; conta sem tema ou com valor estranho mantém o do aparelho', () => {
     salvarTema('claro');
     expect(aplicarTemaDaConta('chrome')).toBe('chrome');
     expect(localStorage.getItem('trainingapp.tema')).toBe('chrome');
@@ -104,6 +104,13 @@ describe('tema', () => {
     expect(aplicarTemaDaConta('escuro')).toBe('claro');
     gravandoTema(false);
     expect(aplicarTemaDaConta('escuro')).toBe('escuro');
+  });
+
+  it('com os temas desbloqueáveis desligados, tema guardado ou da conta fora de Escuro e Claro vale o escuro', () => {
+    localStorage.setItem('trainingapp.tema', 'ignite');
+    expect(lerTema()).toBe(TEMAS_DESBLOQUEAVEIS ? 'ignite' : 'escuro');
+    salvarTema('claro');
+    expect(aplicarTemaDaConta('cyberpunk')).toBe(TEMAS_DESBLOQUEAVEIS ? 'cyberpunk' : 'claro');
   });
 
   it('XP do nível espelha a API (100 × n^1,5 para cima)', () => {
