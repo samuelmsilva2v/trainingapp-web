@@ -1,5 +1,7 @@
 import { vi } from 'vitest';
-import { buscarAtualizacao, versaoMaior } from './atualizacao';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { Subject } from 'rxjs';
+import { baixarAtualizacao, buscarAtualizacao, versaoMaior } from './atualizacao';
 
 describe('atualização do app', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -30,5 +32,46 @@ describe('atualização do app', () => {
     expect(await buscarAtualizacao('0.0.0-dev')).toBeNull();
     expect(busca).not.toHaveBeenCalled();
     await expect(buscarAtualizacao('0.15.0')).rejects.toThrow('sem rede');
+  });
+
+  describe('baixar', () => {
+    const nova = { versao: '0.19.0', url: 'https://github.com/r/app.apk' };
+    let acao: Subject<void>;
+    let aviso: { open: ReturnType<typeof vi.fn>; dismiss: ReturnType<typeof vi.fn> };
+    beforeEach(() => {
+      acao = new Subject<void>();
+      const ref = { dismiss: vi.fn(), onAction: () => acao };
+      aviso = { open: vi.fn().mockReturnValue(ref), dismiss: ref.dismiss };
+      vi.stubGlobal('open', vi.fn());
+    });
+    const snack = () => aviso as unknown as MatSnackBar;
+
+    it('baixa e instala pelo app e fecha o "Baixando"', async () => {
+      const instalar = vi.fn().mockResolvedValue(undefined);
+      await baixarAtualizacao(nova, snack(), { instalar });
+      expect(instalar).toHaveBeenCalledWith({ url: nova.url });
+      expect(aviso.open).toHaveBeenCalledWith('Baixando a versão 0.19.0…');
+      expect(aviso.dismiss).toHaveBeenCalled();
+      expect(window.open).not.toHaveBeenCalled();
+    });
+
+    it('sem permissão de instalar só avisa', async () => {
+      await baixarAtualizacao(nova, snack(), { instalar: vi.fn().mockRejectedValue({ code: 'SEM_PERMISSAO' }) });
+      expect(aviso.open).toHaveBeenLastCalledWith('Para atualizar pelo app, permita instalar apps do TrainingApp.', 'OK', { duration: 6000 });
+    });
+
+    it('falha no download oferece o navegador', async () => {
+      await baixarAtualizacao(nova, snack(), { instalar: vi.fn().mockRejectedValue({ code: 'FALHA_DOWNLOAD' }) });
+      expect(aviso.open).toHaveBeenLastCalledWith('Não foi possível baixar a atualização.', 'Navegador', { duration: 8000 });
+      acao.next();
+      expect(window.open).toHaveBeenCalledWith(nova.url, '_blank');
+    });
+
+    it('release sem APK abre no navegador', async () => {
+      const instalar = vi.fn();
+      await baixarAtualizacao({ versao: '0.19.0', url: 'https://github.com/r/releases/tag/v0.19.0' }, snack(), { instalar });
+      expect(instalar).not.toHaveBeenCalled();
+      expect(window.open).toHaveBeenCalled();
+    });
   });
 });

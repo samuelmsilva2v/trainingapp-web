@@ -8,7 +8,7 @@ import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Share } from '@capacitor/share';
 import { alarmeExato, conferirAlarmeExato } from './alarme-exato';
-import { buscarAtualizacao } from './atualizacao';
+import { baixarAtualizacao, buscarAtualizacao } from './atualizacao';
 import { NO_APP } from './cofre';
 import { guardar, lerArmazenado } from './armazenamento';
 import { CANAL_LEMBRETE, reagendarLembretes } from './lembrete';
@@ -48,7 +48,7 @@ export class IntegracaoAndroid {
   }
 
   /**
-   * Se há APK mais novo no GitHub Release, oferece baixar (o Android pede para confirmar a instalação). Roda uma vez
+   * Se há APK mais novo no GitHub Release, oferece baixar e instalar pelo app (o Android pede para confirmar). Roda uma vez
    * por abertura, em silêncio; no botão do Perfil (`manual`) também avisa quando já está na última ou sem rede.
    */
   async avisarAtualizacao(manual = false): Promise<void> {
@@ -64,8 +64,7 @@ export class IntegracaoAndroid {
       return;
     }
     this.aviso.open(`Nova versão ${nova.versao} disponível`, 'Baixar', { duration: 15000 })
-      // Fora do host do app, o Capacitor abre o link no navegador do sistema, que baixa o APK.
-      .onAction().subscribe(() => window.open(nova.url, '_blank'));
+      .onAction().subscribe(() => void baixarAtualizacao(nova, this.aviso));
   }
 
   /** À parte para os testes espiarem: mock de módulo do Capacitor falhava às vezes no CI (ordem dos arquivos). */

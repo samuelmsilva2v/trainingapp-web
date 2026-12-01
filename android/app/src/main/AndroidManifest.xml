@@ -34,6 +34,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Alarme exato para o aviso do fim do descanso e o lembrete de treino (web#35). Na Play Store exige declarar o uso. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Baixar e abrir o instalador do APK novo pelo aviso de atualizacao. Na Play Store exige declarar o uso (ou sai). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- "Tirar foto" do perfil (web#60): sem isto, no Android 11+ o Capacitor nao enxerga o app de camera e abre a galeria. -->
     <queries>
         <intent>

@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // Plugin do próprio app (não vem de pacote npm): registrado antes de a ponte subir.
         registerPlugin(TreinoEmAndamentoPlugin.class);
+        registerPlugin(AtualizacaoAppPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
