@@ -142,6 +142,8 @@ export class HojeTela implements OnInit {
   });
 
   ngOnInit(): void {
+    // Na abertura a casca já busca; ao voltar de outra aba, busca de novo (a sequência pode ter mudado).
+    if (this.gamificacao.dados()) this.gamificacao.atualizar();
     this.perfilApi.obter().subscribe({
       next: perfil => {
         this.nome.set(perfil.nome.trim().split(/\s+/)[0] || null);

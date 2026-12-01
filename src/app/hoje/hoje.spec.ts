@@ -8,7 +8,7 @@ import { GamificacaoStore } from '../core/gamificacao-store';
 import { TreinoStore } from '../core/treino-store';
 import { HojeTela } from './hoje';
 
-function abrir(treinoNoAparelho: boolean): HTMLElement {
+function abrir(treinoNoAparelho: boolean, gamificacao: object = { dados: signal(null), progresso: signal(0) }): HTMLElement {
   const semRede = () => throwError(() => new HttpErrorResponse({ status: 0 }));
   TestBed.configureTestingModule({
     imports: [HojeTela],
@@ -17,7 +17,7 @@ function abrir(treinoNoAparelho: boolean): HTMLElement {
       { provide: SessoesApi, useValue: { hoje: semRede, historico: semRede } },
       { provide: PerfilApi, useValue: { obter: semRede } },
       { provide: PesoApi, useValue: { listar: () => of([]) } },
-      { provide: GamificacaoStore, useValue: { dados: signal(null), progresso: signal(0) } },
+      { provide: GamificacaoStore, useValue: gamificacao },
       { provide: TreinoStore, useValue: { pendenteEnviado: signal(0), abrirDoAparelho: () => treinoNoAparelho } },
     ],
   });
@@ -33,5 +33,17 @@ describe('HojeTela', () => {
 
   it('sem rede e sem treino no aparelho, só mostra o erro', () => {
     expect(abrir(false).textContent).not.toContain('Continuar o treino salvo no aparelho');
+  });
+
+  it('ao voltar para a aba, busca a sequência de novo (na abertura a casca já busca)', () => {
+    const atualizar = vi.fn();
+    abrir(false, { dados: signal({ streakAtual: 2 }), progresso: signal(0), atualizar });
+    expect(atualizar).toHaveBeenCalledOnce();
+  });
+
+  it('na abertura, sem dados ainda, deixa a busca para a casca', () => {
+    const atualizar = vi.fn();
+    abrir(false, { dados: signal(null), progresso: signal(0), atualizar });
+    expect(atualizar).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { PerfilApi } from '../core/api';
 import { GamificacaoStore } from '../core/gamificacao-store';
@@ -22,6 +22,16 @@ export class Casca implements OnInit {
     { caminho: '/historico', rotulo: 'Histórico', icone: 'history' },
     { caminho: '/perfil', rotulo: 'Perfil', icone: 'person' },
   ];
+
+  constructor() {
+    // O Android guarda o app em segundo plano por dias: ao voltar, a sequência e o XP podem ter mudado (a sequência
+    // morre sem treino). Vale também para a aba do navegador.
+    const aoVoltar = () => {
+      if (document.visibilityState === 'visible') this.gamificacao.atualizar();
+    };
+    document.addEventListener('visibilitychange', aoVoltar);
+    inject(DestroyRef).onDestroy(() => document.removeEventListener('visibilitychange', aoVoltar));
+  }
 
   ngOnInit(): void {
     this.gamificacao.atualizar();
