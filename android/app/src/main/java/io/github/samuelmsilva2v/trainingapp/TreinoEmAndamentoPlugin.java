@@ -3,12 +3,16 @@ package io.github.samuelmsilva2v.trainingapp;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -27,11 +31,24 @@ public class TreinoEmAndamentoPlugin extends Plugin {
     /** 1 é o aviso do descanso; 200+ os lembretes. */
     private static final int ID = 2;
     private static final String EXTRA_TOQUE = "trainingapp.treino";
+    private static final String ACAO_DISPENSOU = "io.github.samuelmsilva2v.trainingapp.TREINO_DISPENSADO";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private String titulo;
     private String texto;
     private long inicio;
+    /** O que está publicado agora; null = nada (oculta). */
+    private String cabecalhoAtual;
+    private long quandoAtual;
+    private boolean regressivoAtual;
+
+    /** Android 14+ deixa dispensar até notificação fixa: enquanto o treino segue, ela volta na hora. */
+    private final BroadcastReceiver dispensou = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (cabecalhoAtual != null) publicar(cabecalhoAtual, quandoAtual, regressivoAtual);
+        }
+    };
 
     @Override
     public void load() {
@@ -41,8 +58,14 @@ public class TreinoEmAndamentoPlugin extends Plugin {
             canal.setLockscreenVisibility(NotificationCompat.VISIBILITY_PUBLIC);
             getContext().getSystemService(NotificationManager.class).createNotificationChannel(canal);
         }
+        ContextCompat.registerReceiver(getContext(), dispensou, new IntentFilter(ACAO_DISPENSOU), ContextCompat.RECEIVER_NOT_EXPORTED);
         // App aberto do zero pelo toque: a tela ainda não ouve, o evento espera por ela.
         avisarToque(getActivity().getIntent());
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        getContext().unregisterReceiver(dispensou);
     }
 
     @Override
@@ -77,12 +100,16 @@ public class TreinoEmAndamentoPlugin extends Plugin {
     @PluginMethod
     public void ocultar(PluginCall call) {
         handler.removeCallbacksAndMessages(null);
+        cabecalhoAtual = null;
         NotificationManagerCompat.from(getContext()).cancel(ID);
         call.resolve();
     }
 
     /** O cronômetro fica colado ao título ("Treino em andamento • 08:33"); a linha de baixo é sempre o texto. */
     private void publicar(String cabecalho, long quando, boolean regressivo) {
+        cabecalhoAtual = cabecalho;
+        quandoAtual = quando;
+        regressivoAtual = regressivo;
         NotificationManagerCompat gerente = NotificationManagerCompat.from(getContext());
         if (!gerente.areNotificationsEnabled()) return; // sem permissão: o cronômetro da tela segue valendo
         Intent abrir = getContext().getPackageManager().getLaunchIntentForPackage(getContext().getPackageName());
@@ -95,6 +122,8 @@ public class TreinoEmAndamentoPlugin extends Plugin {
             .setContentTitle(cabecalho)
             .setContentText(texto)
             .setContentIntent(toque)
+            .setDeleteIntent(PendingIntent.getBroadcast(getContext(), ID,
+                new Intent(ACAO_DISPENSOU).setPackage(getContext().getPackageName()), PendingIntent.FLAG_IMMUTABLE))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
