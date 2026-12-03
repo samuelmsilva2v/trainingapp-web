@@ -17,7 +17,7 @@ import { ligarNotificacaoDoTreino } from './notificacao-treino';
 /** Onde o voltar do sistema fecha o app: a tela inicial de quem está logado e a de quem não está. */
 const SAIDAS = ['/hoje', '/entrar'];
 /** As outras abas da barra de baixo: o voltar leva à tela Hoje, como nos apps Android. */
-const ABAS = ['/planos', '/historico', '/corpo', '/perfil'];
+const ABAS = ['/planos', '/historico', '/perfil'];
 
 /** Integração com o Android que não é de uma tela só. Liga apenas no app (Capacitor). */
 @Injectable({ providedIn: 'root' })

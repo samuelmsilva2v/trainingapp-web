@@ -1,4 +1,24 @@
-.cabecalho { padding: 8px 0 16px; p { margin-top: 2px; } }
+:host { display: block; min-height: 100dvh; }
+
+.topo {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  height: 64px;
+  padding: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) 12px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: color-mix(in srgb, var(--c-fundo) 85%, transparent);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 1px 8px color-mix(in srgb, var(--c-sombra) 30%, transparent);
+}
+.pagina {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 80px 16px calc(32px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+}
+.sub { margin: 0 0 16px; }
 
 .controles { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .modos { display: inline-flex; padding: 2px; border-radius: 9999px; background: var(--c-sup-2); }

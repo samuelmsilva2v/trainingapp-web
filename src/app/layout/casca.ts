@@ -20,7 +20,6 @@ export class Casca implements OnInit {
     { caminho: '/hoje', rotulo: 'Hoje', icone: 'fitness_center' },
     { caminho: '/planos', rotulo: 'Planos', icone: 'assignment' },
     { caminho: '/historico', rotulo: 'Histórico', icone: 'history' },
-    { caminho: '/corpo', rotulo: 'Corpo', icone: 'accessibility_new' },
     { caminho: '/perfil', rotulo: 'Perfil', icone: 'person' },
   ];
 

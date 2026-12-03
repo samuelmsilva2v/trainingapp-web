@@ -1,7 +1,12 @@
-<section class="cabecalho">
-  <h1 class="titulo-md">Corpo</h1>
-  <p class="suave">Quais grupos você está treinando e quais estão esquecidos.</p>
-</section>
+<header class="topo">
+  <button type="button" class="btn-icone" aria-label="Voltar" (click)="voltar()">
+    <span class="icone" aria-hidden="true">arrow_back</span>
+  </button>
+  <h1 class="titulo-sm">Corpo</h1>
+</header>
+
+<div class="pagina">
+<p class="suave sub">Quais grupos você está treinando e quais estão esquecidos.</p>
 
 @if (erro(); as falha) {
   <app-tela-erro [falha]="falha" (tentar)="carregar()" />
@@ -54,3 +59,4 @@
     <span class="esqueleto e-mapa"></span>
   </div>
 }
+</div>

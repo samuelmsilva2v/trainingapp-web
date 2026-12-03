@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Location } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
 import { MaestriaApi } from '../core/api';
 import { falhaDe, Falha } from '../core/falha';
@@ -19,6 +20,7 @@ import { GrupoFolha, GrupoFolhaDados } from './grupo-folha';
 export class CorpoTela implements OnInit {
   private readonly api = inject(MaestriaApi);
   private readonly dialogo = inject(MatDialog);
+  private readonly location = inject(Location);
 
   protected readonly dados = signal<Maestria | null>(null);
   protected readonly erro = signal<Falha | null>(null);
@@ -43,6 +45,11 @@ export class CorpoTela implements OnInit {
   protected carregar(): void {
     this.erro.set(null);
     this.api.obter().subscribe({ next: m => this.dados.set(m), error: e => this.erro.set(falhaDe(e)) });
+  }
+
+  /** Abre pelo Perfil ou pelo card da Hoje: volta para onde veio. */
+  protected voltar(): void {
+    this.location.back();
   }
 
   protected abrir(grupo: GrupoMuscular): void {
