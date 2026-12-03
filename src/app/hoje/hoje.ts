@@ -2,7 +2,10 @@ import { Component, OnInit, computed, effect, inject, signal, untracked } from '
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
-import { PerfilApi, PesoApi, SessoesApi, mensagemDeErro } from '../core/api';
+import { MaestriaApi, PerfilApi, PesoApi, SessoesApi, mensagemDeErro } from '../core/api';
+import { Maestria, maisEsquecido } from '../core/maestria';
+import { rotuloGrupo } from '../core/rotulos';
+import { MapaCorpo } from '../compartilhado/mapa-corpo';
 import { Hoje, Peso, SessaoResumo } from '../core/modelos';
 import { GamificacaoStore } from '../core/gamificacao-store';
 import { atualizarContextoDoLembrete } from '../core/lembrete';
@@ -53,7 +56,7 @@ interface CartaoTreino {
 
 @Component({
   selector: 'app-hoje',
-  imports: [RouterLink, TelaErro, CuboGelo, IlustracaoVazio],
+  imports: [RouterLink, TelaErro, CuboGelo, IlustracaoVazio, MapaCorpo],
   templateUrl: './hoje.html',
   styleUrl: './hoje.scss',
 })
@@ -61,6 +64,7 @@ export class HojeTela implements OnInit {
   private readonly api = inject(SessoesApi);
   private readonly perfilApi = inject(PerfilApi);
   private readonly pesoApi = inject(PesoApi);
+  private readonly maestriaApi = inject(MaestriaApi);
   private readonly dialogo = inject(MatDialog);
   private readonly store = inject(TreinoStore);
   protected readonly gamificacao = inject(GamificacaoStore);
@@ -123,6 +127,10 @@ export class HojeTela implements OnInit {
       })),
     };
   });
+  /** Card do corpo: some sem histórico ou se a busca falhar. */
+  protected readonly maestria = signal<Maestria | null>(null);
+  protected readonly esquecido = computed(() => maisEsquecido(this.maestria()?.grupos ?? []));
+  protected readonly rotuloGrupo = rotuloGrupo;
   protected readonly formatarDataRelativa = formatarDataRelativa;
   protected readonly faixaReps = faixaReps;
 
@@ -153,6 +161,7 @@ export class HojeTela implements OnInit {
       error: () => this.nome.set(null),
     });
     this.carregar();
+    this.maestriaApi.obter().subscribe({ next: m => this.maestria.set(m), error: () => this.maestria.set(null) });
   }
 
   /** O mesmo diálogo do Perfil; registrado o peso de hoje, o lembrete some. */

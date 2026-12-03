@@ -10,7 +10,7 @@ import { nivelDoXp, xpDaSessao } from '../core/xp-ao-vivo';
 import { xpDoNivel } from '../core/tema';
 import { alarmeExato, devePedirAlarmeExato, pedirAlarmeExato } from '../core/alarme-exato';
 import { atualizarContextoDoLembrete, reagendarLembretes } from '../core/lembrete';
-import { GamificacaoApi, PlanosApi, SessoesApi, mensagemDeErro } from '../core/api';
+import { GamificacaoApi, MaestriaApi, PlanosApi, SessoesApi, mensagemDeErro } from '../core/api';
 import { lerPassoCarga, limparCarga, passoCarga } from '../core/carga';
 import { cronometro, faixaReps, formatarCarga, kg } from '../core/formatos';
 import { Anterior, Exercicio, ExercicioLocal, Gamificacao, SerieLocal, SessaoLocal } from '../core/modelos';
@@ -44,6 +44,7 @@ export class Treino implements OnInit, OnDestroy {
   private readonly api = inject(SessoesApi);
   private readonly gamificacao = inject(GamificacaoStore);
   private readonly gamificacaoApi = inject(GamificacaoApi);
+  private readonly maestriaApi = inject(MaestriaApi);
   private readonly planosApi = inject(PlanosApi);
   private readonly roteador = inject(Router);
   private readonly dialogo = inject(MatDialog);
@@ -725,6 +726,8 @@ export class Treino implements OnInit, OnDestroy {
    */
   private async mostrarResultado(sessao: SessaoLocal, antes: Gamificacao | null): Promise<string | null> {
     try {
+      // A maestria é extra: sem ela o resultado só não mostra os níveis dos grupos.
+      const maestriaPedida = firstValueFrom(this.maestriaApi.obter()).catch(() => null);
       const depois = await firstValueFrom(this.gamificacaoApi.resumo());
       this.gamificacao.dados.set(depois);
       // Sem o plano (rede, plano apagado), só não oferece levar as mudanças para ele.
@@ -738,7 +741,7 @@ export class Treino implements OnInit, OnDestroy {
             width: '480px',
             // Foco no diálogo, não no botão do fim: com o resultado longo ele abriria já rolado, escondendo o XP.
             autoFocus: 'dialog',
-            data: { sessao, antes, depois, mudancas },
+            data: { sessao, antes, depois, mudancas, maestria: await maestriaPedida },
           })
           .afterClosed(),
         { defaultValue: undefined },

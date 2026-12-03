@@ -4,6 +4,8 @@ import { linhasComRecorde, repsPesoCorporal, seriesFeitas, xpDoTreino } from '..
 import { PlanosApi } from '../core/api';
 import { MudancasDoPlano, salvarNoPlanoLigado } from '../core/plano-da-sessao';
 import { Gamificacao, SessaoLocal } from '../core/modelos';
+import { Maestria, SELOS, subidas } from '../core/maestria';
+import { rotuloGrupo } from '../core/rotulos';
 
 export interface ResultadoDados {
   sessao: SessaoLocal;
@@ -11,6 +13,8 @@ export interface ResultadoDados {
   depois: Gamificacao | null;
   /** Mudanças na estrutura do dia para levar ao plano; null quando não há o que oferecer. */
   mudancas?: MudancasDoPlano | null;
+  /** Maestria já com este treino (web#84); null quando a busca falhou. */
+  maestria?: Maestria | null;
 }
 
 const MINIMO_SERIES_XP = 3;
@@ -71,6 +75,11 @@ export class ResultadoTreino implements OnInit {
   protected readonly recordes = (this.sessao.recordes ?? [])
     .map(id => this.sessao.exercicios.find(e => e.exercicioId === id)?.nome)
     .filter((nome): nome is string => !!nome);
+
+  /** Grupos treinados, níveis de grupo e selos de exercício ganhos neste treino. */
+  protected readonly corpo = this.dados.maestria ? subidas(this.sessao, this.dados.maestria) : null;
+  protected readonly rotuloGrupo = rotuloGrupo;
+  protected readonly selos = SELOS;
 
   /** Conquistas creditadas neste treino, como a API as gravou (inclui as que já valiam antes, no 1º treino depois do deploy). */
   protected readonly conquistasNovas = this.sessao.conquistas ?? [];

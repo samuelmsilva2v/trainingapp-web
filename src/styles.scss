@@ -93,6 +93,13 @@ html {
   --c-forca-media: light-dark(#c77700, #ffdbcc);
   /* Sombras: preto no escuro, grafite mais leve no claro (usar com color-mix). */
   --c-sombra: light-dark(rgb(20 23 26 / 0.4), #000000);
+  // Mapa do corpo (web#84): faixas de dias sem treino a partir da primária do tema (no padrão, lima e oliva); sem azul,
+  // que é do congelamento da sequência. O modo Maestria mistura a primária com o "nunca" em 4 tons.
+  --c-corpo-nunca: light-dark(#dde0d8, #2e3033);
+  --c-corpo-parado: light-dark(#a9ada4, #4a4d50);
+  --c-corpo-minimo: color-mix(in srgb, var(--c-primaria) 55%, var(--c-corpo-parado));
+  --c-corpo-em-dia: var(--c-primaria);
+  --c-corpo-neutro: light-dark(#e8eae4, #24262a);
   --r-sm: 0.5rem;
   --r-md: 0.75rem;
   --r-lg: 1rem;

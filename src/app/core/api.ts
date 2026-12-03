@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { CofreRefresh } from './cofre';
+import { Maestria } from './maestria';
 import {
   Acesso, Anterior, Exercicio, ExercicioRequest, FeedbackRequest, Gamificacao, GrupoMuscular, Hoje, Perfil, PerfilRequest, Peso, Plano, PlanoCompartilhado, PlanoRequest, PlanoResumo,
   SessaoLocal, SessaoResumo,
@@ -258,5 +259,14 @@ export class GamificacaoApi {
 
   resumo(): Observable<Gamificacao> {
     return this.http.get<Gamificacao>(`${API_URL}/gamificacao`);
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class MaestriaApi {
+  private readonly http = inject(HttpClient);
+
+  obter(): Observable<Maestria> {
+    return this.http.get<Maestria>(`${API_URL}/maestria`);
   }
 }

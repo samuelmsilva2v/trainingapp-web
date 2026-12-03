@@ -1,0 +1,56 @@
+<section class="cabecalho">
+  <h1 class="titulo-md">Corpo</h1>
+  <p class="suave">Quais grupos você está treinando e quais estão esquecidos.</p>
+</section>
+
+@if (erro(); as falha) {
+  <app-tela-erro [falha]="falha" (tentar)="carregar()" />
+} @else if (dados(); as m) {
+  <div class="controles">
+    <div class="modos" role="group" aria-label="Cor do mapa">
+      <button type="button" class="modo" [class.sel]="modo() === 'frequencia'" [attr.aria-pressed]="modo() === 'frequencia'"
+              (click)="modo.set('frequencia')">Frequência</button>
+      <button type="button" class="modo" [class.sel]="modo() === 'maestria'" [attr.aria-pressed]="modo() === 'maestria'"
+              (click)="modo.set('maestria')">Maestria</button>
+    </div>
+    <button type="button" class="btn btn-secundario virar" (click)="lado.set(lado() === 'frente' ? 'costas' : 'frente')">
+      <span class="icone" aria-hidden="true">sync_alt</span> {{ lado() === 'frente' ? 'Ver costas' : 'Ver frente' }}
+    </button>
+  </div>
+
+  <app-mapa-corpo class="mapa" [grupos]="m.grupos" [lado]="lado()" [modo]="modo()" [tocavel]="true" (tocar)="abrir($event)" />
+  <p class="suave dica">{{ semHistorico() ? 'Conclua um treino para acender o mapa.' : 'Toque num grupo para ver o nível e os exercícios.' }}</p>
+
+  @if (foraDoMapa().length) {
+    <ul class="fora" aria-label="Grupos fora do mapa">
+      @for (g of foraDoMapa(); track g.grupo) {
+        <li>
+          <button type="button" class="grupo-fora" (click)="abrir(g.grupo)">
+            <span class="ponto" [class]="(modo() === 'maestria' ? 'm-' + intensidade(g) : 'f-' + frequencia(g.diasSemTreino))" aria-hidden="true"></span>
+            {{ rotuloGrupo(g.grupo) }}
+            <span class="suave num">{{ modo() === 'maestria' ? 'nível ' + g.nivel : textoDias(g.diasSemTreino) }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  <ul class="legenda" aria-label="Legenda">
+    @if (modo() === 'frequencia') {
+      <li><span class="ponto f-em-dia" aria-hidden="true"></span>Até 4 dias</li>
+      <li><span class="ponto f-minimo" aria-hidden="true"></span>5 a 7 dias</li>
+      <li><span class="ponto f-parado" aria-hidden="true"></span>8 dias ou mais</li>
+      <li><span class="ponto f-nunca" aria-hidden="true"></span>Nunca</li>
+    } @else {
+      <li><span class="ponto m-1" aria-hidden="true"></span>Nível 1</li>
+      <li><span class="ponto m-2" aria-hidden="true"></span>2 a 3</li>
+      <li><span class="ponto m-3" aria-hidden="true"></span>4 a 6</li>
+      <li><span class="ponto m-4" aria-hidden="true"></span>7 ou mais</li>
+    }
+  </ul>
+} @else {
+  <div class="esqueleto-cartao" role="status" aria-busy="true" aria-label="Carregando o mapa do corpo">
+    <span class="esqueleto" style="width: 60%"></span>
+    <span class="esqueleto e-mapa"></span>
+  </div>
+}

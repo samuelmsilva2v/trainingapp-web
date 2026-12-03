@@ -260,4 +260,21 @@ describe('ResultadoTreino: peso corporal', () => {
     const sem = abrir({ sessao: sessao({}), antes: null, depois: null });
     expect(sem.textContent).not.toContain('peso corporal');
   });
+
+  it('acende os grupos treinados e anuncia o nível do grupo e o selo novos', () => {
+    const el = abrir({
+      sessao: sessao({}), antes: null, depois: null,
+      maestria: {
+        grupos: [{ grupo: 'PEITO', series: 30, nivel: 2, seriesInicioNivel: 29, seriesProximoNivel: 52, diasSemTreino: 0 }],
+        exercicios: [{ exercicioId: 'x1', nome: 'Supino reto', grupo: 'PEITO', series: 12, selo: 'BRONZE', seriesProximoSelo: 50 }],
+      },
+    });
+    expect(el.querySelector('.chip.grupo')!.textContent).toContain('Peito');
+    expect(el.textContent).toContain('Peito subiu para o nível 2');
+    expect(el.textContent).toContain('Supino reto: selo Bronze');
+  });
+
+  it('sem a maestria, não mostra os grupos', () => {
+    expect(abrir({ sessao: sessao({}), antes: null, depois: null, maestria: null }).textContent).not.toContain('Grupos treinados');
+  });
 });

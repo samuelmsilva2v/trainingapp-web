@@ -110,3 +110,18 @@
   .icone { font-size: 20px; color: var(--c-destaque); }
 }
 .pesagem-acoes { display: flex; gap: 8px; margin-top: 4px; .btn { flex: 1; } }
+
+// Card do corpo (web#84): mapa pequeno e o grupo mais esquecido; abre a tela Corpo.
+.corpo-cartao {
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  color: var(--c-texto);
+  text-decoration: none;
+}
+.mini-mapas { display: flex; gap: 2px; flex: none; }
+.mini { width: 36px; height: 72px; }
+.corpo-texto { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.corpo-destaque { font: 600 16px/22px var(--fonte-titulo); }
+.corpo-texto .suave { font-size: 13px; }
+.corpo-cartao > .icone { color: var(--c-texto-2); }

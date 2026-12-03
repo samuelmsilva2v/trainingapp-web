@@ -69,6 +69,10 @@ export const routes: Routes = [
             loadComponent: () => import('./historico/historico').then(m => m.Historico),
           },
           {
+            path: 'corpo',
+            loadComponent: () => import('./corpo/corpo').then(m => m.CorpoTela),
+          },
+          {
             path: 'perfil',
             loadComponent: () => import('./perfil/perfil').then(m => m.PerfilTela),
           },

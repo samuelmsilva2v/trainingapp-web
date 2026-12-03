@@ -159,6 +159,25 @@
     </section>
   }
 
+  <!-- Sem histórico (ou sem resposta) o card do corpo não aparece. -->
+  @if (maestria(); as m) {
+    @if (esquecido(); as e) {
+      @let emDia = e.diasSemTreino! <= 4;
+      <a class="cartao corpo-cartao" routerLink="/corpo">
+        <span class="mini-mapas" aria-hidden="true">
+          <app-mapa-corpo class="mini" [grupos]="m.grupos" lado="frente" />
+          <app-mapa-corpo class="mini" [grupos]="m.grupos" lado="costas" />
+        </span>
+        <span class="corpo-texto">
+          <span class="rotulo suave">Corpo</span>
+          <span class="corpo-destaque">{{ emDia ? 'Tudo em dia' : rotuloGrupo(e.grupo) + ': ' + e.diasSemTreino + ' dias' }}</span>
+          <span class="suave">{{ emDia ? 'Nenhum grupo parado há mais de 4 dias.' : 'O grupo mais esquecido.' }}</span>
+        </span>
+        <span class="icone" aria-hidden="true">chevron_right</span>
+      </a>
+    }
+  }
+
   <!-- No fim da página: chega depois das outras respostas e não pode empurrar o cartão do treino. -->
   @if (lembrarPesagem()) {
     <section class="cartao pesagem" aria-label="Lembrete de pesagem">

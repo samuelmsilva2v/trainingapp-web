@@ -113,6 +113,25 @@
     </section>
   }
 
+  @if (corpo && corpo.treinados.length > 0) {
+    <section aria-label="Grupos treinados">
+      <h3 class="rotulo suave">Grupos treinados</h3>
+      <ul class="grupos">
+        @for (g of corpo.treinados; track g) { <li class="chip grupo">{{ rotuloGrupo(g) }}</li> }
+      </ul>
+      @if (corpo.niveis.length || corpo.selos.length) {
+        <ul class="lista">
+          @for (n of corpo.niveis; track n.grupo) {
+            <li><span class="icone cheio" aria-hidden="true">accessibility_new</span> {{ rotuloGrupo(n.grupo) }} subiu para o nível {{ n.nivel }}</li>
+          }
+          @for (s of corpo.selos; track s.nome) {
+            <li><span class="icone cheio medalha" [attr.data-selo]="s.selo" aria-hidden="true">military_tech</span> {{ s.nome }}: selo {{ selos[s.selo].rotulo }}</li>
+          }
+        </ul>
+      }
+    </section>
+  }
+
   @if (desafios.length > 0) {
     <section aria-label="Desafios da semana">
       <h3 class="rotulo suave">{{ desafios.length === 1 ? 'Desafio cumprido' : 'Desafios cumpridos' }}</h3>
