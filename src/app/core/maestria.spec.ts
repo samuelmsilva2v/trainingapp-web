@@ -1,5 +1,5 @@
 import { ExercicioLocal, GrupoMuscular, SessaoLocal } from './modelos';
-import { Maestria, MaestriaGrupo, frequencia, intensidade, maisEsquecido, subidas, textoDias } from './maestria';
+import { Maestria, MaestriaGrupo, frequencia, intensidade, maisEsquecido, subidas, textoDias, textoDoCartao } from './maestria';
 
 const grupo = (g: GrupoMuscular, series: number, dias: number | null, nivel = 1, inicio = 0): MaestriaGrupo => ({
   grupo: g, series, nivel, seriesInicioNivel: inicio, seriesProximoNivel: 0, diasSemTreino: dias,
@@ -34,6 +34,12 @@ describe('maestria', () => {
     expect(maisEsquecido([grupo('PESCOCO', 3, 200), grupo('PANTURRILHA', 9, null)])).toBeNull();
     expect(maisEsquecido([grupo('PEITO', 40, 2), grupo('PESCOCO', 3, 200), grupo('PANTURRILHA', 9, 23)])?.grupo).toBe('PANTURRILHA');
     expect(maisEsquecido([grupo('BICEPS', 5, 10), grupo('COSTAS', 50, 10)])?.grupo).toBe('COSTAS');
+  });
+
+  it('card da Hoje: esquecido só com 8+ dias; de 5 a 7 sugere; até 4, tudo em dia', () => {
+    expect(textoDoCartao(grupo('PANTURRILHA', 9, 23))).toEqual({ destaque: 'Panturrilha: 23 dias sem treinar', texto: 'O grupo mais esquecido.' });
+    expect(textoDoCartao(grupo('OMBROS', 9, 5))).toEqual({ destaque: 'Ombros: 5 dias sem treinar', texto: 'Bom treinar esta semana.' });
+    expect(textoDoCartao(grupo('PEITO', 9, 4)).destaque).toBe('Tudo em dia');
   });
 
   it('subidas: compara o depois menos as séries do treino com o início do nível e do selo', () => {

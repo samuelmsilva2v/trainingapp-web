@@ -34,10 +34,6 @@ export const routes: Routes = [
         loadComponent: () => import('./configuracoes/configuracoes').then(m => m.ConfiguracoesTela),
       },
       {
-        path: 'corpo',
-        loadComponent: () => import('./corpo/corpo').then(m => m.CorpoTela),
-      },
-      {
         path: 'temas',
         loadComponent: () => import('./perfil/temas/temas').then(m => m.TemasTela),
       },

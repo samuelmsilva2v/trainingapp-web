@@ -1,7 +1,8 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { CorpoPainel } from '../corpo/corpo';
 import { ConfirmarDialogo } from '../compartilhado/confirmar-dialogo';
 import { SessoesApi, mensagemDeErro } from '../core/api';
 import { TEXTOS_FALHA, Falha, falhaDe } from '../core/falha';
@@ -25,7 +26,7 @@ interface Mes {
 
 @Component({
   selector: 'app-historico',
-  imports: [RouterLink, TelaErro, Carregando, IlustracaoVazio],
+  imports: [RouterLink, TelaErro, Carregando, IlustracaoVazio, CorpoPainel],
   templateUrl: './historico.html',
   styleUrl: './historico.scss',
 })
@@ -45,6 +46,11 @@ export class Historico implements OnInit {
   protected readonly detalhes = signal<ReadonlyMap<string, SessaoLocal>>(new Map());
   protected readonly erroDetalhe = signal<string | null>(null);
   protected readonly periodo = signal<Periodo>('SEMANA');
+  private readonly roteador = inject(Router);
+  /** Sessões (a lista) ou Corpo (web#84); vem da URL para o card da Hoje abrir direto no Corpo. */
+  protected readonly visao = signal<'sessoes' | 'corpo'>(
+    inject(ActivatedRoute).snapshot.queryParamMap.get('visao') === 'corpo' ? 'corpo' : 'sessoes',
+  );
 
   protected readonly duracaoMinutos = duracaoMinutos;
   protected readonly xpDoTreino = xpDoTreino;
@@ -79,6 +85,11 @@ export class Historico implements OnInit {
     }
     return [...porMes.values()];
   });
+
+  protected mudarVisao(visao: 'sessoes' | 'corpo'): void {
+    this.visao.set(visao);
+    void this.roteador.navigate([], { queryParams: { visao: visao === 'corpo' ? 'corpo' : null }, replaceUrl: true });
+  }
 
   ngOnInit(): void {
     this.carregarPagina();

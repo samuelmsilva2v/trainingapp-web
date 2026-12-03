@@ -373,10 +373,6 @@ export class PerfilTela implements OnInit, OnDestroy {
     });
   }
 
-  protected abrirCorpo(): void {
-    void this.roteador.navigate(['/corpo']);
-  }
-
   protected abrirConfiguracoes(): void {
     void this.roteador.navigate(['/configuracoes']);
   }

@@ -1,37 +1,44 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { Location } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
+import { RouterLink } from '@angular/router';
 import { MaestriaApi } from '../core/api';
 import { falhaDe, Falha } from '../core/falha';
-import { FORA_DO_MAPA, Maestria, frequencia, intensidade, textoDias } from '../core/maestria';
+import { Maestria, MaestriaGrupo, frequencia, intensidade, textoDias } from '../core/maestria';
 import { GrupoMuscular } from '../core/modelos';
 import { rotuloGrupo } from '../core/rotulos';
 import { MapaCorpo, ModoMapa } from '../compartilhado/mapa-corpo';
 import { TelaErro } from '../compartilhado/tela-erro';
 import { GrupoFolha, GrupoFolhaDados } from './grupo-folha';
 
-/** Tela Corpo (web#84): mapa de calor por dias sem treino (Frequência) ou por nível (Maestria). */
+/**
+ * Visão Corpo do Histórico (web#84): mapa de calor por dias sem treino (Frequência) ou por nível (Maestria), e a mesma
+ * informação numa lista, que não depende de distinguir cores nem de acertar músculos pequenos no mapa.
+ */
 @Component({
-  selector: 'app-corpo',
-  imports: [MapaCorpo, TelaErro],
+  selector: 'app-corpo-painel',
+  imports: [MapaCorpo, TelaErro, RouterLink],
   templateUrl: './corpo.html',
   styleUrl: './corpo.scss',
 })
-export class CorpoTela implements OnInit {
+export class CorpoPainel implements OnInit {
   private readonly api = inject(MaestriaApi);
   private readonly dialogo = inject(MatDialog);
-  private readonly location = inject(Location);
 
   protected readonly dados = signal<Maestria | null>(null);
   protected readonly erro = signal<Falha | null>(null);
   protected readonly modo = signal<ModoMapa>('frequencia');
   protected readonly lado = signal<'frente' | 'costas'>('frente');
 
-  /** Abdutores, Corpo inteiro e Cardio não existem no desenho: aparecem embaixo, só os já treinados. */
-  protected readonly foraDoMapa = computed(() =>
-    (this.dados()?.grupos ?? []).filter(g => FORA_DO_MAPA.includes(g.grupo) && g.series > 0),
+  /** Treinados, do mais parado ao mais recente (Frequência) ou do maior nível ao menor (Maestria). */
+  protected readonly treinados = computed(() => {
+    const lista = (this.dados()?.grupos ?? []).filter(g => g.series > 0);
+    const porDias = (a: MaestriaGrupo, b: MaestriaGrupo) => b.diasSemTreino! - a.diasSemTreino! || b.series - a.series;
+    const porNivel = (a: MaestriaGrupo, b: MaestriaGrupo) => b.nivel - a.nivel || b.series - a.series;
+    return lista.sort(this.modo() === 'maestria' ? porNivel : porDias);
+  });
+  protected readonly nuncaTreinados = computed(() =>
+    (this.dados()?.grupos ?? []).filter(g => g.series === 0).map(g => rotuloGrupo(g.grupo)).join(', '),
   );
-  protected readonly semHistorico = computed(() => !!this.dados() && this.dados()!.grupos.every(g => g.series === 0));
 
   protected readonly rotuloGrupo = rotuloGrupo;
   protected readonly textoDias = textoDias;
@@ -47,11 +54,6 @@ export class CorpoTela implements OnInit {
     this.api.obter().subscribe({ next: m => this.dados.set(m), error: e => this.erro.set(falhaDe(e)) });
   }
 
-  /** Abre pelo Perfil ou pelo card da Hoje: volta para onde veio. */
-  protected voltar(): void {
-    this.location.back();
-  }
-
   protected abrir(grupo: GrupoMuscular): void {
     const m = this.dados();
     const g = m?.grupos.find(x => x.grupo === grupo);
@@ -61,6 +63,7 @@ export class CorpoTela implements OnInit {
       position: { bottom: '0' },
       width: '512px',
       maxWidth: '100vw',
+      ariaLabelledBy: 'titulo-grupo',
       data: { grupo: g, exercicios: m.exercicios.filter(e => e.grupo === grupo) },
     });
   }

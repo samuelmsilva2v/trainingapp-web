@@ -93,13 +93,16 @@ html {
   --c-forca-media: light-dark(#c77700, #ffdbcc);
   /* Sombras: preto no escuro, grafite mais leve no claro (usar com color-mix). */
   --c-sombra: light-dark(rgb(20 23 26 / 0.4), #000000);
-  // Mapa do corpo (web#84): faixas de dias sem treino a partir da primária do tema (no padrão, lima e oliva); sem azul,
-  // que é do congelamento da sequência. O modo Maestria mistura a primária com o "nunca" em 4 tons.
-  --c-corpo-nunca: light-dark(#dde0d8, #2e3033);
-  --c-corpo-parado: light-dark(#a9ada4, #4a4d50);
-  --c-corpo-minimo: color-mix(in srgb, var(--c-primaria) 55%, var(--c-corpo-parado));
-  --c-corpo-em-dia: var(--c-primaria);
-  --c-corpo-neutro: light-dark(#e8eae4, #24262a);
+  // Mapa do corpo (web#84): faixas a partir do destaque do tema (lima no escuro, oliva no claro, onde o lima some no
+  // fundo claro); sem azul, que é do congelamento da sequência. Maestria: 4 tons do "nunca" ao destaque, misturados em
+  // oklab para os degraus parecerem iguais. Partes sem grupo (cabeça, mãos, pés) ficam só em contorno no mapa.
+  --c-corpo-nunca: light-dark(#d4d8ce, #34373a);
+  --c-corpo-parado: light-dark(#878c82, #63676b);
+  --c-corpo-em-dia: var(--c-destaque);
+  --c-corpo-minimo: color-mix(in oklab, var(--c-corpo-em-dia) 55%, var(--c-corpo-parado));
+  --c-corpo-m1: color-mix(in oklab, var(--c-corpo-em-dia) 28%, var(--c-corpo-nunca));
+  --c-corpo-m2: color-mix(in oklab, var(--c-corpo-em-dia) 52%, var(--c-corpo-nunca));
+  --c-corpo-m3: color-mix(in oklab, var(--c-corpo-em-dia) 76%, var(--c-corpo-nunca));
   --r-sm: 0.5rem;
   --r-md: 0.75rem;
   --r-lg: 1rem;
@@ -1199,6 +1202,9 @@ a.btn { text-decoration: none; }
   }
 }
 .alternar input:checked + .trilho { background: var(--c-interruptor); &::after { transform: translateX(16px); } }
+// Foco por teclado: 2 px no destaque em vez do contorno fino do navegador (0,76 px no WebView). :where() não soma
+// especificidade, então os focos próprios dos componentes continuam valendo.
+:where(button, a, [role='button'], [tabindex]):focus-visible { outline: 2px solid var(--c-destaque); outline-offset: 2px; }
 .alternar input:focus-visible + .trilho { outline: 2px solid var(--c-destaque); outline-offset: 2px; }
 .legenda { font: 600 11px/14px var(--fonte-corpo); letter-spacing: 0.05em; }
 

@@ -3,8 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
 import { MaestriaApi, PerfilApi, PesoApi, SessoesApi, mensagemDeErro } from '../core/api';
-import { Maestria, maisEsquecido } from '../core/maestria';
-import { rotuloGrupo } from '../core/rotulos';
+import { Maestria, maisEsquecido, textoDoCartao } from '../core/maestria';
 import { MapaCorpo } from '../compartilhado/mapa-corpo';
 import { Hoje, Peso, SessaoResumo } from '../core/modelos';
 import { GamificacaoStore } from '../core/gamificacao-store';
@@ -130,7 +129,7 @@ export class HojeTela implements OnInit {
   /** Card do corpo: some sem histórico ou se a busca falhar. */
   protected readonly maestria = signal<Maestria | null>(null);
   protected readonly esquecido = computed(() => maisEsquecido(this.maestria()?.grupos ?? []));
-  protected readonly rotuloGrupo = rotuloGrupo;
+  protected readonly textoDoCartao = textoDoCartao;
   protected readonly formatarDataRelativa = formatarDataRelativa;
   protected readonly faixaReps = faixaReps;
 

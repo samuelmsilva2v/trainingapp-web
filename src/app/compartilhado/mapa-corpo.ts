@@ -30,14 +30,15 @@ export type ModoMapa = 'frequencia' | 'maestria';
     path { stroke: var(--c-fundo); stroke-width: 2; transition: fill 0.3s; }
     path[role='button'] { cursor: pointer; }
     path[role='button']:focus-visible { outline: none; stroke: var(--c-texto); stroke-width: 6; }
-    .neutro { fill: var(--c-corpo-neutro); }
+    /* Sem grupo: só o contorno, para não se confundir com músculo nunca treinado. */
+    .neutro { fill: none; stroke: var(--c-corpo-nunca); stroke-width: 3; }
     .f-nunca, .m-0 { fill: var(--c-corpo-nunca); }
     .f-parado { fill: var(--c-corpo-parado); }
     .f-minimo { fill: var(--c-corpo-minimo); }
     .f-em-dia, .m-4 { fill: var(--c-corpo-em-dia); }
-    .m-1 { fill: color-mix(in srgb, var(--c-primaria) 30%, var(--c-corpo-nunca)); }
-    .m-2 { fill: color-mix(in srgb, var(--c-primaria) 55%, var(--c-corpo-nunca)); }
-    .m-3 { fill: color-mix(in srgb, var(--c-primaria) 78%, var(--c-corpo-nunca)); }
+    .m-1 { fill: var(--c-corpo-m1); }
+    .m-2 { fill: var(--c-corpo-m2); }
+    .m-3 { fill: var(--c-corpo-m3); }
   `,
 })
 export class MapaCorpo {

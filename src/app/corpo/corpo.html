@@ -1,13 +1,3 @@
-<header class="topo">
-  <button type="button" class="btn-icone" aria-label="Voltar" (click)="voltar()">
-    <span class="icone" aria-hidden="true">arrow_back</span>
-  </button>
-  <h1 class="titulo-sm">Corpo</h1>
-</header>
-
-<div class="pagina">
-<p class="suave sub">Quais grupos você está treinando e quais estão esquecidos.</p>
-
 @if (erro(); as falha) {
   <app-tela-erro [falha]="falha" (tentar)="carregar()" />
 } @else if (dados(); as m) {
@@ -24,39 +14,52 @@
   </div>
 
   <app-mapa-corpo class="mapa" [grupos]="m.grupos" [lado]="lado()" [modo]="modo()" [tocavel]="true" (tocar)="abrir($event)" />
-  <p class="suave dica">{{ semHistorico() ? 'Conclua um treino para acender o mapa.' : 'Toque num grupo para ver o nível e os exercícios.' }}</p>
 
-  @if (foraDoMapa().length) {
-    <ul class="fora" aria-label="Grupos fora do mapa">
-      @for (g of foraDoMapa(); track g.grupo) {
-        <li>
-          <button type="button" class="grupo-fora" (click)="abrir(g.grupo)">
-            <span class="ponto" [class]="(modo() === 'maestria' ? 'm-' + intensidade(g) : 'f-' + frequencia(g.diasSemTreino))" aria-hidden="true"></span>
-            {{ rotuloGrupo(g.grupo) }}
-            <span class="suave num">{{ modo() === 'maestria' ? 'nível ' + g.nivel : textoDias(g.diasSemTreino) }}</span>
-          </button>
-        </li>
-      }
-    </ul>
-  }
-
-  <ul class="legenda" aria-label="Legenda">
+  <ul class="legenda" [attr.aria-label]="modo() === 'frequencia' ? 'Legenda: dias sem treinar' : 'Legenda: nível do grupo'">
+    <li class="legenda-titulo">{{ modo() === 'frequencia' ? 'Sem treinar:' : 'Nível do grupo:' }}</li>
     @if (modo() === 'frequencia') {
       <li><span class="ponto f-em-dia" aria-hidden="true"></span>Até 4 dias</li>
       <li><span class="ponto f-minimo" aria-hidden="true"></span>5 a 7 dias</li>
       <li><span class="ponto f-parado" aria-hidden="true"></span>8 dias ou mais</li>
-      <li><span class="ponto f-nunca" aria-hidden="true"></span>Nunca</li>
+      <li><span class="ponto f-nunca" aria-hidden="true"></span>Nunca treinado</li>
     } @else {
-      <li><span class="ponto m-1" aria-hidden="true"></span>Nível 1</li>
+      <li><span class="ponto m-1" aria-hidden="true"></span>1</li>
       <li><span class="ponto m-2" aria-hidden="true"></span>2 a 3</li>
       <li><span class="ponto m-3" aria-hidden="true"></span>4 a 6</li>
       <li><span class="ponto m-4" aria-hidden="true"></span>7 ou mais</li>
     }
   </ul>
+
+  @if (treinados().length) {
+    <section class="grupos" aria-labelledby="titulo-grupos">
+      <h2 id="titulo-grupos" class="titulo-sm">{{ modo() === 'frequencia' ? 'Do mais parado ao mais recente' : 'Do maior nível ao menor' }}</h2>
+      <ul class="lista">
+        @for (g of treinados(); track g.grupo) {
+          <li>
+            <button type="button" class="linha" (click)="abrir(g.grupo)">
+              <span class="ponto" [class]="modo() === 'maestria' ? 'm-' + intensidade(g) : 'f-' + frequencia(g.diasSemTreino)" aria-hidden="true"></span>
+              <span class="nome">{{ rotuloGrupo(g.grupo) }}</span>
+              <span class="detalhe suave num">
+                {{ modo() === 'maestria' ? 'Nível ' + g.nivel + ' · ' + g.series + (g.series === 1 ? ' série' : ' séries') : textoDias(g.diasSemTreino) }}
+              </span>
+              <span class="icone" aria-hidden="true">chevron_right</span>
+            </button>
+          </li>
+        }
+      </ul>
+      @if (nuncaTreinados()) {
+        <p class="suave nunca">Nunca treinados: {{ nuncaTreinados() }}.</p>
+      }
+    </section>
+  } @else {
+    <div class="vazio">
+      <p class="suave">Conclua um treino para acender o mapa.</p>
+      <a class="btn btn-primario" routerLink="/hoje"><span class="icone" aria-hidden="true">play_arrow</span> Ir para Hoje</a>
+    </div>
+  }
 } @else {
   <div class="esqueleto-cartao" role="status" aria-busy="true" aria-label="Carregando o mapa do corpo">
     <span class="esqueleto" style="width: 60%"></span>
     <span class="esqueleto e-mapa"></span>
   </div>
 }
-</div>

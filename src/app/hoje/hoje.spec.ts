@@ -60,11 +60,12 @@ describe('HojeTela', () => {
     const grupo = (g: string, series: number, dias: number | null) =>
       ({ grupo: g, series, nivel: 1, seriesInicioNivel: 0, seriesProximoNivel: 29, diasSemTreino: dias }) as Maestria['grupos'][number];
 
-    it('mostra o grupo mais esquecido e abre a tela Corpo', () => {
+    it('mostra o grupo mais esquecido e abre o Corpo no Histórico', () => {
       const el = abrir(false, undefined, { maestria: { grupos: [grupo('PEITO', 30, 1), grupo('PANTURRILHA', 9, 23)], exercicios: [] } });
       const card = el.querySelector<HTMLAnchorElement>('.corpo-cartao')!;
-      expect(card.textContent).toContain('Panturrilha: 23 dias');
-      expect(card.getAttribute('href')).toBe('/corpo');
+      expect(card.textContent).toContain('Panturrilha: 23 dias sem treinar');
+      expect(card.textContent).toContain('O grupo mais esquecido.');
+      expect(card.getAttribute('href')).toBe('/historico?visao=corpo');
     });
 
     it('sem grupo parado há mais de 4 dias diz que está tudo em dia', () => {

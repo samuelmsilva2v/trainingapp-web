@@ -1,38 +1,42 @@
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 import { MaestriaApi } from '../core/api';
 import { Maestria } from '../core/maestria';
-import { CorpoTela } from './corpo';
+import { CorpoPainel } from './corpo';
 import { GrupoFolha } from './grupo-folha';
 
 const maestria: Maestria = {
   grupos: [
     { grupo: 'PEITO', series: 30, nivel: 2, seriesInicioNivel: 29, seriesProximoNivel: 52, diasSemTreino: 2 },
     { grupo: 'COSTAS', series: 0, nivel: 1, seriesInicioNivel: 0, seriesProximoNivel: 29, diasSemTreino: null },
+    { grupo: 'OMBROS', series: 130, nivel: 5, seriesInicioNivel: 112, seriesProximoNivel: 147, diasSemTreino: 6 },
     { grupo: 'CARDIO', series: 4, nivel: 1, seriesInicioNivel: 0, seriesProximoNivel: 29, diasSemTreino: 10 },
-    { grupo: 'ABDUTORES', series: 0, nivel: 1, seriesInicioNivel: 0, seriesProximoNivel: 29, diasSemTreino: null },
   ],
   exercicios: [{ exercicioId: 'x1', nome: 'Supino', grupo: 'PEITO', series: 30, selo: 'BRONZE', seriesProximoSelo: 50 }],
 };
 
-describe('CorpoTela', () => {
+describe('CorpoPainel', () => {
   const open = vi.fn();
 
-  function abrir() {
+  function abrir(dados: Maestria = maestria) {
     open.mockClear();
     TestBed.configureTestingModule({
-      imports: [CorpoTela],
+      imports: [CorpoPainel],
       providers: [
-        { provide: MaestriaApi, useValue: { obter: () => of(maestria) } },
+        provideRouter([]),
+        { provide: MaestriaApi, useValue: { obter: () => of(dados) } },
         { provide: MatDialog, useValue: { open } },
       ],
     });
-    const fixture = TestBed.createComponent(CorpoTela);
+    const fixture = TestBed.createComponent(CorpoPainel);
     fixture.detectChanges();
     return fixture;
   }
+
+  const linhas = (el: HTMLElement) => [...el.querySelectorAll('.linha')].map(l => l.textContent!.replace(/\s+/g, ' ').trim());
 
   it('pinta o grupo pelos dias sem treino e troca para o nível no modo Maestria', () => {
     const fixture = abrir();
@@ -45,18 +49,38 @@ describe('CorpoTela', () => {
     expect(peito().getAttribute('class')).toBe('m-2');
   });
 
-  it('mostra embaixo só os grupos fora do desenho já treinados', () => {
-    const el = abrir().nativeElement as HTMLElement;
-    const fora = el.querySelector('.fora')!.textContent!;
-    expect(fora).toContain('Cardio');
-    expect(fora).not.toContain('Abdutores');
+  it('lista os treinados do mais parado ao mais recente e, no modo Maestria, do maior nível ao menor', () => {
+    const fixture = abrir();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(linhas(el)).toEqual([
+      'Cardio 10 dias sem treinar chevron_right',
+      'Ombros 6 dias sem treinar chevron_right',
+      'Peito 2 dias sem treinar chevron_right',
+    ]);
+    expect(el.querySelector('.nunca')!.textContent).toContain('Nunca treinados: Costas.');
+
+    el.querySelectorAll<HTMLButtonElement>('.modo')[1].click();
+    fixture.detectChanges();
+    expect(linhas(el)[0]).toBe('Ombros Nível 5 · 130 séries chevron_right');
   });
 
-  it('tocar no grupo abre a folha com os exercícios dele', () => {
+  it('tocar no grupo, no mapa ou na lista, abre a folha com os exercícios dele e o título como nome do diálogo', () => {
     const el = abrir().nativeElement as HTMLElement;
     el.querySelector<SVGPathElement>('path[aria-label^="Peito"]')!.dispatchEvent(new MouseEvent('click'));
     expect(open).toHaveBeenCalledWith(GrupoFolha, expect.objectContaining({
+      ariaLabelledBy: 'titulo-grupo',
       data: { grupo: maestria.grupos[0], exercicios: maestria.exercicios },
     }));
+
+    open.mockClear();
+    el.querySelectorAll<HTMLButtonElement>('.linha')[1].click();
+    expect(open.mock.calls[0][1].data.grupo.grupo).toBe('OMBROS');
+  });
+
+  it('sem histórico, oferece ir para a Hoje', () => {
+    const vazio: Maestria = { grupos: [maestria.grupos[1]], exercicios: [] };
+    const el = abrir(vazio).nativeElement as HTMLElement;
+    expect(el.querySelector('.vazio')!.textContent).toContain('Conclua um treino para acender o mapa.');
+    expect(el.querySelector('.vazio a')!.getAttribute('href')).toBe('/hoje');
   });
 });

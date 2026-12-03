@@ -1,7 +1,17 @@
 <section class="cabecalho">
   <h1 class="titulo-md">Histórico de Treinos</h1>
-  <p class="suave">Registro das suas sessões realizadas.</p>
+  <p class="suave">{{ visao() === 'corpo' ? 'Quais grupos você está treinando e quais estão esquecidos.' : 'Registro das suas sessões realizadas.' }}</p>
+  <div class="periodos visoes" role="group" aria-label="Visão do histórico">
+    <button type="button" class="periodo" [class.sel]="visao() === 'sessoes'" [attr.aria-pressed]="visao() === 'sessoes'"
+            (click)="mudarVisao('sessoes')">Sessões</button>
+    <button type="button" class="periodo" [class.sel]="visao() === 'corpo'" [attr.aria-pressed]="visao() === 'corpo'"
+            (click)="mudarVisao('corpo')">Corpo</button>
+  </div>
 </section>
+
+@if (visao() === 'corpo') {
+  <app-corpo-painel />
+} @else {
 
 @if (carregando()) {
   <div class="esqueleto-lista" role="status" aria-busy="true" aria-label="Carregando o histórico">
@@ -169,4 +179,5 @@
       {{ carregandoMais() ? 'Carregando…' : 'Carregar mais' }}
     </button>
   }
+}
 }

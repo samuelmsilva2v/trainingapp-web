@@ -1,4 +1,5 @@
 import { GrupoMuscular, SessaoLocal } from './modelos';
+import { rotuloGrupo } from './rotulos';
 import { seriesFeitas } from './series';
 
 /** Maestria (api#53, web#84): nível por grupo e selo por exercício, contados em séries concluídas. */
@@ -80,6 +81,22 @@ export function maisEsquecido(grupos: MaestriaGrupo[]): MaestriaGrupo | null {
       (pior, g) => (!pior || g.diasSemTreino! > pior.diasSemTreino! || (g.diasSemTreino === pior.diasSemTreino && g.series > pior.series) ? g : pior),
       null,
     );
+}
+
+/**
+ * Texto do card da Hoje, nas mesmas faixas do mapa: só chama de esquecido a partir de 8 dias; de 5 a 7 (1× por semana,
+ * o mínimo) apenas sugere; até 4, tudo em dia.
+ */
+export function textoDoCartao(g: MaestriaGrupo): { destaque: string; texto: string } {
+  const dias = g.diasSemTreino ?? 0;
+  switch (frequencia(dias)) {
+    case 'parado':
+      return { destaque: `${rotuloGrupo(g.grupo)}: ${dias} dias sem treinar`, texto: 'O grupo mais esquecido.' };
+    case 'minimo':
+      return { destaque: `${rotuloGrupo(g.grupo)}: ${dias} dias sem treinar`, texto: 'Bom treinar esta semana.' };
+    default:
+      return { destaque: 'Tudo em dia', texto: 'Nenhum grupo parado há mais de 4 dias.' };
+  }
 }
 
 export interface Subidas {
