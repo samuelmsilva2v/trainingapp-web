@@ -63,7 +63,7 @@ export function mudancasDoPlano(sessao: SessaoLocal, plano: Plano): MudancasDoPl
       const series = blocos(ex.series).length;
       mudancas.push({ icone: 'add', texto: `${ex.nome} adicionado (${series} ${series === 1 ? 'série' : 'séries'})` });
       itens.push({
-        exercicioId: ex.exercicioId, exercicioNome: ex.nome, grupoMuscular: ex.grupoMuscular, equipamento: ex.equipamento, series,
+        exercicioId: ex.exercicioId, exercicioNome: ex.nome, grupoMuscular: ex.grupoMuscular, secundarios: ex.secundarios, equipamento: ex.equipamento, series,
         repsMin: ex.metaRepsMin, repsMax: ex.metaRepsMax, cargaAlvo: null, descansoSegundos: ex.metaDescansoSegundos, drops: dropsDaSessao(ex),
       });
       return;

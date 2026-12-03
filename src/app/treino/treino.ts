@@ -20,6 +20,7 @@ import { TreinoStore } from '../core/treino-store';
 import { ConfirmarDialogo } from '../compartilhado/confirmar-dialogo';
 import { verFotos } from '../compartilhado/ver-fotos';
 import { Estrelas } from '../compartilhado/estrelas';
+import { TagsGrupos } from '../compartilhado/tags-grupos';
 import { Bloco, MAX_DROPS, META_PADRAO, blocos, cargaDoDrop, editarSerie, ehDrop, ehPesoCorporal, exercicioEmAndamento, linhasComRecorde, repsDoDrop, seriesFeitas, totalSeries, xpDoTreino } from '../core/series';
 import { ResultadoTreino } from './resultado-treino';
 import { DadosTroca, TrocaExercicio } from './troca-exercicio';
@@ -35,7 +36,7 @@ const REPS_MAX = 1000;
 
 @Component({
   selector: 'app-treino',
-  imports: [NgTemplateOutlet, MatMenuModule, Estrelas],
+  imports: [NgTemplateOutlet, MatMenuModule, Estrelas, TagsGrupos],
   templateUrl: './treino.html',
   styleUrl: './treino.scss',
 })

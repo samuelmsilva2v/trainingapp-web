@@ -23,6 +23,8 @@ export class NovoExercicio {
   protected readonly nome = signal('');
   protected readonly grupo = signal<GrupoMuscular | null>(null);
   protected readonly equipamento = signal<Equipamento | null>(null);
+  /** Auxiliares (sinergistas), na ordem dos toques; nunca o principal. */
+  protected readonly secundarios = signal<GrupoMuscular[]>([]);
   protected readonly salvando = signal(false);
   protected readonly erro = signal<string | null>(null);
 
@@ -35,6 +37,13 @@ export class NovoExercicio {
     alvo.set(((evento.target as HTMLSelectElement).value as T) || null);
   }
 
+  /** Marca ou desmarca; com 2 marcados, um terceiro toque não faz nada (a dica diz "até 2"). */
+  protected alternar(grupo: GrupoMuscular): void {
+    this.secundarios.update(lista =>
+      lista.includes(grupo) ? lista.filter(g => g !== grupo) : lista.length < 2 ? [...lista, grupo] : lista,
+    );
+  }
+
   protected enviar(evento: Event): void {
     evento.preventDefault(); // Enter no campo de nome envia o formulário
     const grupoMuscular = this.grupo();
@@ -42,7 +51,8 @@ export class NovoExercicio {
     if (!this.podeSalvar() || this.salvando() || !grupoMuscular || !equipamento) return;
     this.salvando.set(true);
     this.erro.set(null);
-    this.api.criar({ nome: this.nome().trim(), grupoMuscular, equipamento }).subscribe({
+    const secundarios = this.secundarios().filter(g => g !== grupoMuscular);
+    this.api.criar({ nome: this.nome().trim(), grupoMuscular, equipamento, secundarios }).subscribe({
       next: exercicio => this.ref.close(exercicio),
       error: e => {
         this.erro.set(mensagemDeErro(e));

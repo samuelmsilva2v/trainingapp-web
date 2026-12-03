@@ -61,7 +61,24 @@ describe('NovoExercicio', () => {
 
     tela.querySelector('form')!.dispatchEvent(new Event('submit'));
 
-    expect(criar).toHaveBeenCalledWith({ nome: 'Meu supino', grupoMuscular: 'PEITO', equipamento: 'BARRA' });
+    expect(criar).toHaveBeenCalledWith({ nome: 'Meu supino', grupoMuscular: 'PEITO', equipamento: 'BARRA', secundarios: [] });
     expect(close).toHaveBeenCalledWith(criado);
+  });
+
+  it('envia até 2 grupos que ele também trabalha, sem o principal', () => {
+    const { fixture, tela, digitar, escolher, criar } = abrir();
+    digitar('Meu supino');
+    escolher(0, 'PEITO');
+    escolher(1, 'BARRA');
+    fixture.detectChanges();
+    const opcao = (rotulo: string) => [...tela.querySelectorAll<HTMLButtonElement>('.opcao')].find(b => b.textContent!.trim() === rotulo);
+    expect(opcao('Peito')).toBeUndefined();
+    for (const rotulo of ['Tríceps', 'Ombros', 'Costas']) opcao(rotulo)!.click();
+    fixture.detectChanges();
+    expect(opcao('Costas')!.getAttribute('aria-pressed')).toBe('false');
+
+    tela.querySelector('form')!.dispatchEvent(new Event('submit'));
+
+    expect(criar).toHaveBeenCalledWith(expect.objectContaining({ secundarios: ['TRICEPS', 'OMBROS'] }));
   });
 });

@@ -112,7 +112,7 @@ button.badge-ex {
   .foto { padding: 0; border: 0; background: none; display: block; }
   img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r-sm); background: var(--c-sup-3); }
 }
-.ex-sub { margin: 0; font: 400 14px/20px var(--fonte-corpo); color: var(--c-texto-2); }
+.ex-sub { margin: 0; font: 400 14px/20px var(--fonte-corpo); color: var(--c-texto-2); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .metas {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

@@ -7,6 +7,8 @@ import { Falha, falhaDe } from '../../core/falha';
 import { TelaErro } from '../../compartilhado/tela-erro';
 import { verFotos } from '../../compartilhado/ver-fotos';
 import { ConfirmarDados, ConfirmarDialogo } from '../../compartilhado/confirmar-dialogo';
+import { TagsGrupos } from '../../compartilhado/tags-grupos';
+import { abrirComoContamos } from '../../compartilhado/como-contamos';
 import { Carregando } from '../../compartilhado/carregando';
 import { Estrelas } from '../../compartilhado/estrelas';
 import { Equipamento, Exercicio, GrupoMuscular } from '../../core/modelos';
@@ -27,7 +29,7 @@ export interface DadosSeletor {
 
 @Component({
   selector: 'app-seletor-exercicio',
-  imports: [TelaErro, Carregando, Estrelas],
+  imports: [TelaErro, Carregando, Estrelas, TagsGrupos],
   templateUrl: './seletor-exercicio.html',
   styleUrl: './seletor-exercicio.scss',
 })
@@ -91,6 +93,10 @@ export class SeletorExercicio {
   });
   protected readonly exibidos = computed(() => this.filtrados().slice(0, LIMITE_EXIBIDO));
   protected readonly excedente = computed(() => Math.max(0, this.filtrados().length - LIMITE_EXIBIDO));
+
+  protected comoContamos(): void {
+    abrirComoContamos(this.dialogo);
+  }
 
   protected digitar(evento: Event): void {
     this.busca.set((evento.target as HTMLInputElement).value);

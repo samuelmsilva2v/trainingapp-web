@@ -30,6 +30,12 @@
     }
   </ul>
 
+  <div class="explica">
+    <button type="button" class="btn-explica" (click)="comoContamos()">
+      <span class="icone" aria-hidden="true">info</span> Como os grupos são contados
+    </button>
+  </div>
+
   @if (treinados().length) {
     <section class="grupos" aria-labelledby="titulo-grupos">
       <h2 id="titulo-grupos" class="titulo-sm">{{ modo() === 'frequencia' ? 'Do mais parado ao mais recente' : 'Do maior nível ao menor' }}</h2>
@@ -40,15 +46,15 @@
               <span class="ponto" [class]="modo() === 'maestria' ? 'm-' + intensidade(g) : 'f-' + frequencia(g.diasSemTreino)" aria-hidden="true"></span>
               <span class="nome">{{ rotuloGrupo(g.grupo) }}</span>
               <span class="detalhe suave num">
-                {{ modo() === 'maestria' ? 'Nível ' + g.nivel + ' · ' + g.series + (g.series === 1 ? ' série' : ' séries') : textoDias(g.diasSemTreino) }}
+                {{ modo() === 'maestria' ? 'Nível ' + g.nivel + ' · ' + formatarSeries(g.series) + (g.series === 1 ? ' série' : ' séries') : textoDias(g) }}
               </span>
               <span class="icone" aria-hidden="true">chevron_right</span>
             </button>
           </li>
         }
       </ul>
-      @if (nuncaTreinados()) {
-        <p class="suave nunca">Nunca treinados: {{ nuncaTreinados() }}.</p>
+      @if (semTreino()) {
+        <p class="suave nunca">{{ modo() === 'maestria' ? 'Nunca treinados' : 'Sem treino' }}: {{ semTreino() }}.</p>
       }
     </section>
   } @else {

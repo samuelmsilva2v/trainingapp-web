@@ -39,6 +39,21 @@ describe('GrupoFolha', () => {
     expect(texto).toContain('400 séries · selo máximo');
   });
 
+  it('separa os exercícios em que o grupo é alvo dos em que é auxiliar, com a conta do peso', () => {
+    const triceps: MaestriaGrupo = { grupo: 'TRICEPS', series: 36.5, nivel: 2, seriesInicioNivel: 29, seriesProximoNivel: 52, diasSemTreino: 1 };
+    const el = abrir({
+      grupo: triceps,
+      exercicios: [
+        { ...ex('Tríceps pulley', 18, 'BRONZE', 50), grupo: 'TRICEPS' },
+        { ...ex('Supino reto', 30, 'BRONZE', 50), secundarios: [{ grupo: 'OMBROS', peso: 0.5 }, { grupo: 'TRICEPS', peso: 0.5 }] },
+        { ...ex('Desenvolvimento', 7, null, 10), grupo: 'OMBROS', secundarios: [{ grupo: 'TRICEPS', peso: 0.5 }] },
+      ],
+    });
+    const texto = el.textContent!.replace(/\s+/g, ' ');
+    expect(texto).toContain('36,5 séries · faltam 15,5 para o 3');
+    expect(texto).toMatch(/Como alvo.*Tríceps pulley.*Como auxiliar.*Supino reto\s*30 séries × 0,5 = 15.*Desenvolvimento\s*7 séries × 0,5 = 3,5/);
+  });
+
   it('grupo nunca treinado oferece incluir num plano', () => {
     const el = abrir({ grupo: { ...peito, series: 0, nivel: 1, seriesInicioNivel: 0, seriesProximoNivel: 29, diasSemTreino: null }, exercicios: [] });
     expect(el.textContent).toContain('faltam 29 para o 2');

@@ -57,7 +57,7 @@ describe('CorpoPainel', () => {
       'Ombros 6 dias sem treinar chevron_right',
       'Peito 2 dias sem treinar chevron_right',
     ]);
-    expect(el.querySelector('.nunca')!.textContent).toContain('Nunca treinados: Costas.');
+    expect(el.querySelector('.nunca')!.textContent).toContain('Sem treino: Costas.');
 
     el.querySelectorAll<HTMLButtonElement>('.modo')[1].click();
     fixture.detectChanges();
@@ -75,6 +75,16 @@ describe('CorpoPainel', () => {
     open.mockClear();
     el.querySelectorAll<HTMLButtonElement>('.linha')[1].click();
     expect(open.mock.calls[0][1].data.grupo.grupo).toBe('OMBROS');
+  });
+
+  it('a folha do grupo recebe também os exercícios em que ele é auxiliar', () => {
+    const comAuxiliar: Maestria = {
+      grupos: [...maestria.grupos, { grupo: 'TRICEPS', series: 15, nivel: 1, seriesInicioNivel: 0, seriesProximoNivel: 29, diasSemTreino: 2 }],
+      exercicios: [{ ...maestria.exercicios[0], secundarios: [{ grupo: 'TRICEPS', peso: 0.5 }] }],
+    };
+    const el = abrir(comAuxiliar).nativeElement as HTMLElement;
+    [...el.querySelectorAll<HTMLButtonElement>('.linha')].find(b => b.textContent!.includes('Tríceps'))!.click();
+    expect(open.mock.calls[0][1].data.exercicios.map((e: { nome: string }) => e.nome)).toEqual(['Supino']);
   });
 
   it('sem histórico, oferece ir para a Hoje', () => {

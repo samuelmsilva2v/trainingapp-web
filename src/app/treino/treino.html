@@ -80,9 +80,9 @@
           <div class="ex-nome">
             <h2 class="titulo-md">{{ ex.nome }}</h2>
             @if (pesoCorporal(ex)) {
-              <p class="ex-sub">{{ rotuloGrupo(ex.grupoMuscular) }} <span class="chip peso">Peso corporal</span></p>
+              <p class="ex-sub"><app-tags-grupos class="compacto" [grupo]="ex.grupoMuscular" [secundarios]="ex.secundarios" /> <span class="chip peso">Peso corporal</span></p>
             } @else {
-              <p class="ex-sub">{{ rotuloGrupo(ex.grupoMuscular) }} · {{ rotuloEquipamento(ex.equipamento) }}</p>
+              <p class="ex-sub"><app-tags-grupos class="compacto" [grupo]="ex.grupoMuscular" [secundarios]="ex.secundarios" /> · {{ rotuloEquipamento(ex.equipamento) }}</p>
             }
           </div>
           <button type="button" class="btn-icone" aria-label="Opções do exercício" [matMenuTriggerFor]="opcoes">

@@ -1,4 +1,4 @@
-import { GrupoMuscular, SessaoLocal } from './modelos';
+import { GrupoMuscular, Secundario, SessaoLocal } from './modelos';
 import { rotuloGrupo } from './rotulos';
 import { seriesFeitas } from './series';
 
@@ -7,6 +7,7 @@ export type Selo = 'BRONZE' | 'PRATA' | 'OURO' | 'PLATINA';
 
 export interface MaestriaGrupo {
   grupo: GrupoMuscular;
+  /** Fracionado: 1 por série como alvo, o peso (0,5 ou 0,25) como auxiliar. */
   series: number;
   nivel: number;
   seriesInicioNivel: number;
@@ -19,6 +20,7 @@ export interface MaestriaExercicio {
   exercicioId: string;
   nome: string;
   grupo: GrupoMuscular;
+  secundarios?: Secundario[];
   series: number;
   selo: Selo | null;
   seriesProximoSelo: number | null;
@@ -36,6 +38,13 @@ export const SELOS: Record<Selo, { series: number; rotulo: string }> = {
   OURO: { series: 150, rotulo: 'Ouro' },
   PLATINA: { series: 400, rotulo: 'Platina' },
 };
+
+const SERIES = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+/** Séries fracionadas (peso 0,25 dá 28,75): até duas casas, com vírgula. */
+export const formatarSeries = (series: number) => SERIES.format(series);
+
+/** Auxiliar com esse peso ou mais conta como treinado na frequência (espelho de Maestria.PESO_FREQUENCIA). */
+export const PESO_FREQUENCIA = 0.5;
 
 /** Grupos que não existem no desenho do corpo: ficam numa linha embaixo do mapa. */
 export const FORA_DO_MAPA: GrupoMuscular[] = ['ABDUTORES', 'CORPO_INTEIRO', 'CARDIO'];
@@ -73,6 +82,14 @@ export function textoDias(dias: number | null): string {
   return dias === 1 ? 'Treinado ontem' : `${dias} dias sem treinar`;
 }
 
+/**
+ * Dias sem treino do grupo; com séries só de auxiliar de 0,25 ele soma no nível, mas ainda não conta como treinado
+ * (diasSemTreino nulo): não é "nunca treinado".
+ */
+export function textoDiasDoGrupo(g: Pick<MaestriaGrupo, 'series' | 'diasSemTreino'>): string {
+  return g.diasSemTreino === null && g.series > 0 ? 'Só como auxiliar leve' : textoDias(g.diasSemTreino);
+}
+
 /** O grupo parado há mais tempo entre os treinados nos últimos 90 dias (empate: o mais treinado); null sem histórico. */
 export function maisEsquecido(grupos: MaestriaGrupo[]): MaestriaGrupo | null {
   return grupos
@@ -100,7 +117,7 @@ export function textoDoCartao(g: MaestriaGrupo): { destaque: string; texto: stri
 }
 
 export interface Subidas {
-  /** Grupos com série concluída neste treino, na ordem do treino. */
+  /** Grupos com série concluída neste treino (alvo ou auxiliar de 0,5), na ordem do treino. */
   treinados: GrupoMuscular[];
   niveis: { grupo: GrupoMuscular; nivel: number }[];
   selos: { nome: string; selo: Selo }[];
@@ -113,14 +130,18 @@ export interface Subidas {
 export function subidas(sessao: SessaoLocal, depois: Maestria): Subidas {
   const porGrupo = new Map<GrupoMuscular, number>();
   const porExercicio = new Map<string, number>();
+  const treinados = new Set<GrupoMuscular>();
   for (const e of sessao.exercicios) {
     const n = seriesFeitas(e);
     if (!n) continue;
-    porGrupo.set(e.grupoMuscular, (porGrupo.get(e.grupoMuscular) ?? 0) + n);
+    for (const p of [{ grupo: e.grupoMuscular, peso: 1 }, ...(e.secundarios ?? [])]) {
+      porGrupo.set(p.grupo, (porGrupo.get(p.grupo) ?? 0) + n * p.peso);
+      if (p.peso >= PESO_FREQUENCIA) treinados.add(p.grupo);
+    }
     porExercicio.set(e.exercicioId, (porExercicio.get(e.exercicioId) ?? 0) + n);
   }
   return {
-    treinados: [...porGrupo.keys()],
+    treinados: [...treinados],
     niveis: depois.grupos
       .filter(g => g.nivel > 1 && porGrupo.has(g.grupo) && g.series - porGrupo.get(g.grupo)! < g.seriesInicioNivel)
       .map(g => ({ grupo: g.grupo, nivel: g.nivel })),

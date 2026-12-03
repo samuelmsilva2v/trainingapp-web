@@ -172,6 +172,7 @@ export class TreinoStore {
         exercicioId: item.exercicioId,
         nome: item.exercicioNome,
         grupoMuscular: item.grupoMuscular,
+        secundarios: item.secundarios,
         equipamento: item.equipamento,
         imagens: item.imagens,
         tier: item.tier,

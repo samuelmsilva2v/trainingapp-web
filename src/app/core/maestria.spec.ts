@@ -1,5 +1,5 @@
 import { ExercicioLocal, GrupoMuscular, SessaoLocal } from './modelos';
-import { Maestria, MaestriaGrupo, frequencia, intensidade, maisEsquecido, subidas, textoDias, textoDoCartao } from './maestria';
+import { Maestria, MaestriaGrupo, formatarSeries, frequencia, intensidade, maisEsquecido, subidas, textoDias, textoDiasDoGrupo, textoDoCartao } from './maestria';
 
 const grupo = (g: GrupoMuscular, series: number, dias: number | null, nivel = 1, inicio = 0): MaestriaGrupo => ({
   grupo: g, series, nivel, seriesInicioNivel: inicio, seriesProximoNivel: 0, diasSemTreino: dias,
@@ -60,5 +60,30 @@ describe('maestria', () => {
       niveis: [{ grupo: 'PEITO', nivel: 2 }],
       selos: [{ nome: 'Supino', selo: 'BRONZE' }],
     });
+  });
+
+  it('subidas: o auxiliar soma as séries com o peso e só conta como treinado com 0,5', () => {
+    const supino = { ...exercicio('supino', 'PEITO', [true, true, true, true]), secundarios: [{ grupo: 'TRICEPS' as const, peso: 0.5 }] };
+    const rosca = { ...exercicio('rosca', 'BICEPS', [true, true]), secundarios: [{ grupo: 'ANTEBRACO' as const, peso: 0.25 }] };
+    // Tríceps: 30 depois, 2 deste treino (4 × 0,5); antes 28 < 29 = subiu para o 2. Antebraço: 0,5 deste treino.
+    const depois: Maestria = {
+      grupos: [grupo('PEITO', 10, 0), grupo('TRICEPS', 30, 0, 2, 29), grupo('BICEPS', 5, 0), grupo('ANTEBRACO', 29.25, null, 2, 29)],
+      exercicios: [],
+    };
+    expect(subidas(sessao([supino, rosca]), depois)).toEqual({
+      treinados: ['PEITO', 'TRICEPS', 'BICEPS'],
+      niveis: [{ grupo: 'TRICEPS', nivel: 2 }, { grupo: 'ANTEBRACO', nivel: 2 }],
+      selos: [],
+    });
+  });
+
+  it('grupo só com auxiliar de 0,25 tem séries mas não conta como treinado: não é "nunca treinado"', () => {
+    expect(textoDiasDoGrupo({ series: 2.5, diasSemTreino: null })).toBe('Só como auxiliar leve');
+    expect(textoDiasDoGrupo({ series: 0, diasSemTreino: null })).toBe('Nunca treinado');
+    expect(textoDiasDoGrupo({ series: 9, diasSemTreino: 3 })).toBe('3 dias sem treinar');
+  });
+
+  it('formata séries fracionadas com até duas casas e vírgula', () => {
+    expect([36.5, 28.75, 10].map(formatarSeries)).toEqual(['36,5', '28,75', '10']);
   });
 });

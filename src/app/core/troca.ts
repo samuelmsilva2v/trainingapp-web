@@ -13,7 +13,7 @@ export function exercicioAdicionado(
   novaSerie: (reps: number | null, carga: number | null, tipo: TipoSerie) => SerieLocal,
 ): ExercicioLocal {
   const base: ExercicioLocal = {
-    id, exercicioId: novo.id, nome: novo.nome, grupoMuscular: novo.grupoMuscular, equipamento: novo.equipamento,
+    id, exercicioId: novo.id, nome: novo.nome, grupoMuscular: novo.grupoMuscular, secundarios: novo.secundarios, equipamento: novo.equipamento,
     metaSeries: META_PADRAO.series, metaRepsMin: META_PADRAO.repsMin, metaRepsMax: META_PADRAO.repsMax, metaCarga: null,
     metaDescansoSegundos: META_PADRAO.descansoSegundos, metaDrops: 0, posicaoPlano: null,
     series: Array.from({ length: META_PADRAO.series }, () => novaSerie(null, null, 'NORMAL')),
@@ -70,6 +70,7 @@ export function trocarExercicio(
     exercicioId: novo.id,
     nome: novo.nome,
     grupoMuscular: novo.grupoMuscular,
+    secundarios: novo.secundarios,
     equipamento: novo.equipamento,
     imagens: novo.imagens,
     tier: novo.tier,

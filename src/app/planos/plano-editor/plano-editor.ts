@@ -8,6 +8,7 @@ import { PlanosApi, mensagemDeErro } from '../../core/api';
 import { Falha, falhaDe } from '../../core/falha';
 import { TelaErro } from '../../compartilhado/tela-erro';
 import { Carregando } from '../../compartilhado/carregando';
+import { TagsGrupos } from '../../compartilhado/tags-grupos';
 import { DiaPlano, Exercicio, ItemPlano, Objetivo, Plano, PlanoRequest } from '../../core/modelos';
 import { OBJETIVOS, rotuloEquipamento, rotuloGrupo } from '../../core/rotulos';
 import { lerPassoCarga, limparCarga, passoCarga } from '../../core/carga';
@@ -59,7 +60,7 @@ type CampoNumerico = 'series' | 'repsMin' | 'repsMax' | 'reps' | 'cargaAlvo' | '
 
 @Component({
   selector: 'app-plano-editor',
-  imports: [CdkDropList, CdkDrag, CdkDragHandle, TelaErro, Carregando],
+  imports: [CdkDropList, CdkDrag, CdkDragHandle, TelaErro, Carregando, TagsGrupos],
   templateUrl: './plano-editor.html',
   styleUrl: './plano-editor.scss',
 })
@@ -213,6 +214,7 @@ export class PlanoEditor implements OnInit {
       exercicioId: exercicio.id,
       exercicioNome: exercicio.nome,
       grupoMuscular: exercicio.grupoMuscular,
+      secundarios: exercicio.secundarios,
       equipamento: exercicio.equipamento,
       ...META_PADRAO,
       cargaAlvo: null,

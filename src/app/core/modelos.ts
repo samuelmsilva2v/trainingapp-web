@@ -8,10 +8,18 @@ export type GrupoMuscular =
 export type Equipamento =
   | 'BARRA' | 'HALTERES' | 'MAQUINA' | 'CABO' | 'PESO_CORPORAL' | 'KETTLEBELL' | 'ELASTICO' | 'OUTRO';
 
+/** Grupo que o exercício também trabalha (sinergista): a série vale o peso (0,5 ou 0,25) para ele na maestria. */
+export interface Secundario {
+  grupo: GrupoMuscular;
+  peso: number;
+}
+
 export interface Exercicio {
   id: string;
   nome: string;
   grupoMuscular: GrupoMuscular;
+  /** Até 2, do que mais trabalha ao que menos; ausente em respostas antigas. */
+  secundarios?: Secundario[];
   equipamento: Equipamento;
   personalizado: boolean;
   /** Fotos da posição inicial e final; vazio nos exercícios do usuário. */
@@ -25,6 +33,8 @@ export interface ExercicioRequest {
   nome: string;
   grupoMuscular: GrupoMuscular;
   equipamento: Equipamento;
+  /** Até 2 grupos que ele também trabalha; cada série vale 0,5 para eles. */
+  secundarios?: GrupoMuscular[];
 }
 
 export interface PlanoResumo {
@@ -40,6 +50,8 @@ export interface ItemPlano {
   exercicioId: string;
   exercicioNome: string;
   grupoMuscular: GrupoMuscular;
+  /** Só a API preenche (ou o seletor, ao adicionar um exercício). */
+  secundarios?: Secundario[];
   equipamento: Equipamento;
   /** Só a API preenche (ou o seletor, ao adicionar um exercício). */
   imagens?: string[];
@@ -130,6 +142,8 @@ export interface ExercicioLocal {
   exercicioId: string;
   nome: string;
   grupoMuscular: GrupoMuscular;
+  /** Vem do plano ou do exercício escolhido; o resultado pondera a maestria com ele. */
+  secundarios?: Secundario[];
   equipamento: Equipamento;
   /** Só a API preenche; o cliente apenas repassa. */
   imagens?: string[];

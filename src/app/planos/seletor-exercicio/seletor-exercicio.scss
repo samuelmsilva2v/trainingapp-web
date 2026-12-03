@@ -114,3 +114,7 @@ button.miniatura { padding: 0; border: 0; }
   .mais { background: var(--c-primaria); color: var(--c-sobre-primaria); }
 }
 .rodape { flex-shrink: 0; padding: 12px 0 16px; .btn { width: 100%; } }
+
+// Grupos (web#84): alvo e auxiliares; com filtro, a lista separa "é o alvo" de "também trabalha".
+.acoes-topo { display: inline-flex; align-items: center; }
+.secao { margin: 12px 4px 4px; color: var(--c-texto-2); font: 600 11px/14px var(--fonte-corpo); letter-spacing: 0.05em; text-transform: uppercase; }

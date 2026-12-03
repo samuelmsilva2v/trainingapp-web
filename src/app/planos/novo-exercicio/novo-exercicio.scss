@@ -36,3 +36,16 @@ input, select {
   margin-top: 8px;
   .btn { flex: 1; }
 }
+
+.opcoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.opcao {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--c-borda);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--c-texto-2);
+  font: 500 13px/16px var(--fonte-corpo);
+  &.sel { border-color: var(--c-destaque); background: color-mix(in srgb, var(--c-destaque) 15%, transparent); color: var(--c-texto); }
+}
+.dica { font-size: 12px; line-height: 16px; }

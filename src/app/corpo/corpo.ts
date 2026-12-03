@@ -3,11 +3,12 @@ import { MatDialog } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
 import { MaestriaApi } from '../core/api';
 import { falhaDe, Falha } from '../core/falha';
-import { Maestria, MaestriaGrupo, frequencia, intensidade, textoDias } from '../core/maestria';
+import { Maestria, MaestriaGrupo, formatarSeries, frequencia, intensidade, textoDiasDoGrupo } from '../core/maestria';
 import { GrupoMuscular } from '../core/modelos';
 import { rotuloGrupo } from '../core/rotulos';
 import { MapaCorpo, ModoMapa } from '../compartilhado/mapa-corpo';
 import { TelaErro } from '../compartilhado/tela-erro';
+import { abrirComoContamos } from '../compartilhado/como-contamos';
 import { GrupoFolha, GrupoFolhaDados } from './grupo-folha';
 
 /**
@@ -31,19 +32,27 @@ export class CorpoPainel implements OnInit {
 
   /** Treinados, do mais parado ao mais recente (Frequência) ou do maior nível ao menor (Maestria). */
   protected readonly treinados = computed(() => {
-    const lista = (this.dados()?.grupos ?? []).filter(g => g.series > 0);
+    // Frequência: só quem conta como treinado (alvo ou auxiliar de 0,5); Maestria: todos com séries.
+    const maestria = this.modo() === 'maestria';
+    const lista = (this.dados()?.grupos ?? []).filter(g => (maestria ? g.series > 0 : g.diasSemTreino !== null));
     const porDias = (a: MaestriaGrupo, b: MaestriaGrupo) => b.diasSemTreino! - a.diasSemTreino! || b.series - a.series;
     const porNivel = (a: MaestriaGrupo, b: MaestriaGrupo) => b.nivel - a.nivel || b.series - a.series;
-    return lista.sort(this.modo() === 'maestria' ? porNivel : porDias);
+    return lista.sort(maestria ? porNivel : porDias);
   });
-  protected readonly nuncaTreinados = computed(() =>
-    (this.dados()?.grupos ?? []).filter(g => g.series === 0).map(g => rotuloGrupo(g.grupo)).join(', '),
-  );
+  /** O resto: na Frequência, sem treino que conte; na Maestria, sem nenhuma série. */
+  protected readonly semTreino = computed(() => {
+    const maestria = this.modo() === 'maestria';
+    return (this.dados()?.grupos ?? [])
+      .filter(g => (maestria ? g.series === 0 : g.diasSemTreino === null))
+      .map(g => rotuloGrupo(g.grupo))
+      .join(', ');
+  });
 
   protected readonly rotuloGrupo = rotuloGrupo;
-  protected readonly textoDias = textoDias;
+  protected readonly textoDias = textoDiasDoGrupo;
   protected readonly frequencia = frequencia;
   protected readonly intensidade = intensidade;
+  protected readonly formatarSeries = formatarSeries;
 
   ngOnInit(): void {
     this.carregar();
@@ -52,6 +61,10 @@ export class CorpoPainel implements OnInit {
   protected carregar(): void {
     this.erro.set(null);
     this.api.obter().subscribe({ next: m => this.dados.set(m), error: e => this.erro.set(falhaDe(e)) });
+  }
+
+  protected comoContamos(): void {
+    abrirComoContamos(this.dialogo);
   }
 
   protected abrir(grupo: GrupoMuscular): void {
@@ -64,7 +77,8 @@ export class CorpoPainel implements OnInit {
       width: '512px',
       maxWidth: '100vw',
       ariaLabelledBy: 'titulo-grupo',
-      data: { grupo: g, exercicios: m.exercicios.filter(e => e.grupo === grupo) },
+      // Como alvo ou como auxiliar: a folha separa os dois.
+      data: { grupo: g, exercicios: m.exercicios.filter(e => e.grupo === grupo || (e.secundarios ?? []).some(s => s.grupo === grupo)) },
     });
   }
 }

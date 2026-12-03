@@ -74,7 +74,7 @@
                 <div class="ex-nome">
                   <h3 class="titulo-sm">{{ item.exercicioNome }}</h3>
                   <span class="tags">
-                    <span class="tag">{{ rotuloGrupo(item.grupoMuscular) }}</span>
+                    <app-tags-grupos [grupo]="item.grupoMuscular" [secundarios]="item.secundarios" />
                     <span class="tag">{{ rotuloEquipamento(item.equipamento) }}</span>
                   </span>
                 </div>

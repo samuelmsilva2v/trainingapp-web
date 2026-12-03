@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { CORPO_COSTAS, CORPO_FRENTE, VIEWBOX_COSTAS, VIEWBOX_FRENTE } from '../core/corpo-svg';
-import { MaestriaGrupo, frequencia, intensidade, textoDias } from '../core/maestria';
+import { MaestriaGrupo, frequencia, intensidade, textoDiasDoGrupo } from '../core/maestria';
 import { GrupoMuscular } from '../core/modelos';
 import { rotuloGrupo } from '../core/rotulos';
 
@@ -61,6 +61,6 @@ export class MapaCorpo {
 
   protected rotulo(grupo: GrupoMuscular): string {
     const g = this.porGrupo().get(grupo);
-    return `${rotuloGrupo(grupo)}: nível ${g?.nivel ?? 1}, ${textoDias(g?.diasSemTreino ?? null).toLowerCase()}`;
+    return `${rotuloGrupo(grupo)}: nível ${g?.nivel ?? 1}, ${textoDiasDoGrupo(g ?? { series: 0, diasSemTreino: null }).toLowerCase()}`;
   }
 }

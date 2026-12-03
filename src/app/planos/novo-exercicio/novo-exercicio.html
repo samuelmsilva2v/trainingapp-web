@@ -23,6 +23,19 @@
     </select>
   </label>
 
+  <div class="campo" role="group" aria-labelledby="rotulo-secundarios">
+    <span id="rotulo-secundarios" class="rotulo suave">Também trabalha (opcional, até 2)</span>
+    <div class="opcoes">
+      @for (g of grupos; track g.valor) {
+        @if (g.valor !== grupo()) {
+          <button type="button" class="opcao" [class.sel]="secundarios().includes(g.valor)"
+                  [attr.aria-pressed]="secundarios().includes(g.valor)" (click)="alternar(g.valor)">{{ g.rotulo }}</button>
+        }
+      }
+    </div>
+    <span class="suave dica">Cada série conta meia série para eles no seu nível por grupo.</span>
+  </div>
+
   <label class="campo">
     <span class="rotulo suave">Equipamento</span>
     <select (change)="escolher(equipamento, $event)">

@@ -1,7 +1,8 @@
 import { Component, inject } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { abrirComoContamos } from '../compartilhado/como-contamos';
 import { Router } from '@angular/router';
-import { DIAS_PERDA_FORCA, MaestriaExercicio, MaestriaGrupo, SELOS, Selo, emRecuperacao, textoDias } from '../core/maestria';
+import { DIAS_PERDA_FORCA, MaestriaExercicio, MaestriaGrupo, SELOS, Selo, emRecuperacao, formatarSeries, textoDiasDoGrupo } from '../core/maestria';
 import { rotuloGrupo } from '../core/rotulos';
 
 export interface GrupoFolhaDados {
@@ -27,15 +28,18 @@ const ORDEM: Selo[] = ['BRONZE', 'PRATA', 'OURO', 'PLATINA'];
         <div class="nivel-topo num">
           <span>Nível do grupo {{ g.nivel }}</span>
           <span class="suave">
-            {{ g.series }} {{ g.series === 1 ? 'série' : 'séries' }} ·
-            @if (recemAlcancado) { nível {{ g.nivel }} alcançado! } @else { faltam {{ g.seriesProximoNivel - g.series }} para o {{ g.nivel + 1 }} }
+            {{ fmt(g.series) }} {{ g.series === 1 ? 'série' : 'séries' }} ·
+            @if (recemAlcancado) { nível {{ g.nivel }} alcançado! } @else { faltam {{ fmt(g.seriesProximoNivel - g.series) }} para o {{ g.nivel + 1 }} }
           </span>
         </div>
         <div class="barra" role="progressbar" [attr.aria-label]="'Progresso no nível ' + g.nivel + ' do grupo'"
              [attr.aria-valuenow]="g.series" [attr.aria-valuemin]="g.seriesInicioNivel" [attr.aria-valuemax]="g.seriesProximoNivel">
           <div class="preenchida" [style.width.%]="fracao * 100"></div>
         </div>
-        <p class="explica suave">Cada série concluída de um exercício do grupo conta (drop-set vale uma).</p>
+        <p class="explica suave">
+          Séries como alvo contam 1; como auxiliar, 0,5 ou 0,25 (drop-set vale uma).
+          <button type="button" class="link" (click)="comoFunciona()">Como funciona</button>
+        </p>
       </div>
 
       <p class="dias"><span class="icone" aria-hidden="true">calendar_today</span> {{ dias }}</p>
@@ -45,10 +49,10 @@ const ORDEM: Selo[] = ['BRONZE', 'PRATA', 'OURO', 'PLATINA'];
         <p class="aviso alerta"><span class="icone" aria-hidden="true">warning</span> Parado há {{ semanas }} semanas: a força começa a cair.</p>
       }
 
-      @if (dados.exercicios.length) {
-        <h3 class="rotulo suave">Exercícios</h3>
+      @if (comoAlvo.length) {
+        <h3 class="rotulo suave">Como alvo</h3>
         <ul class="exercicios">
-          @for (e of dados.exercicios; track e.exercicioId) {
+          @for (e of comoAlvo; track e.exercicioId) {
             <li>
               <span class="texto">
                 <span class="nome">{{ e.nome }}</span>
@@ -62,7 +66,22 @@ const ORDEM: Selo[] = ['BRONZE', 'PRATA', 'OURO', 'PLATINA'];
             </li>
           }
         </ul>
-      } @else {
+      }
+      @if (comoAuxiliar.length) {
+        <h3 class="rotulo suave">Como auxiliar</h3>
+        <ul class="exercicios">
+          @for (a of comoAuxiliar; track a.e.exercicioId) {
+            <li>
+              <span class="texto">
+                <span class="nome">{{ a.e.nome }}</span>
+                <span class="suave num progresso">{{ fmt(a.e.series) }} {{ a.e.series === 1 ? 'série' : 'séries' }} × {{ fmt(a.peso) }} = {{ fmt(a.e.series * a.peso) }}</span>
+              </span>
+              <span class="peso num" [attr.aria-label]="'Peso ' + fmt(a.peso) + ' por série'">{{ fmt(a.peso) }}</span>
+            </li>
+          }
+        </ul>
+      }
+      @if (!comoAlvo.length && !comoAuxiliar.length) {
         <p class="suave">Nenhum exercício deste grupo nos seus treinos concluídos.</p>
         <button type="button" class="btn btn-secundario" (click)="incluirNumPlano()">
           <span class="icone" aria-hidden="true">assignment</span> Incluir num plano
@@ -103,17 +122,26 @@ const ORDEM: Selo[] = ['BRONZE', 'PRATA', 'OURO', 'PLATINA'];
     .selo[data-selo='PRATA'] .icone { color: #b8bcc2; }
     .selo[data-selo='OURO'] .icone { color: #e6b800; }
     .selo[data-selo='PLATINA'] .icone { color: var(--c-destaque); }
+    .peso { padding: 1px 8px; border-radius: 9999px; border: 1px solid color-mix(in srgb, var(--c-texto-2) 55%, transparent); color: var(--c-texto-2); font: 600 12px/16px var(--fonte-corpo); }
+    .link { padding: 0; border: 0; background: none; color: var(--c-destaque); font: inherit; text-decoration: underline; cursor: pointer; }
   `,
 })
 export class GrupoFolha {
   protected readonly dados = inject<GrupoFolhaDados>(MAT_DIALOG_DATA);
   protected readonly ref = inject(MatDialogRef<GrupoFolha>);
   private readonly roteador = inject(Router);
+  private readonly dialogo = inject(MatDialog);
+  protected readonly fmt = formatarSeries;
   protected readonly selos = SELOS;
 
   protected readonly g = this.dados.grupo;
+  protected readonly comoAlvo = this.dados.exercicios.filter(e => e.grupo === this.g.grupo);
+  /** Onde o grupo é auxiliar, com o peso da série para ele; do que mais somou ao que menos. */
+  protected readonly comoAuxiliar = this.dados.exercicios
+    .flatMap(e => (e.secundarios ?? []).filter(s => s.grupo === this.g.grupo).map(s => ({ e, peso: s.peso })))
+    .sort((a, b) => b.e.series * b.peso - a.e.series * a.peso);
   protected readonly nome = rotuloGrupo(this.g.grupo);
-  protected readonly dias = textoDias(this.g.diasSemTreino);
+  protected readonly dias = textoDiasDoGrupo(this.g);
   protected readonly recuperacao = emRecuperacao(this.g.diasSemTreino);
   protected readonly parado = (this.g.diasSemTreino ?? 0) >= DIAS_PERDA_FORCA;
   protected readonly semanas = Math.floor((this.g.diasSemTreino ?? 0) / 7);
@@ -131,6 +159,10 @@ export class GrupoFolha {
     const proximo = e.selo ? ORDEM[ORDEM.indexOf(e.selo) + 1] : 'BRONZE';
     const artigo = proximo === 'BRONZE' || proximo === 'OURO' ? 'o' : 'a';
     return `${series} · faltam ${e.seriesProximoSelo - e.series} para ${artigo} ${SELOS[proximo].rotulo}`;
+  }
+
+  protected comoFunciona(): void {
+    abrirComoContamos(this.dialogo);
   }
 
   /** Grupo nunca treinado: leva aos planos, onde o exercício entra num dia de treino. */
