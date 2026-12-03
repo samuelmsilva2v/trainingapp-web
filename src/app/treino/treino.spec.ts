@@ -6,7 +6,10 @@ import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { IntegracaoAndroid } from '../core/android';
 import { SessoesApi } from '../core/api';
-import { SessaoLocal } from '../core/modelos';
+import { Anterior, Gamificacao, SerieLocal, SessaoLocal } from '../core/modelos';
+import { GamificacaoStore } from '../core/gamificacao-store';
+import { nivelDoXp } from '../core/xp-ao-vivo';
+import { xpDoNivel } from '../core/tema';
 import { TreinoStore } from '../core/treino-store';
 import { Treino } from './treino';
 
@@ -252,5 +255,129 @@ describe('Treino: lista de exercícios e barra de finalizar', () => {
     await atualizar();
     expect(tela.querySelector('.ex-nome h2')?.textContent).toContain('Remada');
     expect(tela.querySelector('.badge-ex')?.textContent).toContain('Exercício 2 de 2');
+  });
+});
+
+describe('Treino: XP ao vivo', () => {
+  /** 3★ (12 XP por série, +6 de progresso), contra um último treino de 8 × 60 kg. */
+  function abrir(opcoes: { xpTotal?: number; series?: SerieLocal[]; metaDrops?: number; anterior?: boolean } = {}) {
+    const anteriores: Anterior[] = opcoes.anterior === false ? [] : [
+      { exercicioId: 'x1', sessaoId: 'antiga', iniciadaEm: '', series: [{ ordem: 0, reps: 8, carga: 60 }, { ordem: 1, reps: 8, carga: 60 }] },
+    ];
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: SessoesApi, useValue: { anteriores: () => of(anteriores), salvar: (s: SessaoLocal) => of(s) } },
+      ],
+    });
+    const xpTotal = opcoes.xpTotal ?? 1000;
+    TestBed.inject(GamificacaoStore).dados.set({ xpTotal, nivel: nivelDoXp(xpTotal) } as Gamificacao);
+    const s = sessao();
+    s.exercicios[0] = {
+      ...s.exercicios[0], tier: 3, metaSeries: 2, metaDrops: opcoes.metaDrops,
+      series: opcoes.series ?? [{ id: 'r1', reps: 8, carga: 60, concluida: false }, { id: 'r2', reps: 8, carga: 60, concluida: false }],
+    };
+    TestBed.inject(TreinoStore).retomar(s);
+    const fixture = TestBed.createComponent(Treino);
+    fixture.detectChanges();
+    const tela: HTMLElement = fixture.nativeElement;
+    const clicar = (rotulo: string) => {
+      tela.querySelector<HTMLButtonElement>(`[aria-label="${rotulo}"]`)!.click();
+      fixture.detectChanges();
+    };
+    const texto = (seletor: string) => tela.querySelector(seletor)?.textContent?.replace(/\s+/g, ' ').trim() ?? null;
+    return { fixture, tela, clicar, texto };
+  }
+
+  beforeEach(() => document.querySelectorAll('.xp-subindo').forEach(e => e.remove()));
+
+  it('marcar soma o XP na barra, desmarcar devolve e marcar de novo não dobra', () => {
+    const { clicar, texto } = abrir();
+    expect(texto('.nivel-texto')).not.toContain('+');
+
+    clicar('Concluir série 1');
+    expect(texto('.nivel-texto')).toContain('+12 XP');
+    clicar('Desfazer série 1');
+    expect(texto('.nivel-texto')).not.toContain('+');
+    clicar('Concluir série 1');
+    expect(texto('.nivel-texto')).toContain('+12 XP');
+  });
+
+  it('o número sobe só ao marcar, com o progresso à parte', async () => {
+    const { fixture, clicar } = abrir();
+    clicar('Mais uma repetição');
+    clicar('Concluir série 1');
+    await fixture.whenStable();
+    const subindo = () => [...document.querySelectorAll('.xp-subindo')].map(e => e.textContent);
+    expect(subindo()).toContain('+12 XP');
+    await new Promise(r => setTimeout(r, 400)); // o do progresso vem 350 ms depois
+    expect(subindo()).toContain('+6 progresso');
+
+    document.querySelectorAll('.xp-subindo').forEach(e => e.remove());
+    clicar('Desfazer série 1');
+    await fixture.whenStable();
+    expect(subindo()).toEqual([]);
+  });
+
+  it('alvo da série atual: "Supere" até superar, e aí "Progresso!"', () => {
+    const { clicar, texto } = abrir();
+    expect(texto('.atual-xp')).toContain('Supere 60 kg × 8 para +6 XP');
+    clicar('Mais uma repetição');
+    expect(texto('.atual-xp')).toContain('Progresso! +18 XP nesta série');
+    clicar('Menos uma repetição');
+    clicar('Menos 2,5 kg');
+    expect(texto('.atual-xp')).toContain('Supere'); // menos carga não é progresso, mas o XP da série continua
+  });
+
+  it('editar uma série já feita refaz a conta: tirar a rep a mais tira o progresso', () => {
+    const { fixture, clicar, texto, tela } = abrir();
+    clicar('Mais uma repetição');
+    clicar('Concluir série 1');
+    expect(texto('.nivel-texto')).toContain('+18 XP');
+
+    tela.querySelector<HTMLElement>('.linha')!.click(); // reabre a série 1, já concluída
+    fixture.detectChanges();
+    expect(tela.querySelector('.atual-xp')).toBeNull(); // série feita não mostra alvo
+    clicar('Menos uma repetição');
+    expect(texto('.nivel-texto')).toContain('+12 XP');
+  });
+
+  it('sem último treino, mostra só o XP da série', () => {
+    const { texto } = abrir({ anterior: false });
+    expect(texto('.atual-xp')).toContain('+12 XP nesta série');
+  });
+
+  it('subir de nível mostra o aviso; desmarcar e voltar ao nível anterior tira o aviso', () => {
+    const { clicar, texto, tela } = abrir({ xpTotal: xpDoNivel(2) - 5 });
+    expect(texto('.nivel-chip')).toBe('Nv 1');
+    clicar('Concluir série 1');
+    expect(texto('.nivel-chip')).toBe('Nv 2');
+    expect(texto('.nivel-novo')).toContain('Nível 2!');
+
+    clicar('Desfazer série 1');
+    expect(texto('.nivel-chip')).toBe('Nv 1');
+    expect(tela.querySelector('.nivel-novo')).toBeNull();
+  });
+
+  it('drop-set: o bloco vale +25% por drop concluído, e desmarcar tira tudo', () => {
+    const { clicar, texto } = abrir({
+      metaDrops: 1,
+      series: [{ id: 'r1', reps: 8, carga: 60, concluida: false }, { id: 'd1', reps: 10, carga: 50, concluida: false, tipo: 'DROP' }],
+    });
+    clicar('Concluir série 1');
+    expect(texto('.nivel-texto')).toContain('+15 XP');
+    clicar('Desfazer série 1');
+    expect(texto('.nivel-texto')).not.toContain('+');
+  });
+
+  it('sem os dados da conta (sem rede ao abrir), a barra não aparece e o check segue funcionando', () => {
+    const { fixture, clicar, tela } = abrir();
+    TestBed.inject(GamificacaoStore).dados.set(null);
+    fixture.detectChanges();
+    expect(tela.querySelector('.hud-nivel')).toBeNull();
+    clicar('Concluir série 1');
+    expect(tela.querySelector('.nivel-novo')).toBeNull();
   });
 });

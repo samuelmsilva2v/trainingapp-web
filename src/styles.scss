@@ -245,14 +245,17 @@ html[data-tema='ignite'] {
 }
 // Efeitos do check da série (core/efeito-check.ts), soltos no <body> por cima de tudo.
 .efeito-check { position: fixed; z-index: 1000; pointer-events: none; }
+// XP que sobe ao lado do check (xpSubindo).
+.xp-subindo {
+  position: fixed; z-index: 1000; pointer-events: none; white-space: nowrap;
+  font: 800 16px/20px var(--fonte-titulo); color: var(--c-destaque);
+  // Fundo próprio: na última série ele sobe por cima do texto da meta.
+  padding: 2px 8px; border-radius: 999px; background: var(--c-sup-3);
+  &.progresso { color: var(--c-secundaria-texto); }
+}
 // Ignite: onda de calor.
 .efeito-check.onda-calor {
   border: 1.5px solid rgb(255 122 26 / 0.8); box-shadow: 0 0 8px rgb(255 78 0 / 0.5), inset 0 0 6px rgb(255 78 0 / 0.25);
-}
-// Escuro e Claro: pulso na cor principal, com os cantos do check.
-.efeito-check.pulso {
-  border-radius: var(--r-md);
-  border: 2px solid var(--c-primaria); box-shadow: 0 0 10px color-mix(in srgb, var(--c-primaria) 60%, transparent);
 }
 // Chrome: janela do tamanho do botão onde o reflexo corre.
 .efeito-check.reflexo {

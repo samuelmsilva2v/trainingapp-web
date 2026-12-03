@@ -5,7 +5,9 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { catchError, firstValueFrom, of } from 'rxjs';
 import { agendarFimDoDescanso, avisoDescansoLigado, cancelarFimDoDescanso, manterTelaLigada, vibrar } from '../core/android';
-import { efeitoDoCheck } from '../core/efeito-check';
+import { efeitoDoCheck, xpSubindo } from '../core/efeito-check';
+import { nivelDoXp, xpDaSessao } from '../core/xp-ao-vivo';
+import { xpDoNivel } from '../core/tema';
 import { alarmeExato, devePedirAlarmeExato, pedirAlarmeExato } from '../core/alarme-exato';
 import { atualizarContextoDoLembrete, reagendarLembretes } from '../core/lembrete';
 import { GamificacaoApi, PlanosApi, SessoesApi, mensagemDeErro } from '../core/api';
@@ -112,6 +114,43 @@ export class Treino implements OnInit, OnDestroy {
   protected xpDoExercicio(e: ExercicioLocal): number | null {
     return this.previa()?.exercicios.find(x => x.id === e.id)?.xp ?? null;
   }
+
+  /** XP das séries concluídas até agora (espelho da regra da API; o exato sai na prévia e ao concluir). */
+  private readonly xpAoVivo = computed(() => xpDaSessao(this.sessao()?.exercicios ?? [], this.anteriores()));
+  /** Barra de nível do topo: o XP da conta (que ainda não tem este treino) mais o do treino. Sem a conta, some. */
+  protected readonly barraNivel = computed(() => {
+    const g = this.gamificacao.dados();
+    if (!g) return null;
+    const ganho = this.xpAoVivo().series + this.xpAoVivo().progresso;
+    const xp = g.xpTotal + ganho;
+    const nivel = nivelDoXp(xp);
+    const de = nivel <= 1 ? 0 : xpDoNivel(nivel);
+    const ate = xpDoNivel(nivel + 1);
+    return { nivel, ganho, faltam: ate - xp, fracao: Math.min(1, (xp - de) / (ate - de)) };
+  });
+  /** Quanto a série atual (ainda não feita) renderia e a série do último treino a superar para o bônus de progresso. */
+  protected readonly xpDaSerieAtual = computed(() => {
+    const ex = this.exercicio();
+    const bloco = this.blocos()[this.blocoAtivo()];
+    if (!ex || !bloco || ex.series[bloco.inicio].concluida) return null;
+    const simular = { exercicio: this.indice(), inicio: bloco.inicio };
+    return xpDaSessao(this.sessao()?.exercicios ?? [], this.anteriores(), simular).simulada ?? null;
+  });
+  protected readonly Math = Math;
+
+  /** "60 kg × 8" (ou "8 reps" sem carga, como no peso corporal). */
+  protected textoAlvo(alvo: { reps: number; carga: number | null }): string {
+    return alvo.carga === null ? `${alvo.reps} ${alvo.reps === 1 ? 'rep' : 'reps'}` : `${this.kg(alvo.carga)} kg × ${alvo.reps}`;
+  }
+
+  /** Nível alcançado neste treino, mostrado por alguns segundos no topo. */
+  private readonly nivelNovo = signal<number | null>(null);
+  /** Desmarcar a série que fez subir tira o aviso junto (o nível da barra volta). */
+  protected readonly avisoNivel = computed(() => {
+    const n = this.nivelNovo();
+    return n !== null && n <= (this.barraNivel()?.nivel ?? 0) ? n : null;
+  });
+  private esconderNivel: ReturnType<typeof setTimeout> | null = null;
 
   protected readonly carregando = signal(true);
   protected readonly indice = signal(0);
@@ -243,6 +282,7 @@ export class Treino implements OnInit, OnDestroy {
     // Só a navegação passa aqui; o app morto pelo sistema não, e aí o descanso gravado volta ao reabrir.
     if (!this.carregando()) this.store.gravarTela({ indice: this.indice(), descanso: null });
     if (this.intervalo) clearInterval(this.intervalo);
+    if (this.esconderNivel) clearTimeout(this.esconderNivel);
   }
 
   private tique(): void {
@@ -467,15 +507,24 @@ export class Treino implements OnInit, OnDestroy {
       this.aviso.open('Informe pelo menos 1 repetição para concluir a série.', undefined, { duration: 3000 });
       return;
     }
+    const xpAntes = this.xpAoVivo();
+    const nivelAntes = this.barraNivel()?.nivel ?? null;
     this.store.atualizarSerie(this.indice(), serie, s => ({ ...s, concluida: !s.concluida }));
     if (!atual.concluida) {
-      vibrar('leve');
+      const ganhoSerie = this.xpAoVivo().series - xpAntes.series;
+      const ganhoProgresso = this.xpAoVivo().progresso - xpAntes.progresso;
+      const nivel = this.barraNivel()?.nivel ?? null;
+      if (nivel !== null && nivelAntes !== null && nivel > nivelAntes) this.mostrarNivelNovo(nivel);
+      else vibrar('leve');
       // A série concluída sai do bloco da "série atual" e vira uma linha fechada: o efeito toca no check dela
       // já no lugar novo, depois de a tela ser redesenhada (o botão tocado não existe mais).
       afterNextRender(
         () => {
           const check = this.host.nativeElement.querySelector<HTMLElement>(`.check[data-serie="${serie}"]`);
-          if (check) efeitoDoCheck(check);
+          if (!check) return;
+          efeitoDoCheck(check);
+          if (ganhoSerie > 0) xpSubindo(check, `+${ganhoSerie} XP`, 'serie');
+          if (ganhoProgresso > 0) xpSubindo(check, `+${ganhoProgresso} progresso`, 'progresso', 350);
         },
         { injector: this.injector },
       );
@@ -487,6 +536,13 @@ export class Treino implements OnInit, OnDestroy {
     }
     // Concluiu a última série que faltava: o resumo abre sozinho, por cima do descanso (que segue correndo).
     if (!atual.concluida && this.completo() && !this.resumoAberto()) this.abrirResumo();
+  }
+
+  private mostrarNivelNovo(nivel: number): void {
+    vibrar('forte');
+    this.nivelNovo.set(nivel);
+    if (this.esconderNivel) clearTimeout(this.esconderNivel);
+    this.esconderNivel = setTimeout(() => this.nivelNovo.set(null), 5000);
   }
 
   protected adicionarSerie(): void {

@@ -28,8 +28,8 @@ describe('efeitoDoCheck', () => {
   it('escolhe o efeito pelo tema e anima o próprio check', () => {
     const casos: [string, string, number][] = [
       ['ignite', 'onda-calor', 1],
-      ['escuro', 'pulso', 2],
-      ['claro', 'pulso', 2],
+      ['escuro', 'pulso', 0],
+      ['claro', 'pulso', 0],
       ['chrome', 'reflexo', 1],
       ['cyberpunk', 'falha', 2],
       ['commando-mata', 'carimbo-ok', 1],

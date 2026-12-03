@@ -38,7 +38,28 @@
   border-radius: var(--r-lg);
   background: var(--c-sup-2);
 }
+.hud { flex-wrap: wrap; }
 .hud-info { display: flex; flex-direction: column; }
+// Barra de nível com o XP do treino somado (xp-ao-vivo).
+.hud-nivel { flex-basis: 100%; display: flex; align-items: center; gap: 8px; }
+.nivel-chip { font: 700 12px/18px var(--fonte-titulo); padding: 1px 8px; border-radius: var(--r-sm, 6px); background: var(--c-sup-3); color: var(--c-destaque); }
+.nivel-trilho { flex: 1; height: 6px; border-radius: 3px; background: var(--c-sup-3); overflow: hidden; }
+.nivel-barra { height: 100%; background: var(--c-primaria); transition: width 0.8s ease-out; }
+.nivel-texto { font-size: 12px; white-space: nowrap; }
+.nivel-novo {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--r-lg);
+  background: var(--c-primaria); color: var(--c-sobre-primaria); animation: nivel-novo 0.4s ease-out;
+  .icone { font-size: 26px; }
+  div { display: flex; flex-direction: column; }
+}
+.nivel-novo-titulo { font: 800 18px/22px var(--fonte-titulo); }
+.nivel-novo-sub { font-size: 12px; }
+@keyframes nivel-novo { from { opacity: 0; transform: scale(0.94); } }
+.atual-xp {
+  margin: 0; font-size: 12px; display: flex; align-items: center; gap: 4px; color: var(--c-secundaria-texto);
+  .icone { font-size: 16px; }
+  &.progresso { color: var(--c-destaque); font-weight: 700; }
+}
 .relogio { font: 800 32px/36px var(--fonte-titulo); letter-spacing: -0.02em; color: var(--c-destaque); }
 .hud-acoes { display: flex; align-items: center; gap: 4px; }
 .finalizar { min-height: 48px; padding: 0 16px; .icone { font-size: 20px; } }

@@ -1,6 +1,6 @@
 /**
  * Efeito ao concluir uma série, um por tema (nada com "reduzir movimento" ou sem Web Animations):
- * - Escuro e Claro: pulso, um anel da cor principal que se expande a partir do check.
+ * - Escuro e Claro: pulso, o check cresce e volta (sem anéis: o destaque fica para o XP que sobe).
  * - Ignite: onda de calor, duas ondas laranja e o botão brilhando.
  * - Chrome: carimbo, o check desce como uma prensa e um reflexo prateado passa por ele.
  * - Electric: flash, o check acende claro e solta um brilho lilás.
@@ -56,7 +56,6 @@ function aneis(check: HTMLElement, classe: string, escala: number, duracao: numb
 
 function pulso(check: HTMLElement): void {
   check.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
-  aneis(check, 'pulso', 2.2, 650, 140);
 }
 
 /** Uma onda só, suave, e o check brilhando na cor dada (Ignite em laranja, Hokusai em azul). */
@@ -195,4 +194,26 @@ function hanko(check: HTMLElement): void {
     { transform: `${girado} scale(1)`, opacity: 1, offset: 0.75 },
     { transform: `${girado} scale(1)`, opacity: 0 },
   ], { duration: 1300, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
+}
+
+/** "+12 XP" subindo ao lado do check concluído (solto no <body>, como os efeitos); com "reduzir movimento" só aparece e some. */
+export function xpSubindo(check: HTMLElement, texto: string, classe: 'serie' | 'progresso', atraso = 0): void {
+  const { left, top } = check.getBoundingClientRect();
+  const el = document.createElement('span');
+  el.className = `xp-subindo ${classe}`;
+  el.textContent = texto;
+  el.style.cssText = `left:${left - 8}px;top:${top}px`;
+  document.body.appendChild(el);
+  if (!el.animate) {
+    setTimeout(() => el.remove(), 1500 + atraso);
+    return;
+  }
+  const subir = !matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const y = (px: number) => `translate(-100%, ${subir ? px : 0}px)`;
+  animarESumir(el, [
+    { transform: y(8), opacity: 0 },
+    { transform: y(-6), opacity: 1, offset: 0.15 },
+    { transform: y(-6), opacity: 1, offset: 0.6 },
+    { transform: y(-40), opacity: 0 },
+  ], { duration: 1500, delay: atraso, easing: 'ease-out' });
 }
