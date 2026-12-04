@@ -29,15 +29,23 @@ export class CorpoPainel implements OnInit {
   protected readonly erro = signal<Falha | null>(null);
   protected readonly modo = signal<ModoMapa>('frequencia');
   protected readonly lado = signal<'frente' | 'costas'>('frente');
+  protected readonly invertida = signal(false);
+  protected readonly tituloLista = computed(() =>
+    this.modo() === 'maestria'
+      ? (this.invertida() ? 'Do menor nível ao maior' : 'Do maior nível ao menor')
+      : (this.invertida() ? 'Do mais parado ao mais recente' : 'Do mais recente ao mais parado'),
+  );
 
   /** Treinados, do mais parado ao mais recente (Frequência) ou do maior nível ao menor (Maestria). */
   protected readonly treinados = computed(() => {
     // Frequência: só quem conta como treinado (alvo ou auxiliar de 0,5); Maestria: todos com séries.
     const maestria = this.modo() === 'maestria';
     const lista = (this.dados()?.grupos ?? []).filter(g => (maestria ? g.series > 0 : g.diasSemTreino !== null));
-    const porDias = (a: MaestriaGrupo, b: MaestriaGrupo) => b.diasSemTreino! - a.diasSemTreino! || b.series - a.series;
+    // Padrão: o mais recente primeiro (Frequência) e o maior nível primeiro (Maestria); o botão inverte.
+    const porDias = (a: MaestriaGrupo, b: MaestriaGrupo) => a.diasSemTreino! - b.diasSemTreino! || b.series - a.series;
     const porNivel = (a: MaestriaGrupo, b: MaestriaGrupo) => b.nivel - a.nivel || b.series - a.series;
-    return lista.sort(maestria ? porNivel : porDias);
+    const ordenada = lista.sort(maestria ? porNivel : porDias);
+    return this.invertida() ? ordenada.reverse() : ordenada;
   });
   /** O resto: na Frequência, sem treino que conte; na Maestria, sem nenhuma série. */
   protected readonly semTreino = computed(() => {

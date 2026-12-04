@@ -28,8 +28,9 @@ export type ModoMapa = 'frequencia' | 'maestria';
     :host { display: block; }
     svg { display: block; width: 100%; height: 100%; }
     path { stroke: var(--c-fundo); stroke-width: 2; transition: fill 0.3s; }
-    path[role='button'] { cursor: pointer; }
-    path[role='button']:focus-visible { outline: none; stroke: var(--c-texto); stroke-width: 6; }
+    /* Seleção no formato do músculo: o contorno do navegador e o realce do toque seriam a caixa retangular do path. */
+    path[role='button'] { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+    path[role='button']:focus { stroke: var(--c-texto); stroke-width: 6; }
     /* Sem grupo: só o contorno, para não se confundir com músculo nunca treinado. */
     .neutro { fill: none; stroke: var(--c-corpo-nunca); stroke-width: 3; }
     .f-nunca, .m-0 { fill: var(--c-corpo-nunca); }

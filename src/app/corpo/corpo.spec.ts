@@ -49,19 +49,34 @@ describe('CorpoPainel', () => {
     expect(peito().getAttribute('class')).toBe('m-2');
   });
 
-  it('lista os treinados do mais parado ao mais recente e, no modo Maestria, do maior nível ao menor', () => {
+  it('lista os treinados do mais recente ao mais parado e, no modo Maestria, do maior nível ao menor', () => {
     const fixture = abrir();
     const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('#titulo-grupos')!.textContent).toBe('Do mais recente ao mais parado');
     expect(linhas(el)).toEqual([
-      'Cardio 10 dias sem treinar chevron_right',
-      'Ombros 6 dias sem treinar chevron_right',
       'Peito 2 dias sem treinar chevron_right',
+      'Ombros 6 dias sem treinar chevron_right',
+      'Cardio 10 dias sem treinar chevron_right',
     ]);
     expect(el.querySelector('.nunca')!.textContent).toContain('Sem treino: Costas.');
 
     el.querySelectorAll<HTMLButtonElement>('.modo')[1].click();
     fixture.detectChanges();
     expect(linhas(el)[0]).toBe('Ombros Nível 5 · 130 séries chevron_right');
+  });
+
+  it('o botão inverte a ordem nos dois modos', () => {
+    const fixture = abrir();
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector<HTMLButtonElement>('[aria-label="Inverter a ordem da lista"]')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('#titulo-grupos')!.textContent).toBe('Do mais parado ao mais recente');
+    expect(linhas(el)[0]).toBe('Cardio 10 dias sem treinar chevron_right');
+
+    el.querySelectorAll<HTMLButtonElement>('.modo')[1].click();
+    fixture.detectChanges();
+    expect(el.querySelector('#titulo-grupos')!.textContent).toBe('Do menor nível ao maior');
+    expect(linhas(el).at(-1)).toBe('Ombros Nível 5 · 130 séries chevron_right');
   });
 
   it('tocar no grupo, no mapa ou na lista, abre a folha com os exercícios dele e o título como nome do diálogo', () => {

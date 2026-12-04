@@ -16,17 +16,17 @@
   <app-mapa-corpo class="mapa" [grupos]="m.grupos" [lado]="lado()" [modo]="modo()" [tocavel]="true" (tocar)="abrir($event)" />
 
   <ul class="legenda" [attr.aria-label]="modo() === 'frequencia' ? 'Legenda: dias sem treinar' : 'Legenda: nível do grupo'">
-    <li class="legenda-titulo">{{ modo() === 'frequencia' ? 'Sem treinar:' : 'Nível do grupo:' }}</li>
+    <!-- Nome do estado e o intervalo como detalhe: "Sem treinar: até 4 dias" exigia inverter o sentido do lima. -->
     @if (modo() === 'frequencia') {
-      <li><span class="ponto f-em-dia" aria-hidden="true"></span>Até 4 dias</li>
-      <li><span class="ponto f-minimo" aria-hidden="true"></span>5 a 7 dias</li>
-      <li><span class="ponto f-parado" aria-hidden="true"></span>8 dias ou mais</li>
-      <li><span class="ponto f-nunca" aria-hidden="true"></span>Nunca treinado</li>
+      <li><span class="ponto f-em-dia" aria-hidden="true"></span><b>Em dia</b> · até 4 dias</li>
+      <li><span class="ponto f-minimo" aria-hidden="true"></span><b>No mínimo</b> · 5 a 7 dias</li>
+      <li><span class="ponto f-parado" aria-hidden="true"></span><b>Parado</b> · 8 dias ou mais</li>
+      <li><span class="ponto f-nunca" aria-hidden="true"></span><b>Nunca treinado</b></li>
     } @else {
-      <li><span class="ponto m-1" aria-hidden="true"></span>1</li>
-      <li><span class="ponto m-2" aria-hidden="true"></span>2 a 3</li>
-      <li><span class="ponto m-3" aria-hidden="true"></span>4 a 6</li>
-      <li><span class="ponto m-4" aria-hidden="true"></span>7 ou mais</li>
+      <li><span class="ponto m-1" aria-hidden="true"></span><b>Nível 1</b></li>
+      <li><span class="ponto m-2" aria-hidden="true"></span><b>Nível 2</b> a 3</li>
+      <li><span class="ponto m-3" aria-hidden="true"></span><b>Nível 4</b> a 6</li>
+      <li><span class="ponto m-4" aria-hidden="true"></span><b>Nível 7</b> ou mais</li>
     }
   </ul>
 
@@ -38,7 +38,12 @@
 
   @if (treinados().length) {
     <section class="grupos" aria-labelledby="titulo-grupos">
-      <h2 id="titulo-grupos" class="titulo-sm">{{ modo() === 'frequencia' ? 'Do mais parado ao mais recente' : 'Do maior nível ao menor' }}</h2>
+      <div class="titulo-lista">
+        <h2 id="titulo-grupos" class="titulo-sm">{{ tituloLista() }}</h2>
+        <button type="button" class="btn-icone" aria-label="Inverter a ordem da lista" (click)="invertida.set(!invertida())">
+          <span class="icone" aria-hidden="true">swap_vert</span>
+        </button>
+      </div>
       <ul class="lista">
         @for (g of treinados(); track g.grupo) {
           <li>

@@ -43,9 +43,20 @@ export function abrirComoContamos(dialogo: MatDialog): void {
       </p>
       <p class="exemplo num">3 séries de supino = <b>3</b> para Peito · <b>1,5</b> para Ombros · <b>1,5</b> para Tríceps</p>
       <p class="suave fonte">
-        No mapa, um auxiliar de 0,5 também conta como treinado; o de 0,25 só soma no nível. Base: estudos de hipertrofia
-        que contam a série indireta como meia série (Pelland et al., 2024).
+        No mapa, um auxiliar de 0,5 também conta como treinado; o de 0,25 só soma no nível.
       </p>
+
+      <h3 class="rotulo suave">Fontes</h3>
+      <ul class="fontes">
+        @for (f of fontes; track f.url) {
+          <li>
+            <a [href]="f.url" target="_blank" rel="noopener">
+              <span class="titulo-fonte">{{ f.titulo }} <span class="icone" aria-hidden="true">arrow_forward</span></span>
+              <span class="suave">{{ f.sobre }}</span>
+            </a>
+          </li>
+        }
+      </ul>
     </section>
   `,
   styles: `
@@ -67,8 +78,41 @@ export function abrirComoContamos(dialogo: MatDialog): void {
     .exemplo { padding: 10px 12px; border-radius: var(--r-sm); background: var(--c-sup-1); }
     .exemplo b { font-weight: 700; }
     .fonte { font-size: 12px; line-height: 16px; }
+    .rotulo { margin: 4px 0 0; }
+    .fontes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+    .fontes a {
+      display: flex; flex-direction: column; gap: 2px; min-height: var(--alvo); padding: 8px 12px;
+      border-radius: var(--r-sm); background: var(--c-sup-1); color: var(--c-texto); text-decoration: none;
+    }
+    .titulo-fonte { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; color: var(--c-destaque); }
+    .titulo-fonte .icone { font-size: 16px; }
+    .fontes .suave { font-size: 12px; line-height: 16px; }
   `,
 })
 export class ComoContamos {
   protected readonly ref = inject(MatDialogRef<ComoContamos>);
+
+  /** As mesmas da classificação do catálogo (testes/amostra-grupamentos.md, pasta raiz). */
+  protected readonly fontes = [
+    {
+      titulo: 'Pelland et al., 2024',
+      sobre: 'Contar a série indireta como meia série previu melhor o ganho muscular (preprint).',
+      url: 'https://sportrxiv.org/index.php/server/preprint/view/460',
+    },
+    {
+      titulo: 'Kubo et al., 2019',
+      sobre: 'Agachamento aumentou glúteo e adutores, e quase nada os posteriores de coxa.',
+      url: 'https://link.springer.com/doi/10.1007/s00421-019-04181-y',
+    },
+    {
+      titulo: 'Plotkin et al., 2023',
+      sobre: 'Hip thrust e agachamento deram glúteo parecido, e posteriores quase nada.',
+      url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10593473/',
+    },
+    {
+      titulo: 'ExRx: músculos do supino e do terra',
+      sobre: 'Alvo, sinergistas e estabilizadores de cada movimento.',
+      url: 'https://exrx.net/Kinesiology/BenchPress.html',
+    },
+  ];
 }
