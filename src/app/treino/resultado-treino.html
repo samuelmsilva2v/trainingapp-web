@@ -159,6 +159,7 @@
     <dl class="metricas num">
       <div><dd>{{ xpTreino }}</dd><dt>xp do treino</dt></div>
       <div><dd>{{ feitas }}/{{ planejadas }}</dd><dt>séries</dt></div>
+      <div><dd>{{ formatarKg(volume) }}</dd><dt>carga (kg)</dt></div>
       @if (repsPesoCorporal > 0) {
         <div><dd>{{ repsPesoCorporal }}</dd><dt>reps (peso corporal)</dt></div>
       }

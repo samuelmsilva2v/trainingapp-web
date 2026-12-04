@@ -10,7 +10,7 @@ import { TelaErro } from '../compartilhado/tela-erro';
 import { IlustracaoVazio, textoVazioDoTema } from '../compartilhado/ilustracao-vazio';
 import { Carregando } from '../compartilhado/carregando';
 import { GamificacaoStore } from '../core/gamificacao-store';
-import { duracaoMinutos, formatarCarga, formatarDataRelativa } from '../core/formatos';
+import { duracaoMinutos, formatarCarga, formatarDataRelativa, formatarKg } from '../core/formatos';
 import { SessaoLocal, SessaoResumo } from '../core/modelos';
 import { blocos, ehPesoCorporal, xpDoTreino } from '../core/series';
 import { Periodo, inicioDaCobertura, partesDoTempo, resumirPeriodo, rotuloDoPeriodo } from './resumo';
@@ -53,6 +53,7 @@ export class Historico implements OnInit {
   );
 
   protected readonly duracaoMinutos = duracaoMinutos;
+  protected readonly formatarKg = formatarKg;
   protected readonly xpDoTreino = xpDoTreino;
   protected readonly textos = TEXTOS_FALHA;
   protected readonly formatarCarga = formatarCarga;

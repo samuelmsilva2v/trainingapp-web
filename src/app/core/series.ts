@@ -152,3 +152,11 @@ export function exercicioEmAndamento(exercicios: readonly ExercicioLocal[], salv
   }
   return inicio;
 }
+
+/** Volume (kg × reps) das séries concluídas, drops inclusos; peso corporal fica fora, como na API. */
+export function volumeTotal(sessao: SessaoLocal): number {
+  return sessao.exercicios
+    .filter(e => !ehPesoCorporal(e))
+    .flatMap(e => e.series)
+    .reduce((v, s) => v + (s.concluida ? (s.carga ?? 0) * (s.reps ?? 0) : 0), 0);
+}

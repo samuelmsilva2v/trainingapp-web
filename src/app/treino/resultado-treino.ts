@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { linhasComRecorde, repsPesoCorporal, seriesFeitas, xpDoTreino } from '../core/series';
+import { linhasComRecorde, repsPesoCorporal, seriesFeitas, volumeTotal, xpDoTreino } from '../core/series';
+import { formatarKg } from '../core/formatos';
 import { PlanosApi } from '../core/api';
 import { MudancasDoPlano, salvarNoPlanoLigado } from '../core/plano-da-sessao';
 import { Gamificacao, SessaoLocal } from '../core/modelos';
@@ -53,6 +54,8 @@ export class ResultadoTreino implements OnInit {
   protected readonly planejadas = this.sessao.exercicios.reduce((n, e) => n + e.metaSeries, 0);
 
   protected readonly seriesFeitas = seriesFeitas;
+  protected readonly formatarKg = formatarKg;
+  protected readonly volume = volumeTotal(this.sessao);
   protected readonly repsPesoCorporal = repsPesoCorporal(this.sessao);
 
   /** Largura (0-1) da barra de nível; começa no "antes" e anima até o "depois". */

@@ -108,6 +108,9 @@
             <ul class="dados">
               <li><span class="icone" aria-hidden="true">timer</span><span class="num">{{ duracaoMinutos(s.iniciadaEm, s.finalizadaEm) }} min</span></li>
               <li><span class="icone" aria-hidden="true">format_list_numbered</span><span class="num">{{ s.seriesConcluidas }} {{ s.seriesConcluidas === 1 ? 'série' : 'séries' }}</span></li>
+              @if (s.volumeKg > 0) {
+                <li><span class="icone" aria-hidden="true">fitness_center</span><span class="num">{{ formatarKg(s.volumeKg) }} kg<span class="so-leitor"> de carga</span></span></li>
+              }
               @if (s.repsPesoCorporal) {
                 <li><span class="icone" aria-hidden="true">fitness_center</span><span class="num">{{ s.repsPesoCorporal }} {{ s.repsPesoCorporal === 1 ? 'rep' : 'reps' }}</span></li>
               }

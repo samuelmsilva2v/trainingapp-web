@@ -15,7 +15,7 @@ import { CuboGelo } from '../compartilhado/cubo-gelo';
 import { TelaErro } from '../compartilhado/tela-erro';
 import { IlustracaoVazio } from '../compartilhado/ilustracao-vazio';
 import { ehPesoCorporal, seriesFeitas, totalSeries } from '../core/series';
-import { duracaoMinutos, faixaReps, formatarDataRelativa, kg } from '../core/formatos';
+import { duracaoMinutos, faixaReps, formatarDataRelativa, formatarKg, kg } from '../core/formatos';
 import { RegistrarPeso, RegistrarPesoDados } from '../compartilhado/registrar-peso';
 
 /** Data (AAAA-MM-DD) em que o lembrete de pesagem foi adiado com "Agora não": conveniência deste aparelho. */
@@ -87,6 +87,7 @@ export class HojeTela implements OnInit {
   protected readonly nome = signal<string | null>(null);
   protected readonly hoje = signal<Hoje | null>(null);
   protected readonly ultimo = signal<SessaoResumo | null>(null);
+  protected readonly formatarKg = formatarKg;
   /** O histórico já respondeu (com ou sem treino): até lá o cartão do último treino guarda o lugar. */
   protected readonly ultimoCarregado = signal(false);
   protected readonly carregando = signal(true);

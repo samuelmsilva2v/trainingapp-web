@@ -197,13 +197,13 @@ describe('Treino: lista de exercícios e barra de finalizar', () => {
     return { ...s, exercicios: [{ ...a, posicaoPlano: 0 }, { ...a, id: 'e2', exercicioId: 'x2', nome: 'Remada', posicaoPlano: 1, series: [{ id: 'r2', reps: 8, carga: 40, concluida: false }] }] };
   };
 
-  function abrir(s: SessaoLocal): HTMLElement {
+  function abrir(s: SessaoLocal, previa: SessaoLocal | null = null): HTMLElement {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: SessoesApi, useValue: { anteriores: () => of([]), salvar: (x: SessaoLocal) => of(x), obter: () => of(null) } },
+        { provide: SessoesApi, useValue: { anteriores: () => of([]), salvar: (x: SessaoLocal) => of(x), obter: () => of(previa) } },
       ],
     });
     TestBed.inject(TreinoStore).retomar(s);
@@ -245,6 +245,23 @@ describe('Treino: lista de exercícios e barra de finalizar', () => {
     confirmar.click();
     await atualizar();
     expect(TestBed.inject(TreinoStore).sessao()!.exercicios.map(e => e.nome)).toEqual(['Supino']);
+  });
+
+  it('folha de finalizar: rótulo antes do valor, composição do XP abaixo, não feitos recolhidos e fundo inerte', async () => {
+    const s = doisExercicios();
+    const tela = abrir(s, { ...s, xpGanho: 61, xpStreak: 5, xpDesafios: 20 });
+    tela.querySelector<HTMLButtonElement>('.check[data-serie="0"]')!.click();
+    await atualizar();
+    tela.querySelector<HTMLButtonElement>('.barra-fim .btn')!.click();
+    await atualizar();
+
+    const folha = tela.querySelector('[aria-label="Resumo da sessão"]')!;
+    expect([...folha.querySelectorAll('.totais > div')].map(d => d.firstElementChild?.tagName)).toEqual(['DT', 'DT', 'DT', 'DT']);
+    expect(folha.querySelector('.xp-composicao')?.textContent?.replace(/\s+/g, ' ')).toContain('+36 séries');
+    expect(folha.querySelector('.xp-composicao')?.textContent).toContain('+5 bônus de sequência');
+    expect([...folha.querySelectorAll('.resumo-lista > .resumo-exercicios .nome')].map(n => n.textContent)).toEqual(['Supino']);
+    expect(folha.querySelector('.pendentes summary')?.textContent?.trim()).toBe('1 exercício não feito');
+    expect((tela.querySelector('.pagina') as HTMLElement).inert).toBe(true);
   });
 
   it('tocar num exercício da lista vai até ele', async () => {

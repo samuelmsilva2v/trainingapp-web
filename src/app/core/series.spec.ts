@@ -1,4 +1,4 @@
-import { blocos, cargaDoDrop, editarSerie, espelharDrops, exercicioEmAndamento, linhasComRecorde, repsDoDrop, seriesFeitas, totalSeries, xpDoTreino } from './series';
+import { blocos, volumeTotal, cargaDoDrop, editarSerie, espelharDrops, exercicioEmAndamento, linhasComRecorde, repsDoDrop, seriesFeitas, totalSeries, xpDoTreino } from './series';
 import { ExercicioLocal, SerieLocal, SessaoLocal } from './modelos';
 
 const exercicio = (series: SerieLocal[]): ExercicioLocal => ({
@@ -110,5 +110,20 @@ describe('xpDoTreino', () => {
     // drop-set: a série seguinte herda e os drops dela seguem a própria série
     const blocosDrop = [serie(6, null), serie(8, null, 'DROP'), serie(6, null), serie(8, null, 'DROP')];
     expect(valores(editarSerie(blocosDrop, 0, { ...blocosDrop[0], carga: 50 }))).toEqual([[50, 6], [40, 8], [50, 6], [40, 8]]);
+  });
+});
+
+describe('volumeTotal', () => {
+  const serie = (carga: number, reps: number, concluida = true, tipo: 'NORMAL' | 'DROP' = 'NORMAL') =>
+    ({ id: crypto.randomUUID(), carga, reps, concluida, tipo }) as SerieLocal;
+  const sessao = (exercicios: Partial<ExercicioLocal>[]) =>
+    ({ id: 's', diaNome: 'A', planoNome: 'P', exercicios: exercicios.map(e => ({ equipamento: 'BARRA', metaSeries: 2, metaRepsMin: 10, metaCarga: 50, series: [], ...e })) }) as unknown as SessaoLocal;
+
+  it('soma kg × reps das séries concluídas, drops inclusos e peso corporal fora', () => {
+    const s = sessao([
+      { series: [serie(50, 10), serie(40, 12, true, 'DROP'), serie(60, 10, false)] },
+      { equipamento: 'PESO_CORPORAL', series: [serie(80, 10)] },
+    ]);
+    expect(volumeTotal(s)).toBe(980);
   });
 });

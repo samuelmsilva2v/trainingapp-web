@@ -1,5 +1,5 @@
 @if (sessao(); as s) {
-  <header class="topo">
+  <header class="topo" [inert]="resumoAberto()">
     <button type="button" class="btn-icone" aria-label="Voltar para Hoje" (click)="voltar()">
       <span class="icone" aria-hidden="true">arrow_back</span>
     </button>
@@ -21,7 +21,7 @@
     </button>
   </header>
 
-  <div class="pagina">
+  <div class="pagina" [inert]="resumoAberto()">
     <section class="hud">
       <div class="hud-info">
         <span class="rotulo suave">{{ s.diaNome }}</span>
@@ -246,7 +246,7 @@
 
   <!-- O descanso ocupa o lugar da barra enquanto corre; aí dá para finalizar pelo topo. -->
   @if (!descansoRestante() && s.exercicios.length > 0) {
-    <div class="barra-fim">
+    <div class="barra-fim" [inert]="resumoAberto()">
       <button type="button" class="btn" [class.btn-primario]="completo()" [class.btn-secundario]="!completo()" (click)="abrirResumo()">
         <span class="icone" aria-hidden="true">flag</span> Finalizar treino
       </button>
@@ -254,7 +254,7 @@
   }
 
   @if (descansoRestante(); as restante) {
-    <aside class="descanso" role="timer" aria-label="Descanso" [style.--decorrido]="100 - descansoProgresso()">
+    <aside class="descanso" [inert]="resumoAberto()" role="timer" aria-label="Descanso" [style.--decorrido]="100 - descansoProgresso()">
       <div class="barra"><span [style.width.%]="descansoProgresso()"></span></div>
       <div class="descanso-corpo">
         <span class="icone" aria-hidden="true">hourglass_top</span>
@@ -285,7 +285,7 @@
     <section class="folha" role="dialog" aria-modal="true" aria-label="Resumo da sessão">
       <header class="folha-topo">
         <div>
-          <p class="rotulo suave">Pronto para encerrar?</p>
+          <p class="rotulo suave">Pronto para finalizar?</p>
           <h2 class="titulo-sm">Resumo da sessão</h2>
         </div>
         <button type="button" class="btn-icone" aria-label="Fechar" (click)="resumoAberto.set(false)">
@@ -293,45 +293,49 @@
         </button>
       </header>
       <dl class="totais">
-        <div><dd class="num">{{ store.seriesConcluidas() }}</dd><dt>séries</dt></div>
-        <div>
-          <!-- coluna invertida: os extras vêm antes no HTML para aparecer embaixo do número -->
-          @if (previa()?.xpDesafios) {
-            <dd class="xp-bonus num"><span class="icone cheio" aria-hidden="true">flag</span>+{{ previa()!.xpDesafios }} desafios</dd>
-          }
-          @if (previa()?.xpConquistas) {
-            <dd class="xp-bonus num"><span class="icone cheio" aria-hidden="true">emoji_events</span>+{{ previa()!.xpConquistas }} conquistas</dd>
-          }
-          @if (previa()?.xpStreak) {
-            <dd class="xp-bonus num"><span class="icone cheio" aria-hidden="true">local_fire_department</span>+{{ previa()!.xpStreak }} bônus</dd>
-          }
-          <!-- Com extras, a parte das séries também aparece: as linhas somam o total do número grande. -->
-          @if (previa(); as p) {
-            @if (p.xpStreak || p.xpConquistas || p.xpDesafios) {
-              <dd class="xp-bonus xp-series num">+{{ xpDoTreino(p) }} séries</dd>
-            }
-          }
-          <dd class="num">{{ previa()?.xpGanho ?? '—' }}</dd><dt>xp</dt>
-        </div>
-        <div><dd class="num">{{ cronometro(decorrido()) }}</dd><dt>tempo</dt></div>
+        <div><dt>séries</dt><dd class="num">{{ store.seriesConcluidas() }}</dd></div>
+        <div><dt>xp</dt><dd class="num">{{ previa()?.xpGanho ?? '—' }}</dd></div>
+        <div><dt>carga (kg)</dt><dd class="num">{{ formatarKg(volume()) }}</dd></div>
+        <div><dt>tempo</dt><dd class="num">{{ cronometro(decorrido()) }}</dd></div>
       </dl>
-      <ul class="resumo-exercicios">
-        @for (e of store.sessao()!.exercicios; track e.id) {
-          <li>
-            <span class="nome">{{ e.nome }}</span>
-            <span class="num suave dados">
-              {{ seriesFeitas(e) }}/{{ totalSeries(e) }} · {{ xpDoExercicio(e) ?? '—' }} XP
-              @if (linhasComRecorde().has(e.id)) { <span class="trofeu" role="img" aria-label="Recorde">🏆</span> }
-            </span>
-          </li>
+      <!-- Com extras, a composição soma o XP do quadro: séries + bônus + conquistas + desafios. -->
+      @if (previa(); as p) {
+        @if (p.xpStreak || p.xpConquistas || p.xpDesafios) {
+          <p class="xp-composicao num">
+            <span>+{{ xpDoTreino(p) }} séries</span>
+            @if (p.xpStreak) { <span class="extra"><span class="icone cheio" aria-hidden="true">local_fire_department</span>+{{ p.xpStreak }} bônus de sequência</span> }
+            @if (p.xpConquistas) { <span class="extra"><span class="icone cheio" aria-hidden="true">emoji_events</span>+{{ p.xpConquistas }} conquistas</span> }
+            @if (p.xpDesafios) { <span class="extra"><span class="icone cheio" aria-hidden="true">flag</span>+{{ p.xpDesafios }} desafios</span> }
+          </p>
         }
-      </ul>
+      }
+      <div class="resumo-lista">
+        @if (exerciciosFeitos().length) {
+          <ul class="resumo-exercicios">
+            @for (e of exerciciosFeitos(); track e.id) {
+              <ng-container *ngTemplateOutlet="linhaResumo; context: { $implicit: e }" />
+            }
+          </ul>
+        }
+        @if (exerciciosPendentes(); as pendentes) {
+          @if (pendentes.length > 0) {
+            <details class="pendentes">
+              <summary>{{ pendentes.length }} {{ pendentes.length === 1 ? 'exercício não feito' : 'exercícios não feitos' }}</summary>
+              <ul class="resumo-exercicios">
+                @for (e of pendentes; track e.id) {
+                  <ng-container *ngTemplateOutlet="linhaResumo; context: { $implicit: e }" />
+                }
+              </ul>
+            </details>
+          }
+        }
+      </div>
       @if (store.seriesConcluidas() === 0) {
         <p class="aviso">Nenhuma série concluída. Conclua pelo menos uma ou abandone o treino.</p>
       }
       <button type="button" class="btn btn-primario" [disabled]="encerrando() || store.seriesConcluidas() === 0" (click)="concluir()">
         <span class="icone" aria-hidden="true">check_circle</span>
-        {{ encerrando() ? 'Salvando…' : 'Concluir e salvar treino' }}
+        {{ encerrando() ? 'Salvando…' : 'Finalizar e salvar treino' }}
       </button>
       <button type="button" class="btn btn-secundario" (click)="resumoAberto.set(false)">Continuar treinando</button>
     </section>
@@ -348,6 +352,17 @@
     <span class="esqueleto e-botao"></span>
   </div>
 }
+
+<!-- Linha de um exercício no resumo da folha de finalizar. -->
+<ng-template #linhaResumo let-e>
+  <li>
+    <span class="nome">{{ e.nome }}</span>
+    <span class="num suave dados">
+      {{ seriesFeitas(e) }}/{{ totalSeries(e) }} · {{ xpDoExercicio(e) ?? '—' }} XP
+      @if (linhasComRecorde().has(e.id)) { <span class="trofeu" role="img" aria-label="Recorde">🏆</span> }
+    </span>
+  </li>
+</ng-template>
 
 <!-- Steppers de reps e carga de uma etapa (série normal ou drop). -->
 <ng-template #steppers let-serie let-i="i">
