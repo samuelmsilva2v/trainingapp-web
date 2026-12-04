@@ -295,7 +295,7 @@
       <dl class="totais">
         <div><dt>séries</dt><dd class="num">{{ store.seriesConcluidas() }}</dd></div>
         <div><dt>xp</dt><dd class="num">{{ previa()?.xpGanho ?? '—' }}</dd></div>
-        <div><dt>carga (kg)</dt><dd class="num">{{ formatarKg(volume()) }}</dd></div>
+        <div><dt>kg<span class="so-leitor"> de carga</span></dt><dd class="num">{{ formatarKg(volume()) }}</dd></div>
         <div><dt>tempo</dt><dd class="num">{{ cronometro(decorrido()) }}</dd></div>
       </dl>
       <!-- Com extras, a composição soma o XP do quadro: séries + bônus + conquistas + desafios. -->

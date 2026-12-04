@@ -296,11 +296,11 @@ button.badge-ex {
 .folha-topo { display: flex; align-items: flex-start; justify-content: space-between; }
 .totais {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
   div { display: flex; flex-direction: column; align-items: center; padding: 12px 4px; border-radius: var(--r-md); background: var(--c-sup-3); }
-  dd { margin: 0; font: 700 24px/32px var(--fonte-titulo); }
+  dd { margin: 0; font: 700 20px/28px var(--fonte-titulo); white-space: nowrap; }
   dt { font: 600 11px/14px var(--fonte-corpo); color: var(--c-texto-2); text-transform: uppercase; letter-spacing: 0.05em; }
 }
 .aviso { color: var(--c-secundaria-texto); text-align: center; }
