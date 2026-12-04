@@ -130,30 +130,49 @@ export function salvarAvisoDescanso(ligado: boolean): void {
  * Exato quando "Alarmes e lembretes" está permitido (ver alarme-exato.ts); senão inexato, e o Android pode atrasar.
  * A permissão de notificação é pedida no primeiro agendamento; recusada, o cronômetro na tela segue valendo.
  */
-export async function agendarFimDoDescanso(fim: number, texto: string): Promise<void> {
-  if (!NO_APP || !avisoDescansoLigado()) return;
-  try {
-    await LocalNotifications.cancel({ notifications: [{ id: DESCANSO }] });
-    await LocalNotifications.schedule({
-      notifications: [
-        {
-          id: DESCANSO,
-          channelId: CANAL_DESCANSO,
-          title: 'Descanso acabou',
-          body: texto,
-          // Só exato com a permissão: sem ela, o plugin abriria a tela de "Alarmes e lembretes" a cada descanso.
-          isExactNotification: alarmeExato(),
-          schedule: { at: new Date(fim), allowWhileIdle: true },
-        },
-      ],
-    });
-  } catch (e) {
-    console.warn('Não foi possível agendar o aviso do descanso', e);
-  }
+export function agendarFimDoDescanso(fim: number, texto: string): Promise<void> {
+  if (!NO_APP || !avisoDescansoLigado()) return Promise.resolve();
+  return naFilaDoDescanso(async () => {
+    try {
+      await LocalNotifications.cancel({ notifications: [{ id: DESCANSO }] });
+      await LocalNotifications.schedule({
+        notifications: [
+          {
+            id: DESCANSO,
+            channelId: CANAL_DESCANSO,
+            title: 'Descanso acabou',
+            body: texto,
+            // Só exato com a permissão: sem ela, o plugin abriria a tela de "Alarmes e lembretes" a cada descanso.
+            isExactNotification: alarmeExato(),
+            schedule: { at: new Date(fim), allowWhileIdle: true },
+          },
+        ],
+      });
+    } catch (e) {
+      console.warn('Não foi possível agendar o aviso do descanso', e);
+    }
+  });
 }
 
-export function cancelarFimDoDescanso(): void {
-  if (NO_APP) void LocalNotifications.cancel({ notifications: [{ id: DESCANSO }] }).catch(() => undefined);
+export function cancelarFimDoDescanso(): Promise<void> {
+  if (!NO_APP) return Promise.resolve();
+  return naFilaDoDescanso(() => LocalNotifications.cancel({ notifications: [{ id: DESCANSO }] }).catch(() => undefined));
+}
+
+/**
+ * Agendar (cancelar + agendar) e cancelar passam por uma fila: sem ela, um cancelamento que chega enquanto o
+ * agendamento espera (ex.: concluir a última série e encerrar o treino) rodava antes do schedule, e o aviso
+ * "Descanso acabou" tocava com o treino já encerrado.
+ */
+const naFilaDoDescanso = criarFila();
+
+/** Roda as operações uma de cada vez, na ordem em que chegam; uma que falha não trava as seguintes. */
+export function criarFila(): (operacao: () => Promise<unknown>) => Promise<void> {
+  let fila: Promise<void> = Promise.resolve();
+  return operacao => {
+    fila = fila.then(operacao).then(() => undefined, () => undefined);
+    return fila;
+  };
 }
 
 /**

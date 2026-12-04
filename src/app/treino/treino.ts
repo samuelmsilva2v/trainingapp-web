@@ -694,6 +694,8 @@ export class Treino implements OnInit, OnDestroy {
     try {
       const antes = this.gamificacao.dados();
       const resposta = await this.store.encerrar(estado);
+      // O resumo abre ainda nesta tela: o descanso em curso acaba aqui, sem esperar a saída dela.
+      this.definirFimDescanso(null);
       // Treinou hoje: o lembrete de hoje sai (o texto do próximo dia volta quando a tela Hoje falar com a API).
       if (estado === 'CONCLUIDA') atualizarContextoDoLembrete(null, true);
       if (resposta === 'offline') {
