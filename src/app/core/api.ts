@@ -5,7 +5,7 @@ import { environment } from '../../environments/environment';
 import { CofreRefresh } from './cofre';
 import { Maestria } from './maestria';
 import {
-  Acesso, Anterior, Exercicio, ExercicioRequest, FeedbackRequest, Gamificacao, GrupoMuscular, Hoje, Perfil, PerfilRequest, Peso, Plano, PlanoCompartilhado, PlanoRequest, PlanoResumo,
+  Acesso, Anterior, Exercicio, ExercicioRequest, FeedbackRequest, Gamificacao, GrupoMuscular, Hoje, ModeloCorpo, Perfil, PerfilRequest, Peso, Plano, PlanoCompartilhado, PlanoRequest, PlanoResumo,
   SessaoLocal, SessaoResumo,
 } from './modelos';
 
@@ -152,6 +152,11 @@ export class PerfilApi {
   }
 
   /** O tema acompanha a conta; a API recusa (422) tema acima do nível. */
+  /** Desenho do mapa do corpo; acompanha a conta, como o tema. */
+  escolherModeloCorpo(modeloCorpo: ModeloCorpo): Observable<Perfil> {
+    return this.http.put<Perfil>(`${API_URL}/perfil/modelo-corpo`, { modeloCorpo });
+  }
+
   escolherTema(tema: string): Observable<Perfil> {
     return this.http.put<Perfil>(`${API_URL}/perfil/tema`, { tema });
   }

@@ -5,6 +5,9 @@ export type GrupoMuscular =
   | 'ABDOMEN' | 'QUADRICEPS' | 'POSTERIORES' | 'GLUTEOS' | 'ADUTORES' | 'ABDUTORES'
   | 'PANTURRILHA' | 'PESCOCO' | 'CORPO_INTEIRO' | 'CARDIO';
 
+/** Desenho do mapa do corpo (preferência da conta, não gênero). */
+export type ModeloCorpo = 'MASCULINO' | 'FEMININO';
+
 export type Equipamento =
   | 'BARRA' | 'HALTERES' | 'MAQUINA' | 'CABO' | 'PESO_CORPORAL' | 'KETTLEBELL' | 'ELASTICO' | 'OUTRO';
 
@@ -237,6 +240,8 @@ export interface Perfil {
   fotoGoogleUrl?: string | null;
   /** Tema escolhido pela conta (vale em qualquer aparelho); null = nunca escolheu, fica o do aparelho. */
   tema?: string | null;
+  /** Desenho do mapa do corpo; ausente em resposta antiga vale MASCULINO. */
+  modeloCorpo?: ModeloCorpo;
 }
 
 export type FotoTipo = 'PADRAO' | 'GOOGLE' | 'PROPRIA';

@@ -5,7 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { MaestriaApi, PerfilApi, PesoApi, SessoesApi, mensagemDeErro } from '../core/api';
 import { Maestria, maisEsquecido, textoDoCartao } from '../core/maestria';
 import { MapaCorpo } from '../compartilhado/mapa-corpo';
-import { Hoje, Peso, SessaoResumo } from '../core/modelos';
+import { Hoje, ModeloCorpo, Peso, SessaoResumo } from '../core/modelos';
 import { GamificacaoStore } from '../core/gamificacao-store';
 import { atualizarContextoDoLembrete } from '../core/lembrete';
 import { diasEntre, hojeIso, pesagemPendente } from '../core/peso';
@@ -128,6 +128,7 @@ export class HojeTela implements OnInit {
   });
   /** Card do corpo: some sem histórico ou se a busca falhar. */
   protected readonly maestria = signal<Maestria | null>(null);
+  protected readonly modeloCorpo = signal<ModeloCorpo>('MASCULINO');
   protected readonly esquecido = computed(() => maisEsquecido(this.maestria()?.grupos ?? []));
   protected readonly textoDoCartao = textoDoCartao;
   protected readonly formatarDataRelativa = formatarDataRelativa;
@@ -155,6 +156,7 @@ export class HojeTela implements OnInit {
       next: perfil => {
         this.nome.set(perfil.nome.trim().split(/\s+/)[0] || null);
         this.lembretePesoDias.set(perfil.lembretePesoDias);
+        this.modeloCorpo.set(perfil.modeloCorpo ?? 'MASCULINO');
         if (perfil.lembretePesoDias) this.pesoApi.listar().subscribe({ next: pesos => this.pesos.set(pesos), error: () => {} });
       },
       error: () => this.nome.set(null),

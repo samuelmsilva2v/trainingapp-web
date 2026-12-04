@@ -1,7 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
-import { CORPO_COSTAS, CORPO_FRENTE, VIEWBOX_COSTAS, VIEWBOX_FRENTE } from '../core/corpo-svg';
+import { MODELOS } from '../core/corpo-svg';
 import { MaestriaGrupo, frequencia, intensidade, textoDiasDoGrupo } from '../core/maestria';
-import { GrupoMuscular } from '../core/modelos';
+import { GrupoMuscular, ModeloCorpo } from '../core/modelos';
 import { rotuloGrupo } from '../core/rotulos';
 
 export type ModoMapa = 'frequencia' | 'maestria';
@@ -10,9 +10,9 @@ export type ModoMapa = 'frequencia' | 'maestria';
 @Component({
   selector: 'app-mapa-corpo',
   template: `
-    <svg [attr.viewBox]="lado() === 'frente' ? viewFrente : viewCostas" [attr.role]="tocavel() ? null : 'img'"
+    <svg [attr.viewBox]="desenho().viewBox" [attr.role]="tocavel() ? null : 'img'"
          [attr.aria-label]="tocavel() ? null : 'Mapa do corpo, ' + (lado() === 'frente' ? 'frente' : 'costas')">
-      @for (p of partes(); track $index) {
+      @for (p of desenho().partes; track $index) {
         @if (p.grupo; as g) {
           <path [attr.d]="p.d" [attr.class]="classe(g)"
                 [attr.role]="tocavel() ? 'button' : null" [attr.tabindex]="tocavel() ? 0 : null"
@@ -47,11 +47,10 @@ export class MapaCorpo {
   readonly lado = input<'frente' | 'costas'>('frente');
   readonly modo = input<ModoMapa>('frequencia');
   readonly tocavel = input(false);
+  readonly modelo = input<ModeloCorpo>('MASCULINO');
   readonly tocar = output<GrupoMuscular>();
 
-  protected readonly viewFrente = VIEWBOX_FRENTE;
-  protected readonly viewCostas = VIEWBOX_COSTAS;
-  protected readonly partes = computed(() => (this.lado() === 'frente' ? CORPO_FRENTE : CORPO_COSTAS));
+  protected readonly desenho = computed(() => MODELOS[this.modelo()][this.lado()]);
   private readonly porGrupo = computed(() => new Map(this.grupos().map(g => [g.grupo, g])));
 
   protected classe(grupo: GrupoMuscular): string {

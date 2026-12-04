@@ -13,7 +13,7 @@
     </button>
   </div>
 
-  <app-mapa-corpo class="mapa" [grupos]="m.grupos" [lado]="lado()" [modo]="modo()" [tocavel]="true" (tocar)="abrir($event)" />
+  <app-mapa-corpo class="mapa" [grupos]="m.grupos" [lado]="lado()" [modo]="modo()" [tocavel]="true" [modelo]="modeloCorpo()" (tocar)="abrir($event)" />
 
   <ul class="legenda" [attr.aria-label]="modo() === 'frequencia' ? 'Legenda: dias sem treinar' : 'Legenda: nível do grupo'">
     <!-- Nome do estado e o intervalo como detalhe: "Sem treinar: até 4 dias" exigia inverter o sentido do lima. -->

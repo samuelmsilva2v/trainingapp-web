@@ -20,7 +20,7 @@ import { ORDEM_DOS_TEMAS, TEMAS_DESBLOQUEAVEIS, Tema, aplicarTemaDaConta, gravan
 import { AmostraTema } from '../compartilhado/amostra-tema';
 import { GoogleCodigo, criarClienteGoogle, idTokenDoGoogle } from '../core/google';
 import { GamificacaoStore } from '../core/gamificacao-store';
-import { Perfil } from '../core/modelos';
+import { ModeloCorpo, Perfil } from '../core/modelos';
 import { senhaForte } from '../core/senha';
 import { PesoSecao } from './peso/peso-secao';
 import { ConfirmarDialogo } from '../compartilhado/confirmar-dialogo';
@@ -110,6 +110,11 @@ export class PerfilTela implements OnInit, OnDestroy {
   protected readonly secretas = computed(() => this.conquistasVisiveis().filter(c => c.oculta).length);
 
   protected readonly lembretePeso = computed(() => this.salvo()?.lembretePesoDias ?? null);
+  protected readonly modeloCorpo = computed<ModeloCorpo>(() => this.salvo()?.modeloCorpo ?? 'MASCULINO');
+  protected readonly modelosCorpo: readonly { valor: ModeloCorpo; rotulo: string }[] = [
+    { valor: 'MASCULINO', rotulo: 'Masculino' },
+    { valor: 'FEMININO', rotulo: 'Feminino' },
+  ];
   protected readonly frequenciasPeso = [7, 15, 30];
   // Relê quando o nível chega: a GamificacaoStore pode ter voltado um tema travado ao padrão (conferirTema).
   protected readonly tema = linkedSignal<Tema>(() => (this.gamificacao.dados(), lerTema()));
@@ -379,6 +384,20 @@ export class PerfilTela implements OnInit, OnDestroy {
 
   protected abrirTemas(): void {
     void this.roteador.navigate(['/temas']);
+  }
+
+  /** Troca na hora; se a API recusar, volta ao anterior e avisa. */
+  protected escolherModeloCorpo(modelo: ModeloCorpo): void {
+    const antes = this.salvo();
+    if (!antes || antes.modeloCorpo === modelo) return;
+    this.salvo.set({ ...antes, modeloCorpo: modelo });
+    this.api.escolherModeloCorpo(modelo).subscribe({
+      next: perfil => this.salvo.set(perfil),
+      error: () => {
+        this.salvo.set(antes);
+        this.aviso.open('Não deu para salvar o modelo do corpo. Tente de novo.', 'OK', { duration: 5000 });
+      },
+    });
   }
 
   /** Escolha nos dois botões (temas desbloqueáveis desligados); grava no aparelho e na conta, como a tela de temas. */

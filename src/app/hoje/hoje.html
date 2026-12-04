@@ -165,8 +165,8 @@
       @let texto = textoDoCartao(e);
       <a class="cartao corpo-cartao" routerLink="/historico" [queryParams]="{ visao: 'corpo' }">
         <span class="mini-mapas" aria-hidden="true">
-          <app-mapa-corpo class="mini" [grupos]="m.grupos" lado="frente" />
-          <app-mapa-corpo class="mini" [grupos]="m.grupos" lado="costas" />
+          <app-mapa-corpo class="mini" [grupos]="m.grupos" lado="frente" [modelo]="modeloCorpo()" />
+          <app-mapa-corpo class="mini" [grupos]="m.grupos" lado="costas" [modelo]="modeloCorpo()" />
         </span>
         <span class="corpo-texto">
           <span class="rotulo suave">Corpo</span>

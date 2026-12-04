@@ -3,7 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
-import { MaestriaApi } from '../core/api';
+import { MaestriaApi, PerfilApi } from '../core/api';
 import { Maestria } from '../core/maestria';
 import { CorpoPainel } from './corpo';
 import { GrupoFolha } from './grupo-folha';
@@ -28,6 +28,7 @@ describe('CorpoPainel', () => {
       providers: [
         provideRouter([]),
         { provide: MaestriaApi, useValue: { obter: () => of(dados) } },
+        { provide: PerfilApi, useValue: { obter: () => of({ modeloCorpo: 'MASCULINO' }) } },
         { provide: MatDialog, useValue: { open } },
       ],
     });

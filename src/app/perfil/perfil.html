@@ -150,6 +150,17 @@
         }
       </div>
 
+      <div class="campo">
+        <span class="legenda" id="rotulo-modelo-corpo">Modelo do corpo</span>
+        <div class="tema" role="group" aria-labelledby="rotulo-modelo-corpo">
+          @for (m of modelosCorpo; track m.valor) {
+            <button type="button" class="opcao" [class.sel]="modeloCorpo() === m.valor" [attr.aria-pressed]="modeloCorpo() === m.valor"
+                    (click)="escolherModeloCorpo(m.valor)">{{ m.rotulo }}</button>
+          }
+        </div>
+        <span class="suave dica-modelo">O desenho do mapa em Histórico › Corpo.</span>
+      </div>
+
       <div class="campos" role="group" aria-labelledby="rotulo-notificacoes">
         <span class="legenda" id="rotulo-notificacoes">Notificações</span>
 

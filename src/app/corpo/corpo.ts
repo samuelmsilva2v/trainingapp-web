@@ -1,10 +1,10 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
-import { MaestriaApi } from '../core/api';
+import { MaestriaApi, PerfilApi } from '../core/api';
 import { falhaDe, Falha } from '../core/falha';
 import { Maestria, MaestriaGrupo, formatarSeries, frequencia, intensidade, textoDiasDoGrupo } from '../core/maestria';
-import { GrupoMuscular } from '../core/modelos';
+import { GrupoMuscular, ModeloCorpo } from '../core/modelos';
 import { rotuloGrupo } from '../core/rotulos';
 import { MapaCorpo, ModoMapa } from '../compartilhado/mapa-corpo';
 import { TelaErro } from '../compartilhado/tela-erro';
@@ -24,6 +24,9 @@ import { GrupoFolha, GrupoFolhaDados } from './grupo-folha';
 export class CorpoPainel implements OnInit {
   private readonly api = inject(MaestriaApi);
   private readonly dialogo = inject(MatDialog);
+  private readonly perfilApi = inject(PerfilApi);
+  /** Desenho escolhido no Perfil; sem resposta, fica o masculino. */
+  protected readonly modeloCorpo = signal<ModeloCorpo>('MASCULINO');
 
   protected readonly dados = signal<Maestria | null>(null);
   protected readonly erro = signal<Falha | null>(null);
@@ -64,6 +67,7 @@ export class CorpoPainel implements OnInit {
 
   ngOnInit(): void {
     this.carregar();
+    this.perfilApi.obter().subscribe({ next: p => this.modeloCorpo.set(p.modeloCorpo ?? 'MASCULINO'), error: () => undefined });
   }
 
   protected carregar(): void {
