@@ -5,7 +5,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { catchError, firstValueFrom, of } from 'rxjs';
 import { agendarFimDoDescanso, avisoDescansoLigado, cancelarFimDoDescanso, manterTelaLigada, vibrar } from '../core/android';
-import { efeitoDoCheck, xpSubindo } from '../core/efeito-check';
+import { efeitoDoCheck } from '../core/efeito-check';
 import { nivelDoXp, xpDaSessao } from '../core/xp-ao-vivo';
 import { xpDoNivel } from '../core/tema';
 import { alarmeExato, devePedirAlarmeExato, pedirAlarmeExato } from '../core/alarme-exato';
@@ -517,12 +517,9 @@ export class Treino implements OnInit, OnDestroy {
       this.aviso.open('Informe pelo menos 1 repetição para concluir a série.', undefined, { duration: 3000 });
       return;
     }
-    const xpAntes = this.xpAoVivo();
     const nivelAntes = this.barraNivel()?.nivel ?? null;
     this.store.atualizarSerie(this.indice(), serie, s => ({ ...s, concluida: !s.concluida }));
     if (!atual.concluida) {
-      const ganhoSerie = this.xpAoVivo().series - xpAntes.series;
-      const ganhoProgresso = this.xpAoVivo().progresso - xpAntes.progresso;
       const nivel = this.barraNivel()?.nivel ?? null;
       if (nivel !== null && nivelAntes !== null && nivel > nivelAntes) this.mostrarNivelNovo(nivel);
       else vibrar('leve');
@@ -531,10 +528,7 @@ export class Treino implements OnInit, OnDestroy {
       afterNextRender(
         () => {
           const check = this.host.nativeElement.querySelector<HTMLElement>(`.check[data-serie="${serie}"]`);
-          if (!check) return;
-          efeitoDoCheck(check);
-          if (ganhoSerie > 0) xpSubindo(check, `+${ganhoSerie} XP`, 'serie');
-          if (ganhoProgresso > 0) xpSubindo(check, `+${ganhoProgresso} progresso`, 'progresso', 350);
+          if (check) efeitoDoCheck(check);
         },
         { injector: this.injector },
       );

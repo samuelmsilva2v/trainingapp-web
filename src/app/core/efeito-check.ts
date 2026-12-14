@@ -196,24 +196,3 @@ function hanko(check: HTMLElement): void {
   ], { duration: 1300, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
 }
 
-/** "+12 XP" subindo ao lado do check concluído (solto no <body>, como os efeitos); com "reduzir movimento" só aparece e some. */
-export function xpSubindo(check: HTMLElement, texto: string, classe: 'serie' | 'progresso', atraso = 0): void {
-  const { left, top } = check.getBoundingClientRect();
-  const el = document.createElement('span');
-  el.className = `xp-subindo ${classe}`;
-  el.textContent = texto;
-  el.style.cssText = `left:${left - 8}px;top:${top}px`;
-  document.body.appendChild(el);
-  if (!el.animate) {
-    setTimeout(() => el.remove(), 1500 + atraso);
-    return;
-  }
-  const subir = !matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const y = (px: number) => `translate(-100%, ${subir ? px : 0}px)`;
-  animarESumir(el, [
-    { transform: y(8), opacity: 0 },
-    { transform: y(-6), opacity: 1, offset: 0.15 },
-    { transform: y(-6), opacity: 1, offset: 0.6 },
-    { transform: y(-40), opacity: 0 },
-  ], { duration: 1500, delay: atraso, easing: 'ease-out' });
-}

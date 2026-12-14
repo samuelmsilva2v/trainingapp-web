@@ -308,8 +308,6 @@ describe('Treino: XP ao vivo', () => {
     return { fixture, tela, clicar, texto };
   }
 
-  beforeEach(() => document.querySelectorAll('.xp-subindo').forEach(e => e.remove()));
-
   it('marcar soma o XP na barra, desmarcar devolve e marcar de novo não dobra', () => {
     const { clicar, texto } = abrir();
     expect(texto('.nivel-texto')).not.toContain('+');
@@ -320,22 +318,6 @@ describe('Treino: XP ao vivo', () => {
     expect(texto('.nivel-texto')).not.toContain('+');
     clicar('Concluir série 1');
     expect(texto('.nivel-texto')).toContain('+12 XP');
-  });
-
-  it('o número sobe só ao marcar, com o progresso à parte', async () => {
-    const { fixture, clicar } = abrir();
-    clicar('Mais uma repetição');
-    clicar('Concluir série 1');
-    await fixture.whenStable();
-    const subindo = () => [...document.querySelectorAll('.xp-subindo')].map(e => e.textContent);
-    expect(subindo()).toContain('+12 XP');
-    await new Promise(r => setTimeout(r, 400)); // o do progresso vem 350 ms depois
-    expect(subindo()).toContain('+6 progresso');
-
-    document.querySelectorAll('.xp-subindo').forEach(e => e.remove());
-    clicar('Desfazer série 1');
-    await fixture.whenStable();
-    expect(subindo()).toEqual([]);
   });
 
   it('alvo da série atual: "Supere" até superar, e aí "Progresso!"', () => {
