@@ -3,7 +3,11 @@ import { MatDialog } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
 import { MaestriaApi, PerfilApi } from '../core/api';
 import { falhaDe, Falha } from '../core/falha';
-import { Maestria, MaestriaGrupo, formatarSeries, frequencia, intensidade, textoDiasDoGrupo } from '../core/maestria';
+import {
+  FiltroPeriodo, Maestria, MaestriaGrupo, frequencia, intensidade, limitesDoFiltro, rotuloDoFiltro, seriesComoAlvo,
+  textoDiasDoGrupo,
+} from '../core/maestria';
+import { hojeIso } from '../core/peso';
 import { GrupoMuscular, ModeloCorpo } from '../core/modelos';
 import { rotuloGrupo } from '../core/rotulos';
 import { MapaCorpo, ModoMapa } from '../compartilhado/mapa-corpo';
@@ -33,6 +37,11 @@ export class CorpoPainel implements OnInit {
   protected readonly modo = signal<ModoMapa>('frequencia');
   protected readonly lado = signal<'frente' | 'costas'>('frente');
   protected readonly invertida = signal(false);
+  /** Período das séries e cargas; o mapa, os dias sem treino, o nível e os selos são sempre do histórico todo. */
+  protected readonly filtro = signal<FiltroPeriodo>({ tipo: 'tudo' });
+  protected readonly hoje = hojeIso();
+  protected readonly diasEscolhidos = computed(() => { const f = this.filtro(); return f.tipo === 'dias' ? f.dias : null; });
+  private pedidos = 0;
   protected readonly tituloLista = computed(() =>
     this.modo() === 'maestria'
       ? (this.invertida() ? 'Do menor nível ao maior' : 'Do maior nível ao menor')
@@ -63,7 +72,34 @@ export class CorpoPainel implements OnInit {
   protected readonly textoDias = textoDiasDoGrupo;
   protected readonly frequencia = frequencia;
   protected readonly intensidade = intensidade;
-  protected readonly formatarSeries = formatarSeries;
+
+  /** "2 dias sem treinar · 52 séries" ou "Nível 3 · 52 séries": as séries são as inteiras como alvo no período. */
+  protected detalhe(g: MaestriaGrupo): string {
+    const base = this.modo() === 'maestria' ? `Nível ${g.nivel}` : textoDiasDoGrupo(g);
+    const n = seriesComoAlvo(this.dados()?.exercicios ?? [], g.grupo);
+    return n ? `${base} · ${n} ${n === 1 ? 'série' : 'séries'}` : base;
+  }
+
+  protected escolher(f: FiltroPeriodo): void {
+    this.filtro.set(f);
+    this.carregar();
+  }
+
+  /** Intervalo: abre com os últimos 30 dias, que a pessoa ajusta nos dois campos. */
+  protected escolherIntervalo(): void {
+    if (this.filtro().tipo === 'intervalo') return;
+    const { de, ate } = limitesDoFiltro({ tipo: 'dias', dias: 30 }, new Date());
+    this.escolher({ tipo: 'intervalo', de: de!, ate: ate! });
+  }
+
+  /** Campo de data do intervalo; vazio ou com o início depois do fim, espera a pessoa corrigir. */
+  protected mudarIntervalo(campo: 'de' | 'ate', valor: string): void {
+    const f = this.filtro();
+    if (f.tipo !== 'intervalo' || !valor) return;
+    const novo = { ...f, [campo]: valor };
+    if (novo.de > novo.ate) return;
+    this.escolher(novo);
+  }
 
   ngOnInit(): void {
     this.carregar();
@@ -72,7 +108,13 @@ export class CorpoPainel implements OnInit {
 
   protected carregar(): void {
     this.erro.set(null);
-    this.api.obter().subscribe({ next: m => this.dados.set(m), error: e => this.erro.set(falhaDe(e)) });
+    const { de, ate } = limitesDoFiltro(this.filtro(), new Date());
+    // Trocar de período rápido: só a resposta do último pedido vale.
+    const pedido = ++this.pedidos;
+    this.api.obter(de, ate).subscribe({
+      next: m => pedido === this.pedidos && this.dados.set(m),
+      error: e => pedido === this.pedidos && this.erro.set(falhaDe(e)),
+    });
   }
 
   protected comoContamos(): void {
@@ -90,7 +132,11 @@ export class CorpoPainel implements OnInit {
       maxWidth: '100vw',
       ariaLabelledBy: 'titulo-grupo',
       // Como alvo ou como auxiliar: a folha separa os dois.
-      data: { grupo: g, exercicios: m.exercicios.filter(e => e.grupo === grupo || (e.secundarios ?? []).some(s => s.grupo === grupo)) },
+      data: {
+        grupo: g,
+        exercicios: m.exercicios.filter(e => e.grupo === grupo || (e.secundarios ?? []).some(s => s.grupo === grupo)),
+        periodo: rotuloDoFiltro(this.filtro()),
+      },
     });
   }
 }

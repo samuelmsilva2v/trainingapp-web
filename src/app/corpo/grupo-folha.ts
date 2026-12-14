@@ -2,17 +2,21 @@ import { Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { abrirComoContamos } from '../compartilhado/como-contamos';
 import { Router } from '@angular/router';
-import { DIAS_PERDA_FORCA, MaestriaExercicio, MaestriaGrupo, SELOS, Selo, emRecuperacao, formatarSeries, textoDiasDoGrupo } from '../core/maestria';
+import {
+  DIAS_PERDA_FORCA, MaestriaExercicio, MaestriaGrupo, SELOS, Selo, emRecuperacao, seriesComoAlvo, textoDiasDoGrupo, textoDoPeriodo,
+} from '../core/maestria';
 import { rotuloGrupo } from '../core/rotulos';
 
 export interface GrupoFolhaDados {
   grupo: MaestriaGrupo;
   exercicios: MaestriaExercicio[];
+  /** "Todo o histórico", "Últimos 7 dias"...: os exercícios vêm com o `periodo` desse filtro. */
+  periodo: string;
 }
 
 const ORDEM: Selo[] = ['BRONZE', 'PRATA', 'OURO', 'PLATINA'];
 
-/** Folha do grupo tocado no mapa ou na lista: nível do grupo, dias sem treino e os exercícios com selo. */
+/** Folha do grupo tocado no mapa ou na lista: séries como alvo no período, dias sem treino e os exercícios com cargas e selo. */
 @Component({
   selector: 'app-grupo-folha',
   template: `
@@ -24,25 +28,11 @@ const ORDEM: Selo[] = ['BRONZE', 'PRATA', 'OURO', 'PLATINA'];
         </button>
       </header>
 
-      <div>
-        <div class="nivel-topo num">
-          <span>Nível do grupo {{ g.nivel }}</span>
-          <span class="suave">
-            {{ fmt(g.series) }} {{ g.series === 1 ? 'série' : 'séries' }} ·
-            @if (recemAlcancado) { nível {{ g.nivel }} alcançado! } @else { faltam {{ fmt(g.seriesProximoNivel - g.series) }} para o {{ g.nivel + 1 }} }
-          </span>
-        </div>
-        <div class="barra" role="progressbar" [attr.aria-label]="'Progresso no nível ' + g.nivel + ' do grupo'"
-             [attr.aria-valuenow]="g.series" [attr.aria-valuemin]="g.seriesInicioNivel" [attr.aria-valuemax]="g.seriesProximoNivel">
-          <div class="preenchida" [style.width.%]="fracao * 100"></div>
-        </div>
-        <p class="explica suave">
-          Séries como alvo contam 1; como auxiliar, 0,5 ou 0,25 (drop-set vale uma).
-          <button type="button" class="link" (click)="comoFunciona()">Como funciona</button>
-        </p>
+      <p class="periodo suave">{{ dados.periodo }}</p>
+      <div class="quadros">
+        <div class="quadro"><span class="suave">Séries como alvo</span><b class="num">{{ seriesAlvo }}</b></div>
+        <div class="quadro"><span class="suave">Último treino</span><b>{{ dias }}</b></div>
       </div>
-
-      <p class="dias"><span class="icone" aria-hidden="true">calendar_today</span> {{ dias }}</p>
       @if (recuperacao) {
         <p class="aviso suave"><span class="icone" aria-hidden="true">hourglass_top</span> Ainda em recuperação: o ideal são 48 h entre treinos do mesmo grupo.</p>
       } @else if (parado) {
@@ -50,12 +40,17 @@ const ORDEM: Selo[] = ['BRONZE', 'PRATA', 'OURO', 'PLATINA'];
       }
 
       @if (comoAlvo.length) {
+        <p class="explica suave">
+          Os selos contam todo o histórico.
+          <button type="button" class="link" (click)="comoFunciona()">Como funciona</button>
+        </p>
         <h3 class="rotulo suave">Como alvo</h3>
         <ul class="exercicios">
           @for (e of comoAlvo; track e.exercicioId) {
             <li>
               <span class="texto">
                 <span class="nome">{{ e.nome }}</span>
+                <span class="suave num progresso">{{ textoDoPeriodo(e.periodo!) }}</span>
                 <span class="suave num progresso">{{ progressoSelo(e) }}</span>
               </span>
               @if (e.selo) {
@@ -70,18 +65,19 @@ const ORDEM: Selo[] = ['BRONZE', 'PRATA', 'OURO', 'PLATINA'];
       @if (comoAuxiliar.length) {
         <h3 class="rotulo suave">Como auxiliar</h3>
         <ul class="exercicios">
-          @for (a of comoAuxiliar; track a.e.exercicioId) {
+          @for (e of comoAuxiliar; track e.exercicioId) {
             <li>
               <span class="texto">
-                <span class="nome">{{ a.e.nome }}</span>
-                <span class="suave num progresso">{{ fmt(a.e.series) }} {{ a.e.series === 1 ? 'série' : 'séries' }} × {{ fmt(a.peso) }} = {{ fmt(a.e.series * a.peso) }}</span>
+                <span class="nome">{{ e.nome }}</span>
+                <span class="suave num progresso">{{ textoDoPeriodo(e.periodo!) }}</span>
               </span>
-              <span class="peso num" [attr.aria-label]="'Peso ' + fmt(a.peso) + ' por série'">{{ fmt(a.peso) }}</span>
             </li>
           }
         </ul>
       }
-      @if (!comoAlvo.length && !comoAuxiliar.length) {
+      @if (!comoAlvo.length && !comoAuxiliar.length && dados.exercicios.length) {
+        <p class="suave">Nenhum exercício deste grupo no período.</p>
+      } @else if (!comoAlvo.length && !comoAuxiliar.length) {
         <p class="suave">Nenhum exercício deste grupo nos seus treinos concluídos.</p>
         <button type="button" class="btn btn-secundario" (click)="incluirNumPlano()">
           <span class="icone" aria-hidden="true">assignment</span> Incluir num plano
@@ -99,11 +95,11 @@ const ORDEM: Selo[] = ['BRONZE', 'PRATA', 'OURO', 'PLATINA'];
       overflow-y: auto;
     }
     .cabecalho { display: flex; align-items: center; justify-content: space-between; }
-    .nivel-topo { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-weight: 600; }
-    .nivel-topo .suave { font-weight: 400; font-size: 13px; text-align: right; }
-    .barra { height: 8px; border-radius: 4px; background: var(--c-sup-4); overflow: hidden; }
-    .preenchida { height: 100%; background: var(--c-primaria); }
-    .explica { margin: 8px 0 0; font-size: 12px; line-height: 16px; }
+    .periodo { margin: -8px 0 0; font-size: 13px; }
+    .quadros { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .quadro { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--c-sup-3); font-size: 12px; }
+    .quadro b { font: 600 16px/22px var(--fonte-corpo); color: var(--c-texto); }
+    .explica { margin: 0; font-size: 12px; line-height: 16px; }
     .dias, .aviso { display: flex; align-items: center; gap: 8px; margin: 0; }
     .aviso { font-size: 14px; }
     .alerta { color: var(--c-secundaria-texto); }
@@ -122,7 +118,6 @@ const ORDEM: Selo[] = ['BRONZE', 'PRATA', 'OURO', 'PLATINA'];
     .selo[data-selo='PRATA'] .icone { color: #b8bcc2; }
     .selo[data-selo='OURO'] .icone { color: #e6b800; }
     .selo[data-selo='PLATINA'] .icone { color: var(--c-destaque); }
-    .peso { padding: 1px 8px; border-radius: 9999px; border: 1px solid color-mix(in srgb, var(--c-texto-2) 55%, transparent); color: var(--c-texto-2); font: 600 12px/16px var(--fonte-corpo); }
     .link { padding: 0; border: 0; background: none; color: var(--c-destaque); font: inherit; text-decoration: underline; cursor: pointer; }
   `,
 })
@@ -131,34 +126,27 @@ export class GrupoFolha {
   protected readonly ref = inject(MatDialogRef<GrupoFolha>);
   private readonly roteador = inject(Router);
   private readonly dialogo = inject(MatDialog);
-  protected readonly fmt = formatarSeries;
+  protected readonly textoDoPeriodo = textoDoPeriodo;
   protected readonly selos = SELOS;
 
   protected readonly g = this.dados.grupo;
-  protected readonly comoAlvo = this.dados.exercicios.filter(e => e.grupo === this.g.grupo);
-  /** Onde o grupo é auxiliar, com o peso da série para ele; do que mais somou ao que menos. */
-  protected readonly comoAuxiliar = this.dados.exercicios
-    .flatMap(e => (e.secundarios ?? []).filter(s => s.grupo === this.g.grupo).map(s => ({ e, peso: s.peso })))
-    .sort((a, b) => b.e.series * b.peso - a.e.series * a.peso);
+  // Só o que foi feito no período; do mais feito ao menos.
+  private readonly noPeriodo = this.dados.exercicios.filter(e => e.periodo).sort((a, b) => b.periodo!.series - a.periodo!.series);
+  protected readonly comoAlvo = this.noPeriodo.filter(e => e.grupo === this.g.grupo);
+  protected readonly comoAuxiliar = this.noPeriodo
+    .filter(e => e.grupo !== this.g.grupo && (e.secundarios ?? []).some(s => s.grupo === this.g.grupo));
+  protected readonly seriesAlvo = seriesComoAlvo(this.dados.exercicios, this.g.grupo);
   protected readonly nome = rotuloGrupo(this.g.grupo);
   protected readonly dias = textoDiasDoGrupo(this.g);
   protected readonly recuperacao = emRecuperacao(this.g.diasSemTreino);
   protected readonly parado = (this.g.diasSemTreino ?? 0) >= DIAS_PERDA_FORCA;
   protected readonly semanas = Math.floor((this.g.diasSemTreino ?? 0) / 7);
-  /** Acabou de entrar no nível: a barra vazia pareceria "sem progresso". */
-  protected readonly recemAlcancado = this.g.nivel > 1 && this.g.series === this.g.seriesInicioNivel;
-  protected readonly fracao =
-    this.g.seriesProximoNivel > this.g.seriesInicioNivel
-      ? (this.g.series - this.g.seriesInicioNivel) / (this.g.seriesProximoNivel - this.g.seriesInicioNivel)
-      : 0;
-
-  /** "26 séries · faltam 24 para a Prata"; na platina, "selo máximo". */
+  /** "Faltam 24 para a Prata", pelas séries de todo o histórico; na platina, "Selo máximo". */
   protected progressoSelo(e: MaestriaExercicio): string {
-    const series = `${e.series} ${e.series === 1 ? 'série' : 'séries'}`;
-    if (e.seriesProximoSelo === null) return `${series} · selo máximo`;
+    if (e.seriesProximoSelo === null) return 'Selo máximo';
     const proximo = e.selo ? ORDEM[ORDEM.indexOf(e.selo) + 1] : 'BRONZE';
     const artigo = proximo === 'BRONZE' || proximo === 'OURO' ? 'o' : 'a';
-    return `${series} · faltam ${e.seriesProximoSelo - e.series} para ${artigo} ${SELOS[proximo].rotulo}`;
+    return `Faltam ${e.seriesProximoSelo - e.series} para ${artigo} ${SELOS[proximo].rotulo}`;
   }
 
   protected comoFunciona(): void {

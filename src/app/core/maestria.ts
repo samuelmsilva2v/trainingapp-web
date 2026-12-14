@@ -1,6 +1,8 @@
 import { GrupoMuscular, Secundario, SessaoLocal } from './modelos';
 import { rotuloGrupo } from './rotulos';
 import { seriesFeitas } from './series';
+import { formatarKg } from './formatos';
+import { hojeIso } from './peso';
 
 /** Maestria (api#53, web#84): nível por grupo e selo por exercício, contados em séries concluídas. */
 export type Selo = 'BRONZE' | 'PRATA' | 'OURO' | 'PLATINA';
@@ -24,6 +26,21 @@ export interface MaestriaExercicio {
   series: number;
   selo: Selo | null;
   seriesProximoSelo: number | null;
+  /** Séries e cargas no período pedido (todo o histórico sem filtro); null: não foi feito nele. */
+  periodo?: NoPeriodo | null;
+}
+
+export interface NoPeriodo {
+  series: number;
+  /** null no peso corporal. */
+  cargaMaxima: number | null;
+  /** Maior carga do último treino do período; null no peso corporal. */
+  ultimaCarga: number | null;
+  repsMaximas: number | null;
+  ultimasReps: number | null;
+  /** yyyy-mm-dd */
+  ultimoTreino: string;
+  pesoCorporal: boolean;
 }
 
 export interface Maestria {
@@ -149,4 +166,40 @@ export function subidas(sessao: SessaoLocal, depois: Maestria): Subidas {
       .filter(e => e.selo && porExercicio.has(e.exercicioId) && e.series - porExercicio.get(e.exercicioId)! < SELOS[e.selo].series)
       .map(e => ({ nome: e.nome, selo: e.selo! })),
   };
+}
+
+/** Filtro da visão Corpo: todo o histórico, os últimos N dias contando hoje, ou um intervalo de dias (yyyy-mm-dd). */
+export type FiltroPeriodo = { tipo: 'tudo' } | { tipo: 'dias'; dias: number } | { tipo: 'intervalo'; de: string; ate: string };
+
+/** Limites para a API; null = sem limite. */
+export function limitesDoFiltro(f: FiltroPeriodo, hoje: Date): { de: string | null; ate: string | null } {
+  if (f.tipo === 'tudo') return { de: null, ate: null };
+  if (f.tipo === 'intervalo') return { de: f.de, ate: f.ate };
+  const inicio = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - (f.dias - 1));
+  return { de: hojeIso(inicio), ate: hojeIso(hoje) };
+}
+
+const DIA_MES = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' });
+/** "2026-11-28" → "28/11". */
+export const diaMes = (iso: string) => DIA_MES.format(new Date(`${iso}T00:00`));
+
+export function rotuloDoFiltro(f: FiltroPeriodo): string {
+  if (f.tipo === 'tudo') return 'Todo o histórico';
+  if (f.tipo === 'dias') return `Últimos ${f.dias} dias`;
+  return f.de === f.ate ? `Em ${diaMes(f.de)}` : `De ${diaMes(f.de)} a ${diaMes(f.ate)}`;
+}
+
+/** Séries inteiras do grupo como alvo no período (auxiliar não entra). */
+export function seriesComoAlvo(exercicios: MaestriaExercicio[], grupo: GrupoMuscular): number {
+  return exercicios.reduce((soma, e) => soma + (e.grupo === grupo ? (e.periodo?.series ?? 0) : 0), 0);
+}
+
+/** "26 séries · máx. 32 kg · última 28 kg em 28/11"; no peso corporal, em reps. */
+export function textoDoPeriodo(p: NoPeriodo): string {
+  const series = `${p.series} ${p.series === 1 ? 'série' : 'séries'}`;
+  const quando = `em ${diaMes(p.ultimoTreino)}`;
+  if (p.pesoCorporal || p.cargaMaxima === null || p.ultimaCarga === null) {
+    return p.repsMaximas === null ? `${series} · último ${quando}` : `${series} · máx. ${p.repsMaximas} reps · última ${p.ultimasReps} reps ${quando}`;
+  }
+  return `${series} · máx. ${formatarKg(p.cargaMaxima)} kg · última ${formatarKg(p.ultimaCarga)} kg ${quando}`;
 }

@@ -15,7 +15,10 @@ const maestria: Maestria = {
     { grupo: 'OMBROS', series: 130, nivel: 5, seriesInicioNivel: 112, seriesProximoNivel: 147, diasSemTreino: 6 },
     { grupo: 'CARDIO', series: 4, nivel: 1, seriesInicioNivel: 0, seriesProximoNivel: 29, diasSemTreino: 10 },
   ],
-  exercicios: [{ exercicioId: 'x1', nome: 'Supino', grupo: 'PEITO', series: 30, selo: 'BRONZE', seriesProximoSelo: 50 }],
+  exercicios: [{
+    exercicioId: 'x1', nome: 'Supino', grupo: 'PEITO', series: 30, selo: 'BRONZE', seriesProximoSelo: 50,
+    periodo: { series: 12, cargaMaxima: 80, ultimaCarga: 75, repsMaximas: 10, ultimasReps: 8, ultimoTreino: '2026-11-28', pesoCorporal: false },
+  }],
 };
 
 describe('CorpoPainel', () => {
@@ -55,7 +58,7 @@ describe('CorpoPainel', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('#titulo-grupos')!.textContent).toBe('Do mais recente ao mais parado');
     expect(linhas(el)).toEqual([
-      'Peito 2 dias sem treinar chevron_right',
+      'Peito 2 dias sem treinar · 12 séries chevron_right',
       'Ombros 6 dias sem treinar chevron_right',
       'Cardio 10 dias sem treinar chevron_right',
     ]);
@@ -63,7 +66,7 @@ describe('CorpoPainel', () => {
 
     el.querySelectorAll<HTMLButtonElement>('.modo')[1].click();
     fixture.detectChanges();
-    expect(linhas(el)[0]).toBe('Ombros Nível 5 · 130 séries chevron_right');
+    expect(linhas(el)[0]).toBe('Ombros Nível 5 chevron_right');
   });
 
   it('o botão inverte a ordem nos dois modos', () => {
@@ -77,7 +80,7 @@ describe('CorpoPainel', () => {
     el.querySelectorAll<HTMLButtonElement>('.modo')[1].click();
     fixture.detectChanges();
     expect(el.querySelector('#titulo-grupos')!.textContent).toBe('Do menor nível ao maior');
-    expect(linhas(el).at(-1)).toBe('Ombros Nível 5 · 130 séries chevron_right');
+    expect(linhas(el).at(-1)).toBe('Ombros Nível 5 chevron_right');
   });
 
   it('tocar no grupo, no mapa ou na lista, abre a folha com os exercícios dele e o título como nome do diálogo', () => {
@@ -85,7 +88,7 @@ describe('CorpoPainel', () => {
     el.querySelector<SVGPathElement>('path[aria-label^="Peito"]')!.dispatchEvent(new MouseEvent('click'));
     expect(open).toHaveBeenCalledWith(GrupoFolha, expect.objectContaining({
       ariaLabelledBy: 'titulo-grupo',
-      data: { grupo: maestria.grupos[0], exercicios: maestria.exercicios },
+      data: { grupo: maestria.grupos[0], exercicios: maestria.exercicios, periodo: 'Todo o histórico' },
     }));
 
     open.mockClear();
@@ -108,5 +111,32 @@ describe('CorpoPainel', () => {
     const el = abrir(vazio).nativeElement as HTMLElement;
     expect(el.querySelector('.vazio')!.textContent).toContain('Conclua um treino para acender o mapa.');
     expect(el.querySelector('.vazio a')!.getAttribute('href')).toBe('/hoje');
+  });
+
+  it('o período pede à API só aquele intervalo e a lista mostra as séries como alvo nele', () => {
+    const obter = vi.fn(() => of(maestria));
+    TestBed.configureTestingModule({
+      imports: [CorpoPainel],
+      providers: [
+        provideRouter([]),
+        { provide: MaestriaApi, useValue: { obter } },
+        { provide: PerfilApi, useValue: { obter: () => of({}) } },
+        { provide: MatDialog, useValue: { open } },
+      ],
+    });
+    const fixture = TestBed.createComponent(CorpoPainel);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(obter).toHaveBeenLastCalledWith(null, null);
+    expect(linhas(el)[0]).toBe('Peito 2 dias sem treinar · 12 séries chevron_right');
+
+    [...el.querySelectorAll<HTMLButtonElement>('.periodo .opcao')].find(b => b.textContent!.includes('7 dias'))!.click();
+    fixture.detectChanges();
+    const [de, ate] = obter.mock.lastCall as unknown as [string, string];
+    expect((new Date(`${ate}T00:00`).getTime() - new Date(`${de}T00:00`).getTime()) / 86_400_000).toBe(6);
+    expect(el.querySelector('.periodo [aria-pressed="true"]')!.textContent).toContain('7 dias');
+
+    el.querySelector<SVGPathElement>('path[aria-label^="Peito"]')!.dispatchEvent(new MouseEvent('click'));
+    expect(open.mock.lastCall![1].data.periodo).toBe('Últimos 7 dias');
   });
 });

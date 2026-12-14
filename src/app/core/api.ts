@@ -271,7 +271,11 @@ export class GamificacaoApi {
 export class MaestriaApi {
   private readonly http = inject(HttpClient);
 
-  obter(): Observable<Maestria> {
-    return this.http.get<Maestria>(`${API_URL}/maestria`);
+  /** Sem período, o `periodo` de cada exercício cobre todo o histórico. */
+  obter(de: string | null = null, ate: string | null = null): Observable<Maestria> {
+    const params: Record<string, string> = {};
+    if (de) params['de'] = de;
+    if (ate) params['ate'] = ate;
+    return this.http.get<Maestria>(`${API_URL}/maestria`, { params });
   }
 }

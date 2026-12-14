@@ -68,3 +68,33 @@
   font: 500 13px/16px var(--fonte-corpo);
   .icone { font-size: 18px; color: var(--c-texto-2); }
 }
+
+.periodo { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+.opcao {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--c-borda);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--c-texto-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 600 13px/16px var(--fonte-corpo);
+  .icone { font-size: 18px; }
+  &.sel { border-color: var(--c-primaria); background: color-mix(in srgb, var(--c-primaria) 18%, transparent); color: var(--c-texto); }
+}
+.intervalo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+.campo { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.campo input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--c-sup-1);
+  color: var(--c-texto);
+  font: 400 15px/20px var(--fonte-corpo);
+  color-scheme: dark;
+}

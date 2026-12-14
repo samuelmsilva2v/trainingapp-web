@@ -1,6 +1,26 @@
 @if (erro(); as falha) {
   <app-tela-erro [falha]="falha" (tentar)="carregar()" />
 } @else if (dados(); as m) {
+  <div class="periodo" role="group" aria-label="Período das séries e cargas">
+    <button type="button" class="opcao" [class.sel]="filtro().tipo === 'tudo'" [attr.aria-pressed]="filtro().tipo === 'tudo'"
+            (click)="escolher({ tipo: 'tudo' })">Tudo</button>
+    @for (n of [7, 30]; track n) {
+      <button type="button" class="opcao" [class.sel]="diasEscolhidos() === n" [attr.aria-pressed]="diasEscolhidos() === n"
+              (click)="escolher({ tipo: 'dias', dias: n })">{{ n }} dias</button>
+    }
+    <button type="button" class="opcao" [class.sel]="filtro().tipo === 'intervalo'" [attr.aria-pressed]="filtro().tipo === 'intervalo'"
+            (click)="escolherIntervalo()"><span class="icone" aria-hidden="true">calendar_today</span> Intervalo</button>
+  </div>
+  @if (filtro(); as f) {
+    @if (f.tipo === 'intervalo') {
+      <div class="intervalo">
+        <label class="campo"><span class="suave">De</span>
+          <input type="date" [max]="f.ate" [value]="f.de" (change)="mudarIntervalo('de', $any($event.target).value)" /></label>
+        <label class="campo"><span class="suave">Até</span>
+          <input type="date" [min]="f.de" [max]="hoje" [value]="f.ate" (change)="mudarIntervalo('ate', $any($event.target).value)" /></label>
+      </div>
+    }
+  }
   <div class="controles">
     <div class="modos" role="group" aria-label="Cor do mapa">
       <button type="button" class="modo" [class.sel]="modo() === 'frequencia'" [attr.aria-pressed]="modo() === 'frequencia'"
@@ -51,7 +71,7 @@
               <span class="ponto" [class]="modo() === 'maestria' ? 'm-' + intensidade(g) : 'f-' + frequencia(g.diasSemTreino)" aria-hidden="true"></span>
               <span class="nome">{{ rotuloGrupo(g.grupo) }}</span>
               <span class="detalhe suave num">
-                {{ modo() === 'maestria' ? 'Nível ' + g.nivel + ' · ' + formatarSeries(g.series) + (g.series === 1 ? ' série' : ' séries') : textoDias(g) }}
+                {{ detalhe(g) }}
               </span>
               <span class="icone" aria-hidden="true">chevron_right</span>
             </button>
