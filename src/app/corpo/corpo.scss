@@ -69,8 +69,10 @@
   .icone { font-size: 18px; color: var(--c-texto-2); }
 }
 
-.periodo { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+.periodo { display: flex; gap: 8px; margin: 0 0 12px; }
 .opcao {
+  flex: 1 1 auto;
+  justify-content: center;
   min-height: 36px;
   padding: 0 14px;
   border: 1px solid var(--c-borda);
