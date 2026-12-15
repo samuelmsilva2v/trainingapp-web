@@ -1,7 +1,7 @@
 @if (erro(); as falha) {
   <app-tela-erro [falha]="falha" (tentar)="carregar()" />
 } @else if (dados(); as m) {
-  <div class="periodo" role="group" aria-label="Período das séries e cargas">
+  <div class="periodo" role="group" aria-label="Período das séries e cargas" data-tour="corpo-periodo">
     <button type="button" class="opcao" [class.sel]="filtro().tipo === 'tudo'" [attr.aria-pressed]="filtro().tipo === 'tudo'"
             (click)="escolher({ tipo: 'tudo' })">Tudo</button>
     @for (n of [7, 30]; track n) {
@@ -21,7 +21,7 @@
       </div>
     }
   }
-  <div class="controles">
+  <div class="controles" data-tour="corpo-modos">
     <div class="modos" role="group" aria-label="Cor do mapa">
       <button type="button" class="modo" [class.sel]="modo() === 'frequencia'" [attr.aria-pressed]="modo() === 'frequencia'"
               (click)="modo.set('frequencia')">Frequência</button>
@@ -33,7 +33,7 @@
     </button>
   </div>
 
-  <app-mapa-corpo class="mapa" [grupos]="m.grupos" [lado]="lado()" [modo]="modo()" [tocavel]="true" [modelo]="modeloCorpo()" (tocar)="abrir($event)" />
+  <app-mapa-corpo class="mapa" data-tour="corpo-mapa" [grupos]="m.grupos" [lado]="lado()" [modo]="modo()" [tocavel]="true" [modelo]="modeloCorpo()" (tocar)="abrir($event)" />
 
   <ul class="legenda" [attr.aria-label]="modo() === 'frequencia' ? 'Legenda: dias sem treinar' : 'Legenda: nível do grupo'">
     <!-- Nome do estado e o intervalo como detalhe: "Sem treinar: até 4 dias" exigia inverter o sentido do lima. -->
@@ -51,14 +51,14 @@
   </ul>
 
   <div class="explica">
-    <button type="button" class="btn-explica" (click)="comoContamos()">
+    <button type="button" class="btn-explica" data-tour="corpo-explica" (click)="comoContamos()">
       <span class="icone" aria-hidden="true">info</span> Como os grupos são contados
     </button>
   </div>
 
   @if (treinados().length) {
     <section class="grupos" aria-labelledby="titulo-grupos">
-      <div class="titulo-lista">
+      <div class="titulo-lista" data-tour="corpo-grupos">
         <h2 id="titulo-grupos" class="titulo-sm">{{ tituloLista() }}</h2>
         <button type="button" class="btn-icone" aria-label="Inverter a ordem da lista" (click)="invertida.set(!invertida())">
           <span class="icone" aria-hidden="true">swap_vert</span>

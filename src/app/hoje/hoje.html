@@ -3,7 +3,7 @@
 <!-- As badges sempre aparecem; sem dados (usuário novo ou API fora do ar) valem "sem sequência" e "nível 1 · 0 XP". -->
 @let g = gamificacao.dados();
 @let sequencia = g?.streakAtual ?? 0;
-<section class="status" aria-label="Seu progresso">
+<section class="status" aria-label="Seu progresso" data-tour="hoje-status">
   <span class="chip-status streak" [class.viva]="sequencia > 0" [class.congelada]="g?.congelada">
     @if (g?.congelada) {
       <app-cubo-gelo class="icone" />
@@ -39,13 +39,13 @@
       <app-ilustracao-vazio><span class="icone circulo" aria-hidden="true">fitness_center</span></app-ilustracao-vazio>
       <h2 class="titulo-sm">Nenhum plano ativo</h2>
       <p class="suave">Monte sua divisão de treinos e acompanhe sua evolução série a série.</p>
-      <a class="btn btn-primario" routerLink="/planos/novo">
+      <a class="btn btn-primario" routerLink="/planos/novo" data-tour="hoje-acao">
         <span class="icone" aria-hidden="true">add_circle</span> Criar meu primeiro plano
       </a>
     </div>
   } @else {
     @if (cartao(); as c) {
-      <section class="cartao treino">
+      <section class="cartao treino" data-tour="hoje-acao">
         <div class="plano-topo">
           <p class="plano">
             <span class="icone" aria-hidden="true">calendar_today</span>

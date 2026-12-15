@@ -62,7 +62,7 @@
     @if (exercicio(); as ex) {
       <section class="cartao-ex">
         <div class="cartao-topo">
-          <button type="button" class="badge-ex" [attr.aria-label]="'Exercício ' + (indice() + 1) + ' de ' + s.exercicios.length + ': ver os exercícios do treino'"
+          <button type="button" class="badge-ex" data-tour="treino-lista" [attr.aria-label]="'Exercício ' + (indice() + 1) + ' de ' + s.exercicios.length + ': ver os exercícios do treino'"
                   (click)="abrirLista()">
             Exercício {{ indice() + 1 }} de {{ s.exercicios.length }} <span class="icone" aria-hidden="true">expand_more</span>
           </button>
@@ -85,7 +85,7 @@
               <p class="ex-sub"><app-tags-grupos class="compacto" [grupo]="ex.grupoMuscular" [secundarios]="ex.secundarios" /> · {{ rotuloEquipamento(ex.equipamento) }}</p>
             }
           </div>
-          <button type="button" class="btn-icone" aria-label="Opções do exercício" [matMenuTriggerFor]="opcoes">
+          <button type="button" class="btn-icone" data-tour="treino-opcoes" aria-label="Opções do exercício" [matMenuTriggerFor]="opcoes">
             <span class="icone" aria-hidden="true">more_vert</span>
           </button>
           <!-- Trocar e remover só antes da primeira série concluída; tudo vale nesta sessão (ao concluir, pode ir para o plano). -->
@@ -113,7 +113,7 @@
             </button>
           }
         </div>
-        <dl class="metas" [class.sem-carga]="pesoCorporal(ex)">
+        <dl class="metas" data-tour="treino-metas" [class.sem-carga]="pesoCorporal(ex)">
           <div><dt>Meta</dt><dd class="num">{{ ex.metaSeries }} × {{ faixaReps(ex.metaRepsMin, ex.metaRepsMax) }}</dd></div>
           @if (!pesoCorporal(ex)) {
             <div><dt>Alvo</dt><dd class="num alvo" [class.batido]="novoAlvo(ex) !== null">{{ ex.metaCarga === null ? '—' : kg(ex.metaCarga) + ' kg' }}</dd></div>
@@ -142,7 +142,7 @@
             @let serie = ex.series[b.inicio];
             @let i = b.inicio;
             @if (k === blocoAtivo()) {
-              <article class="linha-atual" [class.feita]="serie.concluida" role="row">
+              <article class="linha-atual" data-tour="treino-serie" [class.feita]="serie.concluida" role="row">
                 <header class="atual-topo">
                   <span class="numero atual num">{{ k + 1 }}</span>
                   <span class="atual-titulo">Série atual</span>
@@ -248,7 +248,7 @@
 
   <!-- O descanso ocupa o lugar da barra enquanto corre; aí dá para finalizar pelo topo. -->
   @if (!descansoRestante() && s.exercicios.length > 0) {
-    <div class="barra-fim" [inert]="resumoAberto()">
+    <div class="barra-fim" data-tour="treino-finalizar" [inert]="resumoAberto()">
       <button type="button" class="btn" [class.btn-primario]="completo()" [class.btn-secundario]="!completo()" (click)="abrirResumo()">
         <span class="icone" aria-hidden="true">flag</span> Finalizar treino
       </button>

@@ -1,7 +1,7 @@
 <section class="cabecalho">
   <h1 class="titulo-md">Histórico de Treinos</h1>
   <p class="suave">{{ visao() === 'corpo' ? 'Quais grupos você está treinando e quais estão esquecidos.' : 'Registro das suas sessões realizadas.' }}</p>
-  <div class="periodos visoes" role="group" aria-label="Visão do histórico">
+  <div class="periodos visoes" data-tour="historico-visoes" role="group" aria-label="Visão do histórico">
     <button type="button" class="periodo" [class.sel]="visao() === 'sessoes'" [attr.aria-pressed]="visao() === 'sessoes'"
             (click)="mudarVisao('sessoes')">Sessões</button>
     <button type="button" class="periodo" [class.sel]="visao() === 'corpo'" [attr.aria-pressed]="visao() === 'corpo'"
@@ -39,7 +39,7 @@
     </a>
   </div>
 } @else {
-  <section class="resumo" aria-label="Resumo do período">
+  <section class="resumo" aria-label="Resumo do período" data-tour="historico-resumo">
     <header class="resumo-topo">
       <h2 class="titulo-sm"><span class="icone" aria-hidden="true">insights</span> Resumo</h2>
       <div class="periodos" role="group" aria-label="Período do resumo">

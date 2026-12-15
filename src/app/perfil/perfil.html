@@ -18,7 +18,7 @@
   <app-tela-erro [falha]="falha" (tentar)="carregar()" />
 } @else {
   <div class="pagina">
-    <section class="card usuario" aria-label="Seus dados">
+    <section class="card usuario" aria-label="Seus dados" data-tour="perfil-usuario">
       <div class="topo-usuario">
         <div class="avatar">
           <span class="circulo">
@@ -190,6 +190,15 @@
         </span>
         <span class="icone" aria-hidden="true">chevron_right</span>
       </button>
+
+      <button type="button" class="acao" data-tour="perfil-tutorial" (click)="reverTutorial()">
+        <span class="caixa"><span class="icone" aria-hidden="true">info</span></span>
+        <span class="texto">
+          <span class="legenda-forte">Rever tutorial</span>
+          <span class="suave">Mostra de novo as dicas de cada tela</span>
+        </span>
+        <span class="icone" aria-hidden="true">chevron_right</span>
+      </button>
     </section>
 
     <section class="card" aria-label="Dados do treino">
@@ -207,7 +216,7 @@
     </section>
 
     @if (gamificacao.dados()?.desafios?.length) {
-      <section class="card desafios-card" aria-label="Desafios da semana">
+      <section class="card desafios-card" aria-label="Desafios da semana" data-tour="perfil-desafios">
         <div class="card-topo">
           <span class="titulo"><span class="icone cheio laranja" aria-hidden="true">flag</span> Desafios da semana</span>
           <span class="suave">{{ textoFimDaSemana() }}</span>
@@ -228,7 +237,7 @@
     }
 
     @if (gamificacao.dados(); as g) {
-      <section class="card conquistas-card" aria-label="Conquistas">
+      <section class="card conquistas-card" aria-label="Conquistas" data-tour="perfil-conquistas">
         <button type="button" class="conquistas-topo" [attr.aria-expanded]="conquistasAbertas()"
                 aria-controls="lista-conquistas" (click)="conquistasAbertas.set(!conquistasAbertas())">
           <span class="titulo"><span class="icone cheio laranja" aria-hidden="true">emoji_events</span> Conquistas</span>

@@ -28,7 +28,7 @@
 } @else {
   <ul class="lista">
     @for (plano of planos(); track plano.id) {
-      <li class="cartao" [class.ativo]="plano.ativo">
+      <li class="cartao" [class.ativo]="plano.ativo" [attr.data-tour]="$first ? 'planos-cartao' : null">
         <div class="chips">
           @if (plano.objetivo) { <span class="chip objetivo">{{ rotuloObjetivo(plano.objetivo) }}</span> }
           @if (plano.ativo) {
@@ -36,7 +36,7 @@
               <span class="icone cheio" aria-hidden="true">check_circle</span> Ativo
             </span>
           }
-          <button type="button" class="btn-icone compartilhar" [attr.aria-label]="'Compartilhar ' + plano.nome" [disabled]="compartilhando() === plano.id" (click)="compartilhar(plano)">
+          <button type="button" class="btn-icone compartilhar" [attr.data-tour]="$first ? 'planos-compartilhar' : null" [attr.aria-label]="'Compartilhar ' + plano.nome" [disabled]="compartilhando() === plano.id" (click)="compartilhar(plano)">
             <span class="icone" aria-hidden="true">share</span>
           </button>
           <button type="button" class="btn-icone excluir" [attr.aria-label]="'Excluir ' + plano.nome" (click)="excluir(plano)">
@@ -107,7 +107,7 @@
   </ul>
 
   <div class="fixo">
-    <a class="btn btn-primario novo" routerLink="/planos/novo">
+    <a class="btn btn-primario novo" routerLink="/planos/novo" data-tour="planos-novo">
       <span class="icone" aria-hidden="true">add</span> Novo plano
     </a>
   </div>

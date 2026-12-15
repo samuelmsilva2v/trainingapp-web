@@ -11,7 +11,7 @@
   <router-outlet />
 </main>
 
-<nav class="abas" aria-label="Navegação principal">
+<nav class="abas" aria-label="Navegação principal" data-tour="abas">
   @for (aba of abas; track aba.caminho) {
     <a class="aba" [routerLink]="aba.caminho" routerLinkActive="ativa" ariaCurrentWhenActive="page">
       <span class="icone" aria-hidden="true">{{ aba.icone }}</span>

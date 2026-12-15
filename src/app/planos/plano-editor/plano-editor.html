@@ -11,7 +11,7 @@
   <app-tela-erro [falha]="falha" (tentar)="carregar(id!)" />
 } @else {
   <div class="pagina">
-    <section class="bloco">
+    <section class="bloco" data-tour="editor-nome">
       <label class="rotulo suave" for="nome-plano">Nome do plano</label>
       <input id="nome-plano" class="campo-nome" type="text" maxlength="100"
              placeholder="Ex.: Hipertrofia ABC" autocomplete="off"
@@ -30,7 +30,7 @@
       </div>
     </section>
 
-    <section class="dias" role="tablist" aria-label="Dias de treino"
+    <section class="dias" role="tablist" aria-label="Dias de treino" data-tour="editor-dias"
              cdkDropList cdkDropListOrientation="horizontal" (cdkDropListDropped)="reordenarDias($event)">
       @for (d of dias(); track $index) {
         <button type="button" role="tab" class="dia" cdkDrag [cdkDragStartDelay]="atrasoArrasto"
@@ -66,9 +66,9 @@
           @for (item of d.exercicios; track $index; let i = $index) {
             <!-- Peso corporal (api#43): sem carga alvo e sem drop-set; ao salvar, os dois vão vazios. -->
             @let pc = pesoCorporal(item);
-            <article class="exercicio" cdkDrag cdkDragLockAxis="y">
+            <article class="exercicio" cdkDrag cdkDragLockAxis="y" [attr.data-tour]="i === 0 ? 'editor-exercicio' : null">
               <header class="ex-topo">
-                <button type="button" class="btn-icone alca" cdkDragHandle [attr.aria-label]="'Mover ' + item.exercicioNome">
+                <button type="button" class="btn-icone alca" cdkDragHandle [attr.data-tour]="i === 0 ? 'editor-alca' : null" [attr.aria-label]="'Mover ' + item.exercicioNome">
                   <span class="icone" aria-hidden="true">drag_indicator</span>
                 </button>
                 <div class="ex-nome">
@@ -144,7 +144,7 @@
 
               <!-- Normal por padrão; ligado, cada série vira drop-set com 2 a 4 etapas (a primeira e 1 a 3 drops). -->
               @if (!pc) {
-              <div class="stepper drops">
+              <div class="stepper drops" [attr.data-tour]="i === 0 ? 'editor-dropset' : null">
                 <label class="alternar">
                   <input type="checkbox" role="switch" [checked]="(item.drops ?? 0) > 0" (change)="alternarDropSet(i)" />
                   <span class="trilho" aria-hidden="true"></span>
@@ -165,7 +165,7 @@
           }
         </div>
 
-        <button type="button" class="btn btn-secundario adicionar" (click)="escolherExercicio()">
+        <button type="button" class="btn btn-secundario adicionar" data-tour="editor-adicionar" (click)="escolherExercicio()">
           <span class="icone" aria-hidden="true">add</span> Adicionar exercício
         </button>
         <button type="button" class="btn criar" (click)="criarExercicio()">
@@ -175,7 +175,7 @@
     }
   </div>
 
-  <footer class="rodape">
+  <footer class="rodape" data-tour="editor-salvar">
     <button type="button" class="btn btn-primario" [disabled]="!podeSalvar() || salvando()" (click)="salvar()">
       <span class="icone" aria-hidden="true">check</span> {{ salvando() ? 'Salvando…' : 'Salvar plano' }}
     </button>

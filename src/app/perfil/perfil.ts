@@ -26,6 +26,7 @@ import { PesoSecao } from './peso/peso-secao';
 import { ConfirmarDialogo } from '../compartilhado/confirmar-dialogo';
 import { iniciais } from '../core/iniciais';
 import { REDUZIR_FOTO } from '../core/foto';
+import { reverTutoriais } from '../core/tutorial';
 import { EscolhaFoto, FotoPerfil, FotoPerfilDados } from './foto-perfil';
 
 /** Título padrão do card do usuário; vai virar um sistema de títulos por nível. */
@@ -380,6 +381,11 @@ export class PerfilTela implements OnInit, OnDestroy {
 
   protected abrirConfiguracoes(): void {
     void this.roteador.navigate(['/configuracoes']);
+  }
+
+  protected reverTutorial(): void {
+    reverTutoriais();
+    void this.roteador.navigate(['/hoje']);
   }
 
   protected abrirTemas(): void {
