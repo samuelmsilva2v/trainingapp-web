@@ -102,9 +102,10 @@ export class SessoesApi {
     return this.http.get<SessaoResumo[]>(`${API_URL}/sessoes`, { params });
   }
 
-  /** Séries do último treino concluído de cada exercício (coluna "Anterior"). */
-  anteriores(exercicioIds: string[]): Observable<Anterior[]> {
-    const params = new HttpParams().set('exercicioIds', exercicioIds.join(','));
+  /** Séries do último treino concluído de cada exercício (coluna "Anterior"), de preferência no plano informado. */
+  anteriores(exercicioIds: string[], planoId?: string | null): Observable<Anterior[]> {
+    let params = new HttpParams().set('exercicioIds', exercicioIds.join(','));
+    if (planoId) params = params.set('planoId', planoId);
     return this.http.get<Anterior[]>(`${API_URL}/sessoes/anteriores`, { params });
   }
 

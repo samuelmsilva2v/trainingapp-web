@@ -153,7 +153,7 @@ export class TreinoStore {
   async iniciar(planoId: string, planoNome: string, dia: DiaHoje): Promise<void> {
     const ids = [...new Set(dia.exercicios.map(e => e.exercicioId))];
     // Sem o último treino, valem as metas do plano: não impede de começar.
-    const anteriores = ids.length === 0 ? [] : await firstValueFrom(this.api.anteriores(ids)).catch(() => [] as Anterior[]);
+    const anteriores = ids.length === 0 ? [] : await firstValueFrom(this.api.anteriores(ids, planoId)).catch(() => [] as Anterior[]);
     const anterior = new Map(anteriores.map(a => [a.exercicioId, a]));
     const agora = new Date().toISOString();
     const sessao: SessaoLocal = {

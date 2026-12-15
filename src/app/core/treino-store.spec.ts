@@ -80,11 +80,12 @@ describe('TreinoStore', () => {
 
   it('iniciar começa cada série com as reps e a carga da mesma posição no último treino', async () => {
     const serie = (reps: number, carga: number, tipo: 'NORMAL' | 'DROP' = 'NORMAL') => ({ ordem: 0, reps, carga, tipo });
-    TestBed.inject(SessoesApi).anteriores = () => of([
+    const anteriores = vi.fn((_ids: string[], _planoId?: string | null) => of([
       // aquecimento na 1ª série e uma série a menos que o plano
       { exercicioId: 'x1', sessaoId: 's0', iniciadaEm: '', series: [serie(12, 10), serie(8, 40), serie(9, 42.5)] },
       { exercicioId: 'x2', sessaoId: 's0', iniciadaEm: '', series: [serie(10, 30), serie(12, 20, 'DROP'), serie(10, 30)] },
-    ]);
+    ]));
+    TestBed.inject(SessoesApi).anteriores = anteriores;
     const item = { grupoMuscular: 'PEITO', equipamento: 'BARRA', repsMin: 8, repsMax: 10, cargaAlvo: 40, descansoSegundos: 90 };
     await store.iniciar('p1', 'Plano', {
       id: 'd1', nome: 'A', ordem: 0,
@@ -94,6 +95,7 @@ describe('TreinoStore', () => {
         { ...item, exercicioId: 'x3', exercicioNome: 'Remada', series: 2, drops: 0 },
       ],
     } as DiaHoje);
+    expect(anteriores).toHaveBeenCalledWith(['x1', 'x2', 'x3'], 'p1'); // o último treino de preferência no mesmo plano
     const [supino, crucifixo, remada] = store.sessao()!.exercicios.map(e => e.series.map(x => [x.reps, x.carga]));
     expect(supino).toEqual([[12, 10], [8, 40], [9, 42.5], [9, 42.5]]); // as que sobram repetem a última
     // drop do último treino quando houve; o que faltou segue em cadeia

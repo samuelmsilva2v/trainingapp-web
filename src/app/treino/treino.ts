@@ -245,7 +245,7 @@ export class Treino implements OnInit, OnDestroy {
   private carregarAnteriores(): void {
     const ids = [...new Set((this.store.sessao()?.exercicios ?? []).map(e => e.exercicioId))];
     if (ids.length === 0) return;
-    this.api.anteriores(ids).subscribe({
+    this.api.anteriores(ids, this.store.sessao()?.planoId).subscribe({
       next: lista => this.anteriores.set(new Map(lista.map(a => [a.exercicioId, a]))),
       error: () => this.anteriores.set(new Map()), // sem histórico a coluna fica com —
     });
@@ -415,7 +415,7 @@ export class Treino implements OnInit, OnDestroy {
 
   private aplicarAdicao(depoisDe: string, novo: Exercicio, config: ConfigTroca): void {
     // Sem histórico (ou se a busca falhar) as cargas começam vazias, como na troca.
-    this.api.anteriores([novo.id]).pipe(catchError(() => of([]))).subscribe(lista => {
+    this.api.anteriores([novo.id], this.sessao()?.planoId).pipe(catchError(() => of([]))).subscribe(lista => {
       const anterior = lista[0];
       if (anterior) this.anteriores.update(m => new Map(m).set(novo.id, anterior));
       const adicionado = exercicioAdicionado(novoId(), novo, config, anterior, (reps, carga, tipo) => this.store.serieNova(reps, carga, tipo));
@@ -452,7 +452,7 @@ export class Treino implements OnInit, OnDestroy {
 
   private aplicarTroca(indice: number, novo: Exercicio, config: ConfigTroca): void {
     // Sem histórico (ou se a busca falhar) as cargas começam vazias.
-    this.api.anteriores([novo.id]).pipe(catchError(() => of([]))).subscribe(lista => {
+    this.api.anteriores([novo.id], this.sessao()?.planoId).pipe(catchError(() => of([]))).subscribe(lista => {
       const anterior = lista[0];
       if (anterior) this.anteriores.update(m => new Map(m).set(novo.id, anterior));
       this.store.atualizarExercicio(indice, e =>
