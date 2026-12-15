@@ -178,7 +178,8 @@ input {
 .desafios { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;
   li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--c-sup-3); }
   li.cumprido .icone { color: var(--c-destaque); }
-  .texto { display: flex; flex-direction: column; gap: 2px; }
+  .texto { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .dificuldade { flex-shrink: 0; font-size: 14px; }
   .nome-desafio { font-weight: 600; }
 }
 

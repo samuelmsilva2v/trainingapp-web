@@ -288,10 +288,14 @@ export interface Conquista {
   oculta?: boolean;
 }
 
-/** Desafio da semana: progresso de 0 até a meta; cumprido também se o XP já foi creditado. */
+/** Desafio da semana (um sorteado de cada dificuldade): progresso de 0 até a meta; cumprido também se o XP já foi creditado. */
 export interface Desafio {
   codigo: string;
   nome: string;
+  /** 1 a 3; ausente em API antiga. */
+  dificuldade?: number;
+  /** "min" ou "t" quando a meta não é uma contagem. */
+  unidade?: string | null;
   progresso: number;
   meta: number;
   xp: number;

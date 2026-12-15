@@ -8,6 +8,7 @@ import { AuthApi, PerfilApi, ProvaDeIdentidade, mensagemDeErro } from '../core/a
 import { Falha, falhaDe } from '../core/falha';
 import { TelaErro } from '../compartilhado/tela-erro';
 import { CuboGelo } from '../compartilhado/cubo-gelo';
+import { Estrelas } from '../compartilhado/estrelas';
 import { ForcaSenha } from '../compartilhado/forca-senha';
 import { AuthStore } from '../core/auth';
 import { formatarKg } from '../core/formatos';
@@ -34,7 +35,7 @@ const TITULO_PADRAO = 'Praticante de musculação';
 
 @Component({
   selector: 'app-perfil',
-  imports: [ForcaSenha, PesoSecao, TelaErro, NgTemplateOutlet, MatTooltip, CuboGelo, AmostraTema],
+  imports: [ForcaSenha, PesoSecao, TelaErro, NgTemplateOutlet, MatTooltip, CuboGelo, AmostraTema, Estrelas],
   templateUrl: './perfil.html',
   styleUrl: './perfil.scss',
 })

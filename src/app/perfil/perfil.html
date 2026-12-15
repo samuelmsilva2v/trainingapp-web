@@ -227,8 +227,9 @@
               <span class="icone" [class.cheio]="d.cumprido" aria-hidden="true">{{ d.cumprido ? 'check_circle' : 'radio_button_unchecked' }}</span>
               <span class="texto">
                 <span class="nome-desafio">{{ d.nome }}</span>
-                <span class="suave num">{{ d.progresso }}/{{ d.meta }} · +{{ d.xp }} XP</span>
+                <span class="suave num">{{ d.progresso }}/{{ d.meta }}{{ d.unidade ? " " + d.unidade : "" }} · +{{ d.xp }} XP</span>
               </span>
+              @if (d.dificuldade) { <app-estrelas class="dificuldade" [tier]="d.dificuldade" /> }
               <span class="so-leitor">{{ d.cumprido ? '(cumprido)' : '(em andamento)' }}</span>
             </li>
           }

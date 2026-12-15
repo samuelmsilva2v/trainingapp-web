@@ -88,16 +88,20 @@ describe('PerfilTela', () => {
     vi.setSystemTime(new Date(2026, 9, 28, 12)); // quarta 28/10
     try {
       gamificacao.desafios = [
-        { codigo: 'TRES_TREINOS', nome: '3 treinos na semana', progresso: 3, meta: 3, xp: 50, cumprido: true },
-        { codigo: 'UM_RECORDE', nome: 'Bater 1 recorde', progresso: 0, meta: 1, xp: 30, cumprido: false },
+        { codigo: 'TRES_TREINOS', nome: '3 treinos na semana', dificuldade: 1, progresso: 3, meta: 3, xp: 20, cumprido: true },
+        { codigo: 'TONELADAS_10', nome: 'Levantar 10 t na semana', dificuldade: 2, progresso: 4, meta: 10, unidade: 't', xp: 35, cumprido: false },
+        { codigo: 'TREINO_1H', nome: 'Fazer um treino de no mínimo 1 h', dificuldade: 3, progresso: 0, meta: 60, unidade: 'min', xp: 60, cumprido: false },
       ];
       gamificacao.semanaTerminaEm = '2026-11-01';
       const { tela } = abrir();
       const cartao = tela.querySelector('.desafios-card')!;
       expect(cartao.textContent).toContain('Desafios da semana');
       expect(cartao.textContent).toContain('Faltam 4 dias');
-      expect(cartao.textContent).toContain('3/3 · +50 XP');
-      expect(cartao.textContent).toContain('0/1 · +30 XP');
+      expect(cartao.textContent).toContain('3/3 · +20 XP');
+      expect(cartao.textContent).toContain('4/10 t · +35 XP');
+      expect(cartao.textContent).toContain('0/60 min · +60 XP');
+      expect([...cartao.querySelectorAll('app-estrelas')].map((e) => e.getAttribute('aria-label')))
+        .toEqual(['Dificuldade 1 de 3', 'Dificuldade 2 de 3', 'Dificuldade 3 de 3']);
       expect(cartao.querySelectorAll('li.cumprido').length).toBe(1);
     } finally {
       delete gamificacao.desafios;

@@ -214,7 +214,7 @@ export const TUTORIAIS: Tutorial[] = [
       {
         alvo: 'perfil-desafios',
         titulo: 'Desafios da semana',
-        texto: 'Renovam toda semana e valem XP extra.',
+        texto: 'Três desafios sorteados toda semana, um de cada dificuldade (★ a ★★★). Valem XP extra.',
       },
       {
         alvo: 'perfil-conquistas',
