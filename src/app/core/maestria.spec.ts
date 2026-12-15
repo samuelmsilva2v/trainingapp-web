@@ -1,5 +1,8 @@
 import { ExercicioLocal, GrupoMuscular, SessaoLocal } from './modelos';
-import { Maestria, MaestriaGrupo, formatarSeries, frequencia, intensidade, maisEsquecido, subidas, textoDias, textoDiasDoGrupo, textoDoCartao } from './maestria';
+import {
+  MaestriaGrupo, diasDoFiltro, faixaVolume, formatarSeries, frequencia, gruposTreinados, maisEsquecido, textoDias, textoDiasDoGrupo,
+  textoDoCartao, textoPorSemana, volumePorGrupo,
+} from './maestria';
 
 const grupo = (g: GrupoMuscular, series: number, dias: number | null, nivel = 1, inicio = 0): MaestriaGrupo => ({
   grupo: g, series, nivel, seriesInicioNivel: inicio, seriesProximoNivel: 0, diasSemTreino: dias,
@@ -21,11 +24,6 @@ describe('maestria', () => {
     expect([0, 4, 5, 7, 8, null].map(frequencia)).toEqual(['em-dia', 'em-dia', 'minimo', 'minimo', 'parado', 'nunca']);
   });
 
-  it('intensidade por faixa fixa de nível; sem séries é zero', () => {
-    expect(intensidade({ series: 0, nivel: 1 })).toBe(0);
-    expect([1, 2, 3, 4, 6, 7, 20].map(nivel => intensidade({ series: 1, nivel }))).toEqual([1, 2, 2, 3, 3, 4, 4]);
-  });
-
   it('texto dos dias', () => {
     expect([null, 0, 1, 23].map(textoDias)).toEqual(['Nunca treinado', 'Treinado hoje', 'Treinado ontem', '23 dias sem treinar']);
   });
@@ -42,39 +40,33 @@ describe('maestria', () => {
     expect(textoDoCartao(grupo('PEITO', 9, 4)).destaque).toBe('Tudo em dia');
   });
 
-  it('subidas: compara o depois menos as séries do treino com o início do nível e do selo', () => {
-    const s = sessao([
-      exercicio('supino', 'PEITO', [true, true, true]),
-      exercicio('rosca', 'BICEPS', [true, true]),
-      exercicio('panturrilha', 'PANTURRILHA', [false]),
-    ]);
-    const depois: Maestria = {
-      grupos: [grupo('PEITO', 30, 0, 2, 29), grupo('BICEPS', 60, 0, 3, 52), grupo('PANTURRILHA', 40, 9, 2, 29)],
-      exercicios: [
-        { exercicioId: 'supino', nome: 'Supino', grupo: 'PEITO', series: 11, selo: 'BRONZE', seriesProximoSelo: 50 },
-        { exercicioId: 'rosca', nome: 'Rosca', grupo: 'BICEPS', series: 60, selo: 'PRATA', seriesProximoSelo: 150 },
-      ],
-    };
-    expect(subidas(s, depois)).toEqual({
-      treinados: ['PEITO', 'BICEPS'],
-      niveis: [{ grupo: 'PEITO', nivel: 2 }],
-      selos: [{ nome: 'Supino', selo: 'BRONZE' }],
-    });
+  it('grupos treinados: alvo e auxiliar de 0,5 com série feita, na ordem do treino', () => {
+    const supino = { ...exercicio('supino', 'PEITO', [true, true]), secundarios: [{ grupo: 'TRICEPS' as const, peso: 0.5 }] };
+    const rosca = { ...exercicio('rosca', 'BICEPS', [true]), secundarios: [{ grupo: 'ANTEBRACO' as const, peso: 0.25 }] };
+    const panturrilha = exercicio('panturrilha', 'PANTURRILHA', [false]);
+    expect(gruposTreinados(sessao([supino, rosca, panturrilha]))).toEqual(['PEITO', 'TRICEPS', 'BICEPS']);
   });
 
-  it('subidas: o auxiliar soma as séries com o peso e só conta como treinado com 0,5', () => {
-    const supino = { ...exercicio('supino', 'PEITO', [true, true, true, true]), secundarios: [{ grupo: 'TRICEPS' as const, peso: 0.5 }] };
-    const rosca = { ...exercicio('rosca', 'BICEPS', [true, true]), secundarios: [{ grupo: 'ANTEBRACO' as const, peso: 0.25 }] };
-    // Tríceps: 30 depois, 2 deste treino (4 × 0,5); antes 28 < 29 = subiu para o 2. Antebraço: 0,5 deste treino.
-    const depois: Maestria = {
-      grupos: [grupo('PEITO', 10, 0), grupo('TRICEPS', 30, 0, 2, 29), grupo('BICEPS', 5, 0), grupo('ANTEBRACO', 29.25, null, 2, 29)],
-      exercicios: [],
-    };
-    expect(subidas(sessao([supino, rosca]), depois)).toEqual({
-      treinados: ['PEITO', 'TRICEPS', 'BICEPS'],
-      niveis: [{ grupo: 'TRICEPS', nivel: 2 }, { grupo: 'ANTEBRACO', nivel: 2 }],
-      selos: [],
-    });
+  it('volume por grupo: séries do período, o auxiliar com o peso; exercício fora do período não conta', () => {
+    const no = (series: number) => ({ series, cargaMaxima: 40, ultimaCarga: 40, repsMaximas: 10, ultimasReps: 10, ultimoTreino: '2026-12-14', pesoCorporal: false });
+    const ex = (exercicioId: string, g: GrupoMuscular, periodo: ReturnType<typeof no> | null, secundarios: { grupo: GrupoMuscular; peso: number }[] = []) =>
+      ({ exercicioId, nome: exercicioId, grupo: g, secundarios, series: 99, selo: null, seriesProximoSelo: null, periodo });
+    const v = volumePorGrupo([
+      ex('supino', 'PEITO', no(8), [{ grupo: 'TRICEPS', peso: 0.5 }, { grupo: 'OMBROS', peso: 0.25 }]),
+      ex('triceps', 'TRICEPS', no(3)),
+      ex('crucifixo', 'PEITO', null),
+    ]);
+    expect(Object.fromEntries(v)).toEqual({ PEITO: 8, TRICEPS: 7, OMBROS: 2 });
+  });
+
+  it('faixa do volume por semana: menos de 5, 5 a 9, 10 a 20, mais de 20; zero é sem séries', () => {
+    expect([0, 0.25, 4.9, 5, 9.9, 10, 20, 20.5].map(faixaVolume)).toEqual([0, 1, 1, 2, 2, 3, 3, 4]);
+  });
+
+  it('dias do período contam as duas pontas; todo o histórico não tem tamanho', () => {
+    expect(diasDoFiltro({ tipo: 'tudo' })).toBeNull();
+    expect(diasDoFiltro({ tipo: 'dias', dias: 30 })).toBe(30);
+    expect(diasDoFiltro({ tipo: 'intervalo', de: '2026-12-01', ate: '2026-12-14' })).toBe(14);
   });
 
   it('grupo só com auxiliar de 0,25 tem séries mas não conta como treinado: não é "nunca treinado"', () => {
@@ -85,5 +77,6 @@ describe('maestria', () => {
 
   it('formata séries fracionadas com até duas casas e vírgula', () => {
     expect([36.5, 28.75, 10].map(formatarSeries)).toEqual(['36,5', '28,75', '10']);
+    expect([1, 1.5, 12].map(textoPorSemana)).toEqual(['1 série por semana', '1,5 séries por semana', '12 séries por semana']);
   });
 });

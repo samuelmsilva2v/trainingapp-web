@@ -111,8 +111,4 @@ section { display: flex; flex-direction: column; gap: 8px; }
 // Grupos treinados acendem com a primária (web#84).
 .grupos { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .chip.grupo { background: var(--c-primaria); color: var(--c-sobre-primaria); }
-.medalha[data-selo='BRONZE'] { color: #cd7f32; }
-.medalha[data-selo='PRATA'] { color: #b8bcc2; }
-.medalha[data-selo='OURO'] { color: #e6b800; }
-.medalha[data-selo='PLATINA'] { color: var(--c-primaria); }
 .alvos li { color: var(--c-secundaria-texto); .icone { font-size: 16px; vertical-align: -3px; } }

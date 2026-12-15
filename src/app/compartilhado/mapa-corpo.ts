@@ -1,10 +1,10 @@
 import { Component, computed, input, output } from '@angular/core';
 import { MODELOS } from '../core/corpo-svg';
-import { MaestriaGrupo, frequencia, intensidade, textoDiasDoGrupo } from '../core/maestria';
+import { MaestriaGrupo, faixaVolume, frequencia, textoDiasDoGrupo, textoPorSemana } from '../core/maestria';
 import { GrupoMuscular, ModeloCorpo } from '../core/modelos';
 import { rotuloGrupo } from '../core/rotulos';
 
-export type ModoMapa = 'frequencia' | 'maestria';
+export type ModoMapa = 'frequencia' | 'volume';
 
 /** Corpo de frente ou de costas pintado por grupo (web#84). Com {@code tocavel}, cada grupo vira um botão. */
 @Component({
@@ -33,19 +33,21 @@ export type ModoMapa = 'frequencia' | 'maestria';
     path[role='button']:focus { stroke: var(--c-texto); stroke-width: 6; }
     /* Sem grupo: só o contorno, para não se confundir com músculo nunca treinado. */
     .neutro { fill: none; stroke: var(--c-corpo-nunca); stroke-width: 3; }
-    .f-nunca, .m-0 { fill: var(--c-corpo-nunca); }
+    .f-nunca, .v-0 { fill: var(--c-corpo-nunca); }
     .f-parado { fill: var(--c-corpo-parado); }
     .f-minimo { fill: var(--c-corpo-minimo); }
-    .f-em-dia, .m-4 { fill: var(--c-corpo-em-dia); }
-    .m-1 { fill: var(--c-corpo-m1); }
-    .m-2 { fill: var(--c-corpo-m2); }
-    .m-3 { fill: var(--c-corpo-m3); }
+    .f-em-dia, .v-4 { fill: var(--c-corpo-em-dia); }
+    .v-1 { fill: var(--c-corpo-m1); }
+    .v-2 { fill: var(--c-corpo-m2); }
+    .v-3 { fill: var(--c-corpo-m3); }
   `,
 })
 export class MapaCorpo {
   readonly grupos = input.required<MaestriaGrupo[]>();
   readonly lado = input<'frente' | 'costas'>('frente');
   readonly modo = input<ModoMapa>('frequencia');
+  /** Modo Volume: séries por semana de cada grupo no período. */
+  readonly volume = input<Map<GrupoMuscular, number>>(new Map());
   readonly tocavel = input(false);
   readonly modelo = input<ModeloCorpo>('MASCULINO');
   readonly tocar = output<GrupoMuscular>();
@@ -54,13 +56,14 @@ export class MapaCorpo {
   private readonly porGrupo = computed(() => new Map(this.grupos().map(g => [g.grupo, g])));
 
   protected classe(grupo: GrupoMuscular): string {
+    if (this.modo() === 'volume') return `v-${faixaVolume(this.volume().get(grupo) ?? 0)}`;
     const g = this.porGrupo().get(grupo);
-    if (!g) return 'f-nunca';
-    return this.modo() === 'maestria' ? `m-${intensidade(g)}` : `f-${frequencia(g.diasSemTreino)}`;
+    return g ? `f-${frequencia(g.diasSemTreino)}` : 'f-nunca';
   }
 
   protected rotulo(grupo: GrupoMuscular): string {
     const g = this.porGrupo().get(grupo);
-    return `${rotuloGrupo(grupo)}: nível ${g?.nivel ?? 1}, ${textoDiasDoGrupo(g ?? { series: 0, diasSemTreino: null }).toLowerCase()}`;
+    if (this.modo() === 'volume') return `${rotuloGrupo(grupo)}: ${textoPorSemana(this.volume().get(grupo) ?? 0)}`;
+    return `${rotuloGrupo(grupo)}: ${textoDiasDoGrupo(g ?? { series: 0, diasSemTreino: null }).toLowerCase()}`;
   }
 }

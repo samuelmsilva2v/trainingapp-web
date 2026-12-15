@@ -42,7 +42,7 @@ describe('CorpoPainel', () => {
 
   const linhas = (el: HTMLElement) => [...el.querySelectorAll('.linha')].map(l => l.textContent!.replace(/\s+/g, ' ').trim());
 
-  it('pinta o grupo pelos dias sem treino e troca para o nível no modo Maestria', () => {
+  it('pinta o grupo pelos dias sem treino e, no modo Volume, pelas séries por semana', () => {
     const fixture = abrir();
     const el = fixture.nativeElement as HTMLElement;
     const peito = () => el.querySelector('path[aria-label^="Peito"]')!;
@@ -50,10 +50,12 @@ describe('CorpoPainel', () => {
 
     el.querySelectorAll<HTMLButtonElement>('.modo')[1].click();
     fixture.detectChanges();
-    expect(peito().getAttribute('class')).toBe('m-2');
+    // 12 séries nos 7 dias: 12 por semana, na faixa de 10 a 20.
+    expect(peito().getAttribute('class')).toBe('v-3');
+    expect(el.querySelector('path[aria-label^="Ombros"]')!.getAttribute('class')).toBe('v-0');
   });
 
-  it('lista os treinados do mais recente ao mais parado e, no modo Maestria, do maior nível ao menor', () => {
+  it('lista os treinados do mais recente ao mais parado e, no modo Volume, do maior volume ao menor', () => {
     const fixture = abrir();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('#titulo-grupos')!.textContent).toBe('Do mais recente ao mais parado');
@@ -66,7 +68,19 @@ describe('CorpoPainel', () => {
 
     el.querySelectorAll<HTMLButtonElement>('.modo')[1].click();
     fixture.detectChanges();
-    expect(linhas(el)[0]).toBe('Ombros Nível 5 chevron_right');
+    expect(linhas(el)).toEqual(['Peito 12 séries por semana chevron_right']);
+    expect(el.querySelector('.nunca')!.textContent).toContain('Sem séries no período: Costas, Ombros, Cardio.');
+  });
+
+  it('o Volume é por semana: troca "Tudo" pelos últimos 7 dias e esconde a opção', () => {
+    const fixture = abrir();
+    const el = fixture.nativeElement as HTMLElement;
+    const opcoes = () => [...el.querySelectorAll('.periodo .opcao')].map(b => b.textContent!.trim());
+    expect(opcoes()[0]).toBe('Tudo');
+    el.querySelectorAll<HTMLButtonElement>('.modo')[1].click();
+    fixture.detectChanges();
+    expect(opcoes()).not.toContain('Tudo');
+    expect(el.querySelector('.periodo [aria-pressed="true"]')!.textContent).toContain('7 dias');
   });
 
   it('o botão inverte a ordem nos dois modos', () => {
@@ -79,8 +93,7 @@ describe('CorpoPainel', () => {
 
     el.querySelectorAll<HTMLButtonElement>('.modo')[1].click();
     fixture.detectChanges();
-    expect(el.querySelector('#titulo-grupos')!.textContent).toBe('Do menor nível ao maior');
-    expect(linhas(el).at(-1)).toBe('Ombros Nível 5 chevron_right');
+    expect(el.querySelector('#titulo-grupos')!.textContent).toBe('Do menor volume ao maior');
   });
 
   it('tocar no grupo, no mapa ou na lista, abre a folha com os exercícios dele e o título como nome do diálogo', () => {

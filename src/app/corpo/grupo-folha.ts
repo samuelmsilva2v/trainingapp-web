@@ -3,7 +3,7 @@ import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dial
 import { abrirComoContamos } from '../compartilhado/como-contamos';
 import { Router } from '@angular/router';
 import {
-  DIAS_PERDA_FORCA, MaestriaExercicio, MaestriaGrupo, SELOS, Selo, emRecuperacao, seriesComoAlvo, textoDiasDoGrupo, textoDoPeriodo,
+  DIAS_PERDA_FORCA, MaestriaExercicio, MaestriaGrupo, emRecuperacao, seriesComoAlvo, textoDiasDoGrupo, textoDoPeriodo,
 } from '../core/maestria';
 import { rotuloGrupo } from '../core/rotulos';
 
@@ -14,9 +14,7 @@ export interface GrupoFolhaDados {
   periodo: string;
 }
 
-const ORDEM: Selo[] = ['BRONZE', 'PRATA', 'OURO', 'PLATINA'];
-
-/** Folha do grupo tocado no mapa ou na lista: séries como alvo no período, dias sem treino e os exercícios com cargas e selo. */
+/** Folha do grupo tocado no mapa ou na lista: séries como alvo no período, dias sem treino e os exercícios com cargas. */
 @Component({
   selector: 'app-grupo-folha',
   template: `
@@ -41,8 +39,7 @@ const ORDEM: Selo[] = ['BRONZE', 'PRATA', 'OURO', 'PLATINA'];
 
       @if (comoAlvo.length) {
         <p class="explica suave">
-          Os selos contam todo o histórico.
-          <button type="button" class="link" (click)="comoFunciona()">Como funciona</button>
+          <button type="button" class="link" (click)="comoFunciona()">Como os grupos são contados</button>
         </p>
         <h3 class="rotulo suave">Como alvo</h3>
         <ul class="exercicios">
@@ -51,13 +48,7 @@ const ORDEM: Selo[] = ['BRONZE', 'PRATA', 'OURO', 'PLATINA'];
               <span class="texto">
                 <span class="nome">{{ e.nome }}</span>
                 <span class="suave num progresso">{{ textoDoPeriodo(e.periodo!) }}</span>
-                <span class="suave num progresso">{{ progressoSelo(e) }}</span>
               </span>
-              @if (e.selo) {
-                <span class="selo" [attr.data-selo]="e.selo">
-                  <span class="icone cheio" aria-hidden="true">military_tech</span>{{ selos[e.selo].rotulo }}
-                </span>
-              }
             </li>
           }
         </ul>
@@ -112,12 +103,6 @@ const ORDEM: Selo[] = ['BRONZE', 'PRATA', 'OURO', 'PLATINA'];
     .exercicios li:last-child { border-bottom: 0; }
     .texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .progresso { font-size: 13px; }
-    .selo { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 600; color: var(--c-texto); white-space: nowrap; }
-    .selo .icone { font-size: 20px; }
-    .selo[data-selo='BRONZE'] .icone { color: #cd7f32; }
-    .selo[data-selo='PRATA'] .icone { color: #b8bcc2; }
-    .selo[data-selo='OURO'] .icone { color: #e6b800; }
-    .selo[data-selo='PLATINA'] .icone { color: var(--c-destaque); }
     .link { padding: 0; border: 0; background: none; color: var(--c-destaque); font: inherit; text-decoration: underline; cursor: pointer; }
   `,
 })
@@ -127,7 +112,6 @@ export class GrupoFolha {
   private readonly roteador = inject(Router);
   private readonly dialogo = inject(MatDialog);
   protected readonly textoDoPeriodo = textoDoPeriodo;
-  protected readonly selos = SELOS;
 
   protected readonly g = this.dados.grupo;
   // Só o que foi feito no período; do mais feito ao menos.
@@ -141,14 +125,6 @@ export class GrupoFolha {
   protected readonly recuperacao = emRecuperacao(this.g.diasSemTreino);
   protected readonly parado = (this.g.diasSemTreino ?? 0) >= DIAS_PERDA_FORCA;
   protected readonly semanas = Math.floor((this.g.diasSemTreino ?? 0) / 7);
-  /** "Faltam 24 para a Prata", pelas séries de todo o histórico; na platina, "Selo máximo". */
-  protected progressoSelo(e: MaestriaExercicio): string {
-    if (e.seriesProximoSelo === null) return 'Selo máximo';
-    const proximo = e.selo ? ORDEM[ORDEM.indexOf(e.selo) + 1] : 'BRONZE';
-    const artigo = proximo === 'BRONZE' || proximo === 'OURO' ? 'o' : 'a';
-    return `Faltam ${e.seriesProximoSelo - e.series} para ${artigo} ${SELOS[proximo].rotulo}`;
-  }
-
   protected comoFunciona(): void {
     abrirComoContamos(this.dialogo);
   }

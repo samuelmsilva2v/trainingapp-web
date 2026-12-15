@@ -4,7 +4,10 @@ import { seriesFeitas } from './series';
 import { formatarKg } from './formatos';
 import { hojeIso } from './peso';
 
-/** Maestria (api#53, web#84): nível por grupo e selo por exercício, contados em séries concluídas. */
+/**
+ * Dados da visão Corpo (api#53, web#84): séries por grupo e por exercício e dias sem treino. A API ainda manda nível e
+ * selo da antiga maestria, que saiu do app em 2026-12-15 (o Corpo virou relatório: Frequência e Volume).
+ */
 export type Selo = 'BRONZE' | 'PRATA' | 'OURO' | 'PLATINA';
 
 export interface MaestriaGrupo {
@@ -48,17 +51,11 @@ export interface Maestria {
   exercicios: MaestriaExercicio[];
 }
 
-/** Espelho dos limites da API (domain/Maestria). */
-export const SELOS: Record<Selo, { series: number; rotulo: string }> = {
-  BRONZE: { series: 10, rotulo: 'Bronze' },
-  PRATA: { series: 50, rotulo: 'Prata' },
-  OURO: { series: 150, rotulo: 'Ouro' },
-  PLATINA: { series: 400, rotulo: 'Platina' },
-};
-
 const SERIES = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
 /** Séries fracionadas (peso 0,25 dá 28,75): até duas casas, com vírgula. */
 export const formatarSeries = (series: number) => SERIES.format(series);
+/** "1 série por semana", "12,5 séries por semana". */
+export const textoPorSemana = (series: number) => `${SERIES.format(series)} ${series === 1 ? 'série' : 'séries'} por semana`;
 
 /** Auxiliar com esse peso ou mais conta como treinado na frequência (espelho de Maestria.PESO_FREQUENCIA). */
 export const PESO_FREQUENCIA = 0.5;
@@ -78,12 +75,28 @@ export function frequencia(dias: number | null): Frequencia {
   return dias <= 7 ? 'minimo' : 'parado';
 }
 
-/** Modo Maestria: 0 = nunca treinado; 1 a 4 = tons de lima por faixa fixa de nível (1, 2–3, 4–6, 7+). */
-export function intensidade(g: Pick<MaestriaGrupo, 'series' | 'nivel'>): 0 | 1 | 2 | 3 | 4 {
-  if (g.series === 0) return 0;
-  if (g.nivel >= 7) return 4;
-  if (g.nivel >= 4) return 3;
-  return g.nivel >= 2 ? 2 : 1;
+/**
+ * Modo Volume: séries por semana do grupo no período (alvo vale 1, auxiliar o peso), nas faixas de dose-resposta da
+ * hipertrofia (Schoenfeld 2017: menos de 5, 5 a 9, 10 ou mais; 10 a 20 é a recomendação usual). 0 = sem séries.
+ */
+export type FaixaVolume = 0 | 1 | 2 | 3 | 4;
+
+export function faixaVolume(porSemana: number): FaixaVolume {
+  if (porSemana <= 0) return 0;
+  if (porSemana < 5) return 1;
+  if (porSemana < 10) return 2;
+  return porSemana <= 20 ? 3 : 4;
+}
+
+/** Séries do grupo no período, pesadas: 1 por série como alvo, o peso (0,5 ou 0,25) como auxiliar. */
+export function volumePorGrupo(exercicios: MaestriaExercicio[]): Map<GrupoMuscular, number> {
+  const volume = new Map<GrupoMuscular, number>();
+  for (const e of exercicios) {
+    const n = e.periodo?.series ?? 0;
+    if (!n) continue;
+    for (const p of [{ grupo: e.grupo, peso: 1 }, ...(e.secundarios ?? [])]) volume.set(p.grupo, (volume.get(p.grupo) ?? 0) + n * p.peso);
+  }
+  return volume;
 }
 
 /** Treinado hoje ou ontem: menos de 48 h (ACSM). */
@@ -133,39 +146,14 @@ export function textoDoCartao(g: MaestriaGrupo): { destaque: string; texto: stri
   }
 }
 
-export interface Subidas {
-  /** Grupos com série concluída neste treino (alvo ou auxiliar de 0,5), na ordem do treino. */
-  treinados: GrupoMuscular[];
-  niveis: { grupo: GrupoMuscular; nivel: number }[];
-  selos: { nome: string; selo: Selo }[];
-}
-
-/**
- * O que este treino mudou na maestria. {@code depois} já inclui o treino (a API respondeu ao concluir), então o
- * "antes" é ele menos as séries do treino: subiu se esse antes fica abaixo do início do nível (ou do selo) atual.
- */
-export function subidas(sessao: SessaoLocal, depois: Maestria): Subidas {
-  const porGrupo = new Map<GrupoMuscular, number>();
-  const porExercicio = new Map<string, number>();
+/** Grupos com série concluída neste treino (alvo ou auxiliar de 0,5), na ordem do treino: os chips do resultado. */
+export function gruposTreinados(sessao: SessaoLocal): GrupoMuscular[] {
   const treinados = new Set<GrupoMuscular>();
   for (const e of sessao.exercicios) {
-    const n = seriesFeitas(e);
-    if (!n) continue;
-    for (const p of [{ grupo: e.grupoMuscular, peso: 1 }, ...(e.secundarios ?? [])]) {
-      porGrupo.set(p.grupo, (porGrupo.get(p.grupo) ?? 0) + n * p.peso);
-      if (p.peso >= PESO_FREQUENCIA) treinados.add(p.grupo);
-    }
-    porExercicio.set(e.exercicioId, (porExercicio.get(e.exercicioId) ?? 0) + n);
+    if (!seriesFeitas(e)) continue;
+    for (const p of [{ grupo: e.grupoMuscular, peso: 1 }, ...(e.secundarios ?? [])]) if (p.peso >= PESO_FREQUENCIA) treinados.add(p.grupo);
   }
-  return {
-    treinados: [...treinados],
-    niveis: depois.grupos
-      .filter(g => g.nivel > 1 && porGrupo.has(g.grupo) && g.series - porGrupo.get(g.grupo)! < g.seriesInicioNivel)
-      .map(g => ({ grupo: g.grupo, nivel: g.nivel })),
-    selos: depois.exercicios
-      .filter(e => e.selo && porExercicio.has(e.exercicioId) && e.series - porExercicio.get(e.exercicioId)! < SELOS[e.selo].series)
-      .map(e => ({ nome: e.nome, selo: e.selo! })),
-  };
+  return [...treinados];
 }
 
 /** Filtro da visão Corpo: todo o histórico, os últimos N dias contando hoje, ou um intervalo de dias (yyyy-mm-dd). */
@@ -182,6 +170,13 @@ export function limitesDoFiltro(f: FiltroPeriodo, hoje: Date): { de: string | nu
 const DIA_MES = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' });
 /** "2026-11-28" → "28/11". */
 export const diaMes = (iso: string) => DIA_MES.format(new Date(`${iso}T00:00`));
+
+/** Dias do período contando as duas pontas; null em "todo o histórico", que não tem começo conhecido. */
+export function diasDoFiltro(f: FiltroPeriodo): number | null {
+  if (f.tipo === 'tudo') return null;
+  if (f.tipo === 'dias') return f.dias;
+  return Math.round((new Date(`${f.ate}T00:00`).getTime() - new Date(`${f.de}T00:00`).getTime()) / 86_400_000) + 1;
+}
 
 export function rotuloDoFiltro(f: FiltroPeriodo): string {
   if (f.tipo === 'tudo') return 'Todo o histórico';

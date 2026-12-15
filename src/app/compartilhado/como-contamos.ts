@@ -43,7 +43,7 @@ export function abrirComoContamos(dialogo: MatDialog): void {
       </p>
       <p class="exemplo num">3 séries de supino = <b>3</b> para Peito · <b>1,5</b> para Ombros · <b>1,5</b> para Tríceps</p>
       <p class="suave fonte">
-        No mapa, um auxiliar de 0,5 também conta como treinado; o de 0,25 só soma no nível.
+        Na Frequência, um auxiliar de 0,5 também conta como treinado; o de 0,25 só soma no Volume.
       </p>
 
       <h3 class="rotulo suave">Fontes</h3>

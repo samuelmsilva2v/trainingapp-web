@@ -181,18 +181,18 @@ export const TUTORIAIS: Tutorial[] = [
       },
       {
         alvo: 'corpo-modos',
-        titulo: 'Frequência e Maestria',
-        texto: 'Frequência pinta pelos dias sem treinar; Maestria, pelo nível do grupo, que sobe com as séries. Ver costas vira o mapa.',
+        titulo: 'Frequência e Volume',
+        texto: 'Frequência pinta pelos dias sem treinar. Volume, pelas séries por semana no período: entre 10 e 20 é a faixa usual para crescer.',
       },
       {
         alvo: 'corpo-periodo',
         titulo: 'Período',
-        texto: 'Muda o período das séries e cargas mostradas. O mapa, os dias sem treinar e o nível usam sempre o histórico todo.',
+        texto: 'Muda o período das séries, das cargas e do Volume. A Frequência usa sempre o histórico todo.',
       },
       {
         alvo: 'corpo-grupos',
         titulo: 'Grupos em lista',
-        texto: 'Os mesmos grupos em lista, do mais recente ao mais parado (ou por nível, na Maestria). O botão ao lado do título inverte a ordem.',
+        texto: 'Os mesmos grupos em lista, do mais recente ao mais parado (ou do maior volume ao menor). O botão ao lado do título inverte a ordem.',
       },
       {
         alvo: 'corpo-explica',

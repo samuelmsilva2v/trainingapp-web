@@ -44,13 +44,13 @@
 .vazio { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
 
 .ponto { width: 12px; height: 12px; border-radius: 50%; flex: none; }
-.f-nunca, .m-0 { background: var(--c-corpo-nunca); }
+.f-nunca, .v-0 { background: var(--c-corpo-nunca); }
 .f-parado { background: var(--c-corpo-parado); }
 .f-minimo { background: var(--c-corpo-minimo); }
-.f-em-dia, .m-4 { background: var(--c-corpo-em-dia); }
-.m-1 { background: var(--c-corpo-m1); }
-.m-2 { background: var(--c-corpo-m2); }
-.m-3 { background: var(--c-corpo-m3); }
+.f-em-dia, .v-4 { background: var(--c-corpo-em-dia); }
+.v-1 { background: var(--c-corpo-m1); }
+.v-2 { background: var(--c-corpo-m2); }
+.v-3 { background: var(--c-corpo-m3); }
 
 .e-mapa { display: block; height: min(52dvh, 440px); margin-top: 16px; }
 

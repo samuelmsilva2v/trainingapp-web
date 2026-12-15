@@ -30,7 +30,7 @@ describe('GrupoFolha', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('mostra o período, as séries como alvo, as cargas de cada exercício e quanto falta para o próximo selo, sem a barra de nível', () => {
+  it('mostra o período, as séries como alvo e as cargas de cada exercício, sem nível nem selo', () => {
     const el = abrir({
       grupo: peito,
       periodo: 'Últimos 7 dias',
@@ -42,9 +42,10 @@ describe('GrupoFolha', () => {
     expect(texto).toContain('Últimos 7 dias');
     expect(texto).toMatch(/Séries como alvo\s*8/);
     expect(texto).toContain('5 dias sem treinar');
-    expect(texto).toMatch(/6 séries · máx\. 80 kg · última 72,5 kg em 28\/11\s*Faltam 24 para a Prata/);
-    expect(texto).toMatch(/2 séries · máx\. 80 kg · última 72,5 kg em 28\/11\s*Faltam 2 para o Bronze/);
-    // Feito fora do período: some da folha, mesmo com selo.
+    expect(texto).toContain('6 séries · máx. 80 kg · última 72,5 kg em 28/11');
+    expect(texto).not.toMatch(/Faltam|Bronze|Prata|Platina|selo/i);
+    expect(texto).toContain('2 séries · máx. 80 kg · última 72,5 kg em 28/11');
+    // Feito fora do período: some da folha.
     expect(texto).not.toContain('Flexão');
   });
 

@@ -2,8 +2,10 @@
   <app-tela-erro [falha]="falha" (tentar)="carregar()" />
 } @else if (dados(); as m) {
   <div class="periodo" role="group" aria-label="Período das séries e cargas" data-tour="corpo-periodo">
-    <button type="button" class="opcao" [class.sel]="filtro().tipo === 'tudo'" [attr.aria-pressed]="filtro().tipo === 'tudo'"
-            (click)="escolher({ tipo: 'tudo' })">Tudo</button>
+    @if (modo() === 'frequencia') {
+      <button type="button" class="opcao" [class.sel]="filtro().tipo === 'tudo'" [attr.aria-pressed]="filtro().tipo === 'tudo'"
+              (click)="escolher({ tipo: 'tudo' })">Tudo</button>
+    }
     @for (n of [7, 30]; track n) {
       <button type="button" class="opcao" [class.sel]="diasEscolhidos() === n" [attr.aria-pressed]="diasEscolhidos() === n"
               (click)="escolher({ tipo: 'dias', dias: n })">{{ n }} dias</button>
@@ -24,18 +26,18 @@
   <div class="controles" data-tour="corpo-modos">
     <div class="modos" role="group" aria-label="Cor do mapa">
       <button type="button" class="modo" [class.sel]="modo() === 'frequencia'" [attr.aria-pressed]="modo() === 'frequencia'"
-              (click)="modo.set('frequencia')">Frequência</button>
-      <button type="button" class="modo" [class.sel]="modo() === 'maestria'" [attr.aria-pressed]="modo() === 'maestria'"
-              (click)="modo.set('maestria')">Maestria</button>
+              (click)="mudarModo('frequencia')">Frequência</button>
+      <button type="button" class="modo" [class.sel]="modo() === 'volume'" [attr.aria-pressed]="modo() === 'volume'"
+              (click)="mudarModo('volume')">Volume</button>
     </div>
     <button type="button" class="btn btn-secundario virar" (click)="lado.set(lado() === 'frente' ? 'costas' : 'frente')">
       <span class="icone" aria-hidden="true">sync_alt</span> {{ lado() === 'frente' ? 'Ver costas' : 'Ver frente' }}
     </button>
   </div>
 
-  <app-mapa-corpo class="mapa" data-tour="corpo-mapa" [grupos]="m.grupos" [lado]="lado()" [modo]="modo()" [tocavel]="true" [modelo]="modeloCorpo()" (tocar)="abrir($event)" />
+  <app-mapa-corpo class="mapa" data-tour="corpo-mapa" [grupos]="m.grupos" [lado]="lado()" [modo]="modo()" [volume]="volume()" [tocavel]="true" [modelo]="modeloCorpo()" (tocar)="abrir($event)" />
 
-  <ul class="legenda" [attr.aria-label]="modo() === 'frequencia' ? 'Legenda: dias sem treinar' : 'Legenda: nível do grupo'">
+  <ul class="legenda" [attr.aria-label]="modo() === 'frequencia' ? 'Legenda: dias sem treinar' : 'Legenda: séries por semana'">
     <!-- Nome do estado e o intervalo como detalhe: "Sem treinar: até 4 dias" exigia inverter o sentido do lima. -->
     @if (modo() === 'frequencia') {
       <li><span class="ponto f-em-dia" aria-hidden="true"></span><b>Em dia</b> · até 4 dias</li>
@@ -43,10 +45,11 @@
       <li><span class="ponto f-parado" aria-hidden="true"></span><b>Parado</b> · 8 dias ou mais</li>
       <li><span class="ponto f-nunca" aria-hidden="true"></span><b>Nunca treinado</b></li>
     } @else {
-      <li><span class="ponto m-1" aria-hidden="true"></span><b>Nível 1</b></li>
-      <li><span class="ponto m-2" aria-hidden="true"></span><b>Nível 2</b> a 3</li>
-      <li><span class="ponto m-3" aria-hidden="true"></span><b>Nível 4</b> a 6</li>
-      <li><span class="ponto m-4" aria-hidden="true"></span><b>Nível 7</b> ou mais</li>
+      <!-- Séries por semana (Schoenfeld 2017); 10 a 20 é a faixa usual para hipertrofia. -->
+      <li><span class="ponto v-1" aria-hidden="true"></span><b>Pouco</b> · menos de 5</li>
+      <li><span class="ponto v-2" aria-hidden="true"></span><b>Moderado</b> · 5 a 9</li>
+      <li><span class="ponto v-3" aria-hidden="true"></span><b>Na faixa</b> · 10 a 20</li>
+      <li><span class="ponto v-4" aria-hidden="true"></span><b>Alto</b> · mais de 20</li>
     }
   </ul>
 
@@ -68,7 +71,7 @@
         @for (g of treinados(); track g.grupo) {
           <li>
             <button type="button" class="linha" (click)="abrir(g.grupo)">
-              <span class="ponto" [class]="modo() === 'maestria' ? 'm-' + intensidade(g) : 'f-' + frequencia(g.diasSemTreino)" aria-hidden="true"></span>
+              <span class="ponto" [class]="modo() === 'volume' ? 'v-' + faixaVolume(volume().get(g.grupo) ?? 0) : 'f-' + frequencia(g.diasSemTreino)" aria-hidden="true"></span>
               <span class="nome">{{ rotuloGrupo(g.grupo) }}</span>
               <span class="detalhe suave num">
                 {{ detalhe(g) }}
@@ -79,7 +82,7 @@
         }
       </ul>
       @if (semTreino()) {
-        <p class="suave nunca">{{ modo() === 'maestria' ? 'Nunca treinados' : 'Sem treino' }}: {{ semTreino() }}.</p>
+        <p class="suave nunca">{{ modo() === 'volume' ? 'Sem séries no período' : 'Sem treino' }}: {{ semTreino() }}.</p>
       }
     </section>
   } @else {

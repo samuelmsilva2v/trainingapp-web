@@ -4,8 +4,8 @@ import { RouterLink } from '@angular/router';
 import { MaestriaApi, PerfilApi } from '../core/api';
 import { falhaDe, Falha } from '../core/falha';
 import {
-  FiltroPeriodo, Maestria, MaestriaGrupo, frequencia, intensidade, limitesDoFiltro, rotuloDoFiltro, seriesComoAlvo,
-  textoDiasDoGrupo,
+  FiltroPeriodo, Maestria, MaestriaGrupo, diasDoFiltro, faixaVolume, frequencia, textoPorSemana, limitesDoFiltro,
+  rotuloDoFiltro, seriesComoAlvo, textoDiasDoGrupo, volumePorGrupo,
 } from '../core/maestria';
 import { hojeIso } from '../core/peso';
 import { GrupoMuscular, ModeloCorpo } from '../core/modelos';
@@ -16,7 +16,8 @@ import { abrirComoContamos } from '../compartilhado/como-contamos';
 import { GrupoFolha, GrupoFolhaDados } from './grupo-folha';
 
 /**
- * Visão Corpo do Histórico (web#84): mapa de calor por dias sem treino (Frequência) ou por nível (Maestria), e a mesma
+ * Visão Corpo do Histórico (web#84): mapa de calor por dias sem treino (Frequência) ou por séries por semana no período
+ * (Volume; substituiu a Maestria em 2026-12-15), e a mesma
  * informação numa lista, que não depende de distinguir cores nem de acertar músculos pequenos no mapa.
  */
 @Component({
@@ -37,33 +38,41 @@ export class CorpoPainel implements OnInit {
   protected readonly modo = signal<ModoMapa>('frequencia');
   protected readonly lado = signal<'frente' | 'costas'>('frente');
   protected readonly invertida = signal(false);
-  /** Período das séries e cargas; o mapa, os dias sem treino, o nível e os selos são sempre do histórico todo. */
+  /** Período das séries, das cargas e do Volume; a Frequência (dias sem treino) é sempre do histórico todo. */
   protected readonly filtro = signal<FiltroPeriodo>({ tipo: 'tudo' });
   protected readonly hoje = hojeIso();
   protected readonly diasEscolhidos = computed(() => { const f = this.filtro(); return f.tipo === 'dias' ? f.dias : null; });
   private pedidos = 0;
+  /** Séries por semana de cada grupo no período (o Volume não tem "tudo": mudar para ele escolhe 7 dias). */
+  protected readonly volume = computed(() => {
+    const semanas = (diasDoFiltro(this.filtro()) ?? 7) / 7;
+    const total = volumePorGrupo(this.dados()?.exercicios ?? []);
+    return new Map([...total].map(([g, n]) => [g, n / semanas]));
+  });
   protected readonly tituloLista = computed(() =>
-    this.modo() === 'maestria'
-      ? (this.invertida() ? 'Do menor nível ao maior' : 'Do maior nível ao menor')
+    this.modo() === 'volume'
+      ? (this.invertida() ? 'Do menor volume ao maior' : 'Do maior volume ao menor')
       : (this.invertida() ? 'Do mais parado ao mais recente' : 'Do mais recente ao mais parado'),
   );
 
-  /** Treinados, do mais parado ao mais recente (Frequência) ou do maior nível ao menor (Maestria). */
+  /** Treinados, do mais recente ao mais parado (Frequência) ou do maior volume ao menor (Volume). */
   protected readonly treinados = computed(() => {
-    // Frequência: só quem conta como treinado (alvo ou auxiliar de 0,5); Maestria: todos com séries.
-    const maestria = this.modo() === 'maestria';
-    const lista = (this.dados()?.grupos ?? []).filter(g => (maestria ? g.series > 0 : g.diasSemTreino !== null));
-    // Padrão: o mais recente primeiro (Frequência) e o maior nível primeiro (Maestria); o botão inverte.
+    // Frequência: só quem conta como treinado (alvo ou auxiliar de 0,5); Volume: quem tem série no período.
+    const v = this.volume();
+    const porVolume = this.modo() === 'volume';
+    const lista = (this.dados()?.grupos ?? []).filter(g => (porVolume ? (v.get(g.grupo) ?? 0) > 0 : g.diasSemTreino !== null));
+    // Padrão: o mais recente primeiro (Frequência) e o maior volume primeiro (Volume); o botão inverte.
     const porDias = (a: MaestriaGrupo, b: MaestriaGrupo) => a.diasSemTreino! - b.diasSemTreino! || b.series - a.series;
-    const porNivel = (a: MaestriaGrupo, b: MaestriaGrupo) => b.nivel - a.nivel || b.series - a.series;
-    const ordenada = lista.sort(maestria ? porNivel : porDias);
+    const maisVolume = (a: MaestriaGrupo, b: MaestriaGrupo) => v.get(b.grupo)! - v.get(a.grupo)!;
+    const ordenada = lista.sort(porVolume ? maisVolume : porDias);
     return this.invertida() ? ordenada.reverse() : ordenada;
   });
-  /** O resto: na Frequência, sem treino que conte; na Maestria, sem nenhuma série. */
+  /** O resto: na Frequência, sem treino que conte; no Volume, sem série no período. */
   protected readonly semTreino = computed(() => {
-    const maestria = this.modo() === 'maestria';
+    const v = this.volume();
+    const porVolume = this.modo() === 'volume';
     return (this.dados()?.grupos ?? [])
-      .filter(g => (maestria ? g.series === 0 : g.diasSemTreino === null))
+      .filter(g => (porVolume ? !v.get(g.grupo) : g.diasSemTreino === null))
       .map(g => rotuloGrupo(g.grupo))
       .join(', ');
   });
@@ -71,13 +80,20 @@ export class CorpoPainel implements OnInit {
   protected readonly rotuloGrupo = rotuloGrupo;
   protected readonly textoDias = textoDiasDoGrupo;
   protected readonly frequencia = frequencia;
-  protected readonly intensidade = intensidade;
+  protected readonly faixaVolume = faixaVolume;
 
-  /** "2 dias sem treinar · 52 séries" ou "Nível 3 · 52 séries": as séries são as inteiras como alvo no período. */
+  /** Volume: "12,5 séries por semana"; Frequência: "2 dias sem treinar · 52 séries" (inteiras como alvo no período). */
   protected detalhe(g: MaestriaGrupo): string {
-    const base = this.modo() === 'maestria' ? `Nível ${g.nivel}` : textoDiasDoGrupo(g);
+    if (this.modo() === 'volume') return textoPorSemana(this.volume().get(g.grupo) ?? 0);
+    const base = textoDiasDoGrupo(g);
     const n = seriesComoAlvo(this.dados()?.exercicios ?? [], g.grupo);
     return n ? `${base} · ${n} ${n === 1 ? 'série' : 'séries'}` : base;
+  }
+
+  /** O Volume é por semana: sem começo conhecido, "tudo" não serve, e ele abre nos últimos 7 dias. */
+  protected mudarModo(modo: ModoMapa): void {
+    this.modo.set(modo);
+    if (modo === 'volume' && this.filtro().tipo === 'tudo') this.escolher({ tipo: 'dias', dias: 7 });
   }
 
   protected escolher(f: FiltroPeriodo): void {
