@@ -1,4 +1,4 @@
-import { blocos, volumeTotal, cargaDoDrop, editarSerie, espelharDrops, exercicioEmAndamento, linhasComRecorde, repsDoDrop, seriesFeitas, totalSeries, xpDoTreino } from './series';
+import { blocos, volumeTotal, cargaDoDrop, editarSerie, espelharDrops, exercicioEmAndamento, linhasComRecorde, novoAlvo, repsDoDrop, seriesFeitas, totalSeries, xpDoTreino } from './series';
 import { ExercicioLocal, SerieLocal, SessaoLocal } from './modelos';
 
 const exercicio = (series: SerieLocal[]): ExercicioLocal => ({
@@ -125,5 +125,30 @@ describe('volumeTotal', () => {
       { equipamento: 'PESO_CORPORAL', series: [serie(80, 10)] },
     ]);
     expect(volumeTotal(s)).toBe(980);
+  });
+});
+
+describe('novoAlvo', () => {
+  const s = (carga: number, reps: number, concluida = true, tipo: 'NORMAL' | 'DROP' = 'NORMAL') =>
+    ({ id: crypto.randomUUID(), carga, reps, concluida, tipo }) as SerieLocal;
+  const ex = (alvo: number | null, ...series: SerieLocal[]) => ({ ...exercicio(series), metaSeries: 2, metaCarga: alvo });
+
+  it('máximo da faixa em todas: próximo múltiplo de 5 acima', () => {
+    expect(novoAlvo(ex(20, s(20, 12), s(20, 12)))).toBe(25);
+    expect(novoAlvo(ex(22.5, s(22.5, 12), s(22.5, 13)))).toBe(25);
+    expect(novoAlvo(ex(1.5, s(1.5, 12), s(1.5, 12)))).toBe(5);
+  });
+
+  it('carga acima do alvo com o mínimo: arredonda para cima ao múltiplo de 5', () => {
+    expect(novoAlvo(ex(20, s(22.5, 8), s(22.5, 9)))).toBe(25);
+    expect(novoAlvo(ex(20, s(22.5, 8), s(22.5, 7)))).toBeNull();
+  });
+
+  it('não muda sem todas as séries, sem alvo, com peso corporal; drops não contam', () => {
+    expect(novoAlvo(ex(20, s(20, 12), s(20, 11)))).toBeNull();
+    expect(novoAlvo(ex(20, s(20, 12), s(20, 12, false)))).toBeNull();
+    expect(novoAlvo(ex(null, s(20, 12), s(20, 12)))).toBeNull();
+    expect(novoAlvo({ ...ex(20, s(20, 12), s(20, 12)), equipamento: 'PESO_CORPORAL' })).toBeNull();
+    expect(novoAlvo(ex(20, s(20, 12), s(15, 6, true, 'DROP'), s(20, 12)))).toBe(25);
   });
 });

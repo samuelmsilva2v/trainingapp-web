@@ -21,7 +21,7 @@ import { ConfirmarDialogo } from '../compartilhado/confirmar-dialogo';
 import { verFotos } from '../compartilhado/ver-fotos';
 import { Estrelas } from '../compartilhado/estrelas';
 import { TagsGrupos } from '../compartilhado/tags-grupos';
-import { Bloco, MAX_DROPS, META_PADRAO, blocos, cargaDoDrop, editarSerie, ehDrop, ehPesoCorporal, exercicioEmAndamento, linhasComRecorde, repsDoDrop, seriesFeitas, totalSeries, volumeTotal, xpDoTreino } from '../core/series';
+import { Bloco, MAX_DROPS, META_PADRAO, blocos, cargaDoDrop, editarSerie, ehDrop, ehPesoCorporal, exercicioEmAndamento, linhasComRecorde, novoAlvo, repsDoDrop, seriesFeitas, totalSeries, volumeTotal, xpDoTreino } from '../core/series';
 import { ResultadoTreino } from './resultado-treino';
 import { DadosTroca, TrocaExercicio } from './troca-exercicio';
 import { ConfiguracoesTreino } from './configuracoes-treino';
@@ -97,6 +97,7 @@ export class Treino implements OnInit, OnDestroy {
   protected readonly rotuloEquipamento = rotuloEquipamento;
   protected readonly formatarCarga = formatarCarga;
   protected readonly kg = kg;
+  protected readonly novoAlvo = novoAlvo;
   protected readonly pesoCorporal = ehPesoCorporal;
   /** Relido ao fechar a folha de configurações, que pode mudá-lo no meio do treino. */
   protected readonly passo = signal(lerPassoCarga());

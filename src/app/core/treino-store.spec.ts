@@ -102,6 +102,22 @@ describe('TreinoStore', () => {
     expect(store.sessao()!.exercicios[0].metaCarga).toBe(40); // a meta continua a do plano
   });
 
+  it('iniciar recomeça no alvo novo com o mínimo de reps quando o último treino subiu o alvo', async () => {
+    const serie = (reps: number, carga: number) => ({ ordem: 0, reps, carga, tipo: 'NORMAL' as const });
+    TestBed.inject(SessoesApi).anteriores = () => of([
+      { exercicioId: 'x1', sessaoId: 's0', iniciadaEm: '', series: [serie(12, 20), serie(12, 20)] }, // 20 → 25
+      { exercicioId: 'x2', sessaoId: 's0', iniciadaEm: '', series: [serie(11, 20), serie(12, 20)] }, // não subiu
+    ]);
+    const item = { grupoMuscular: 'PEITO', equipamento: 'BARRA', series: 2, repsMin: 8, repsMax: 12, descansoSegundos: 90, drops: 0 };
+    await store.iniciar('p1', 'Plano', { id: 'd1', nome: 'A', ordem: 0, exercicios: [
+      { ...item, exercicioId: 'x1', exercicioNome: 'Supino', cargaAlvo: 25 },
+      { ...item, exercicioId: 'x2', exercicioNome: 'Remada', cargaAlvo: 20 },
+    ] } as DiaHoje);
+    const [supino, remada] = store.sessao()!.exercicios.map(e => e.series.map(x => [x.reps, x.carga]));
+    expect(supino).toEqual([[8, 25], [8, 25]]);
+    expect(remada).toEqual([[11, 20], [12, 20]]);
+  });
+
   it('iniciar segue com o plano quando o último treino não carrega', async () => {
     TestBed.inject(SessoesApi).anteriores = () => throwError(() => new HttpErrorResponse({ status: 500 }));
     await store.iniciar('p1', 'Plano', { id: 'd1', nome: 'A', ordem: 0, exercicios: [{ exercicioId: 'x1', exercicioNome: 'Supino',

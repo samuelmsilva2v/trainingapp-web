@@ -116,7 +116,7 @@
         <dl class="metas" [class.sem-carga]="pesoCorporal(ex)">
           <div><dt>Meta</dt><dd class="num">{{ ex.metaSeries }} × {{ faixaReps(ex.metaRepsMin, ex.metaRepsMax) }}</dd></div>
           @if (!pesoCorporal(ex)) {
-            <div><dt>Alvo</dt><dd class="num alvo">{{ ex.metaCarga === null ? '—' : kg(ex.metaCarga) + ' kg' }}</dd></div>
+            <div><dt>Alvo</dt><dd class="num alvo" [class.batido]="novoAlvo(ex) !== null">{{ ex.metaCarga === null ? '—' : kg(ex.metaCarga) + ' kg' }}</dd></div>
           }
           <div><dt>Descanso</dt><dd class="num">{{ ex.metaDescansoSegundos === null ? '—' : ex.metaDescansoSegundos + 's' }}</dd></div>
         </dl>
@@ -167,18 +167,20 @@
                     <span class="icone" aria-hidden="true">{{ serie.concluida ? 'check' : 'radio_button_unchecked' }}</span>
                   </button>
                 </div>
-                @if (textoAnterior(ex, i); as prev) {
-                  <p class="suave num atual-anterior">Anterior: {{ prev }}</p>
-                }
-                @if (xpDaSerieAtual(); as x) {
-                  @if (x.progresso > 0) {
-                    <p class="atual-xp progresso num"><span class="icone" aria-hidden="true">trending_up</span> Progresso! +{{ x.series + x.progresso }} XP nesta série</p>
-                  } @else if (x.alvo) {
-                    <p class="atual-xp num"><span class="icone" aria-hidden="true">trending_up</span> Supere {{ textoAlvo(x.alvo) }} para +{{ x.possivel }} XP</p>
-                  } @else {
-                    <p class="atual-xp num"><span class="icone" aria-hidden="true">bolt</span> +{{ x.series }} XP nesta série</p>
+                <div class="atual-dicas">
+                  @if (textoAnterior(ex, i); as prev) {
+                    <p class="suave num atual-anterior">Anterior: {{ prev }}</p>
                   }
-                }
+                  @if (xpDaSerieAtual(); as x) {
+                    @if (x.progresso > 0) {
+                      <p class="atual-xp progresso num"><span class="icone" aria-hidden="true">trending_up</span> Progresso! +{{ x.series + x.progresso }} XP nesta série</p>
+                    } @else if (x.alvo) {
+                      <p class="atual-xp num"><span class="icone" aria-hidden="true">trending_up</span> Supere {{ textoAlvo(x.alvo) }} para +{{ x.possivel }} XP</p>
+                    } @else {
+                      <p class="atual-xp num"><span class="icone" aria-hidden="true">bolt</span> +{{ x.series }} XP nesta série</p>
+                    }
+                  }
+                </div>
                 @for (d of b.drops; track d; let n = $index) {
                   @let drop = ex.series[d];
                   <div class="drop-atual">

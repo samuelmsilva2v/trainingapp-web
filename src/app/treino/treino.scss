@@ -123,6 +123,8 @@ button.badge-ex {
   div { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 8px 10px; border-radius: var(--r-md); background: var(--c-sup-3); }
   dd { margin: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 clamp(14px, 4.8vw, 20px)/28px var(--fonte-titulo); }
   dd.alvo { color: var(--c-secundaria-texto); }
+  // Alvo batido (dupla progressão): verde; o plano sobe o alvo ao concluir.
+  dd.alvo.batido { color: var(--c-destaque); }
   dt { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 clamp(9px, 2.7vw, 11px)/14px var(--fonte-corpo); color: var(--c-texto-2); text-transform: uppercase; letter-spacing: 0.04em; }
 }
 
@@ -179,6 +181,13 @@ button.badge-ex {
 .atual-prev { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: right; font-size: 12px; white-space: nowrap; }
 .atual-corpo { display: flex; align-items: stretch; gap: 8px; .steppers { flex: 1; min-width: 0; } .check { align-self: center; } }
 .atual-anterior { margin: 0; font-size: 12px; }
+// "Anterior" e o XP sempre na mesma linha: sem espaço, o "Anterior" ganha reticências e o XP fica inteiro.
+.atual-dicas {
+  display: flex; align-items: center; gap: 4px 12px; white-space: nowrap; min-width: 0;
+  .atual-anterior { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .atual-xp { flex-shrink: 0; }
+  &:empty { display: none; }
+}
 // Na linha atual os controles são mais estreitos para caber os dois steppers e o check na largura do celular.
 .atual-corpo .controle { gap: 2px; button { width: 36px; height: 44px; } input { height: 44px; font-size: 20px; } }
 .atual-corpo .stepper { padding: 6px; }

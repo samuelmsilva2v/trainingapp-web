@@ -115,3 +115,4 @@ section { display: flex; flex-direction: column; gap: 8px; }
 .medalha[data-selo='PRATA'] { color: #b8bcc2; }
 .medalha[data-selo='OURO'] { color: #e6b800; }
 .medalha[data-selo='PLATINA'] { color: var(--c-primaria); }
+.alvos li { color: var(--c-secundaria-texto); .icone { font-size: 16px; vertical-align: -3px; } }

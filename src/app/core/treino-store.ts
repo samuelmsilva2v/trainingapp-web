@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { SessoesApi, mensagemDeErro } from './api';
 import { guardar, lerJson } from './armazenamento';
 import { Anterior, DiaHoje, EstadoSessao, ExercicioLocal, ItemPlano, SerieLocal, SessaoLocal, TipoSerie } from './modelos';
-import { blocos, cargaDoDrop, ehPesoCorporal, espelharDrops, repsDoDrop, seriesFeitas, totalSeries } from './series';
+import { blocos, cargaDoDrop, ehPesoCorporal, espelharDrops, proximoAlvo, repsDoDrop, seriesFeitas, totalSeries } from './series';
 
 export type StatusSincronia = 'salvo' | 'salvando' | 'offline' | 'erro';
 
@@ -198,16 +198,22 @@ export class TreinoStore {
   /**
    * As séries da meta, cada uma seguida dos drops planejados. Cada série começa com as reps e a carga da mesma posição no
    * último treino do exercício (um aquecimento na 1ª série volta na 1ª; as que sobram repetem a última) e cada drop com o
-   * drop correspondente; sem histórico, valem as reps mínimas e a carga alvo do plano, e os drops em cadeia (80% e 2 reps a mais).
+   * drop correspondente; sem histórico, ou quando o último treino subiu o alvo, valem as reps mínimas e a carga alvo do plano,
+   * e os drops em cadeia (80% e 2 reps a mais).
    */
   private seriesDoPlano(item: ItemPlano, anterior?: Anterior): SerieLocal[] {
     // Peso corporal: só reps (um plano antigo pode ter carga alvo ou drop-set).
     const pesoCorporal = ehPesoCorporal(item);
     const passadas = anterior?.series ?? [];
     const blocosPassados = blocos(passadas);
+    // O alvo subiu por causa do último treino (dupla progressão): recomeça no alvo novo com o mínimo de reps.
+    const normais = blocosPassados.map(b => passadas[b.inicio]);
+    const subiu = !pesoCorporal && item.cargaAlvo !== null && normais.length > 0
+      && Math.min(...normais.map(n => n.carga ?? Infinity)) < item.cargaAlvo
+      && proximoAlvo(0, item.repsMin, item.repsMax, normais) === item.cargaAlvo;
     const series: SerieLocal[] = [];
     for (let s = 0; s < item.series; s++) {
-      const passado = blocosPassados[Math.min(s, blocosPassados.length - 1)];
+      const passado = subiu ? undefined : blocosPassados[Math.min(s, blocosPassados.length - 1)];
       const normal = passado ? passadas[passado.inicio] : undefined;
       let reps: number | null = normal?.reps ?? item.repsMin;
       let carga = pesoCorporal ? null : normal ? normal.carga : item.cargaAlvo;

@@ -113,6 +113,17 @@
     </section>
   }
 
+  @if (alvos.length > 0) {
+    <section aria-label="Novos alvos">
+      <h3 class="rotulo suave">Novos alvos no plano</h3>
+      <ul class="lista alvos num">
+        @for (a of alvos; track a.nome) {
+          <li><span class="icone" aria-hidden="true">trending_up</span> {{ a.nome }}: {{ formatarKg(a.de) }} → {{ formatarKg(a.para) }} kg</li>
+        }
+      </ul>
+    </section>
+  }
+
   @if (corpo && corpo.treinados.length > 0) {
     <section aria-label="Grupos treinados">
       <h3 class="rotulo suave">Grupos treinados</h3>

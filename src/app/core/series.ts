@@ -160,3 +160,26 @@ export function volumeTotal(sessao: SessaoLocal): number {
     .flatMap(e => e.series)
     .reduce((v, s) => v + (s.concluida ? (s.carga ?? 0) * (s.reps ?? 0) : 0), 0);
 }
+
+/**
+ * Novo alvo pela dupla progressão, igual a `domain/Alvos` da API, que o grava no plano ao concluir: todas as séries no
+ * máximo da faixa com o alvo ou mais sobem ao próximo múltiplo de 5 acima da menor carga; todas acima do alvo com o
+ * mínimo viram a menor carga arredondada para cima ao múltiplo de 5. Null quando não muda (ou sem alvo, ou peso corporal).
+ */
+export function novoAlvo(ex: ExercicioLocal): number | null {
+  if (ex.metaCarga === null || ehPesoCorporal(ex)) return null;
+  const feitas = ex.series.filter(s => !ehDrop(s) && s.concluida);
+  if (feitas.length < ex.metaSeries) return null;
+  return proximoAlvo(ex.metaCarga, ex.metaRepsMin, ex.metaRepsMax, feitas);
+}
+
+/** O passo da dupla progressão sobre as séries normais concluídas; null quando o alvo não muda. */
+export function proximoAlvo(alvo: number, repsMin: number, repsMax: number, feitas: readonly { reps: number | null; carga: number | null }[]): number | null {
+  if (feitas.length === 0 || feitas.some(s => s.carga === null || s.reps === null)) return null;
+  const menor = Math.min(...feitas.map(s => s.carga!));
+  const reps = Math.min(...feitas.map(s => s.reps!));
+  let novo: number | null = null;
+  if (menor >= alvo && reps >= repsMax) novo = (Math.floor(menor / 5) + 1) * 5;
+  else if (menor > alvo && reps >= repsMin) novo = Math.ceil(menor / 5) * 5;
+  return novo !== null && novo > alvo ? novo : null;
+}

@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { linhasComRecorde, repsPesoCorporal, seriesFeitas, volumeTotal, xpDoTreino } from '../core/series';
+import { linhasComRecorde, novoAlvo, repsPesoCorporal, seriesFeitas, volumeTotal, xpDoTreino } from '../core/series';
 import { formatarKg } from '../core/formatos';
 import { PlanosApi } from '../core/api';
 import { MudancasDoPlano, salvarNoPlanoLigado } from '../core/plano-da-sessao';
@@ -56,6 +56,11 @@ export class ResultadoTreino implements OnInit {
   protected readonly seriesFeitas = seriesFeitas;
   protected readonly formatarKg = formatarKg;
   protected readonly volume = volumeTotal(this.sessao);
+  /** Alvos que a API subiu no plano ao concluir (dupla progressão, mesma regra de `novoAlvo`). */
+  protected readonly alvos = this.sessao.exercicios.flatMap(e => {
+    const para = novoAlvo(e);
+    return para === null ? [] : [{ nome: e.nome, de: e.metaCarga!, para }];
+  });
   protected readonly repsPesoCorporal = repsPesoCorporal(this.sessao);
 
   /** Largura (0-1) da barra de nível; começa no "antes" e anima até o "depois". */
