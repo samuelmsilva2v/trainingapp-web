@@ -1,6 +1,6 @@
 # trainingapp-web
 
-Front-end do **TrainingApp**, um app de treino para registrar séries, repetições e cargas, com elementos de gamificação (pontos, conquistas, streaks).
+App Android do **TrainingApp** (Angular empacotado pelo Capacitor), um app de treino para registrar séries, repetições e cargas, com elementos de gamificação (pontos, conquistas, streaks).
 
 Gerado com [Angular CLI](https://github.com/angular/angular-cli) 21.2.6.
 
@@ -23,16 +23,20 @@ Tirados no viewport de um celular (412 × 891), com uma conta de demonstração.
 
 ## Desenvolvimento
 
+O app Android é a única forma de uso (épico #56): não há versão web publicada. O desenvolvimento é pelo emulador, com a API `dev` rodando no PC (veja "Android" abaixo: `npm run android:dev`).
+
+Para validar só a interface no navegador:
+
 ```bash
 npm install
 ng serve
 ```
 
-Acesse `http://localhost:4200/`. A API (`trainingapp-api`) precisa estar rodando em `http://localhost:8080`: o `ng serve` encaminha `/api` para ela (`proxy.conf.json`), então o app e a API ficam na mesma origem, como em produção (sem CORS, e o cookie do login funciona). Reinicie o `ng serve` ao mudar o `proxy.conf.json`.
+Acesse `http://localhost:4200/`, com a API (`trainingapp-api`) rodando em `http://localhost:8080` (o `ng serve` encaminha `/api` para ela, `proxy.conf.json`). No navegador o login é só por senha (o Google usa o Credential Manager do Android), cada recarga pede um login novo (o refresh fica só na memória) e o que depende de plugin nativo (notificações, vibração, compartilhar) não acontece.
 
 ## Login
 
-As telas `/entrar`, `/cadastrar`, `/esqueci-senha`, `/redefinir-senha` e `/confirmar-email` (esta e a anterior são abertas pelo link do e-mail) ficam em `src/app/auth`; as demais rotas exigem login (`autenticadoGuard`). O access token (15 min) fica só em memória e o interceptor o renova sozinho; a sessão longa é o cookie HttpOnly de refresh, então fechar o app não desloga. O botão "Entrar com Google" só aparece se a API tiver `trainingapp.auth.google-client-id` configurado.
+As telas `/entrar`, `/cadastrar` e `/esqueci-senha` ficam em `src/app/auth`; as demais rotas exigem login (`autenticadoGuard`). Os links dos e-mails (confirmar cadastro e redefinir senha) abrem páginas estáticas servidas pelo Caddy da API (`trainingapp-api/publico`), não o app. O access token (15 min) fica só em memória e o interceptor o renova sozinho; a sessão longa é o refresh token, que a API devolve no corpo do login e o app guarda no Keystore do Android (`core/cofre.ts`), então fechar o app não desloga. Com o refresh recusado na abertura, o login avisa "Sua sessão expirou". O botão do Google só aparece no app e com `trainingapp.auth.google-client-id` configurado na API: o login é pelo Credential Manager (`core/google.ts`, `POST /api/auth/google/token`).
 
 ## Telas
 
@@ -71,13 +75,11 @@ Para rodar uma vez e sair (como na CI): `npx ng test --watch=false`.
 npm run build
 ```
 
-Os artefatos de build vão para `dist/trainingapp-web/browser`. O build de produção tem orçamento de tamanho: um estilo grande demais quebra o build (e, por consequência, a imagem de deploy).
-
-A API serve esse diretório no perfil `online` e na imagem de produção, por isso o front e a API ficam na mesma origem.
+Os artefatos de build vão para `dist/trainingapp-web/browser`, que o `cap sync` copia para o APK. O build de produção tem orçamento de tamanho: um estilo grande demais quebra o build (e a esteira do APK).
 
 ## Android (Capacitor)
 
-O app Android é este mesmo front empacotado no APK pelo Capacitor 8 (pasta `android/`, `capacitor.config.ts`). Precisa de:
+O app é este front empacotado no APK pelo Capacitor 8 (pasta `android/`, `capacitor.config.ts`). Precisa de:
 
 - **Node 22+** (o Capacitor 8 não roda no 20). Com o nvm-windows: `nvm use 22.23.3`.
 - **Android Studio 2025.2.1+** com o Android SDK e um emulador (AVD) criado no Device Manager.
@@ -90,15 +92,13 @@ npm run android       # API de produção (https://apptraining.duckdns.org/api)
 Os dois scripts (`scripts/android.mjs`) geram o front, rodam `cap sync` e `cap run android`, que pergunta em qual aparelho ou emulador instalar.
 
 - **`android:dev`:** usa `environment.android-dev.ts` (`http://10.0.2.2:8080/api`; no emulador, `10.0.2.2` é o `127.0.0.1` do PC) e libera HTTP sem TLS e conteúdo misto, porque a página do app é `https://localhost`. Essa liberação só existe no dev.
-- **`android`:** usa `environment.android.ts`. A API precisa aceitar a origem `https://localhost` no CORS.
+- **`android`:** usa `environment.android.ts`. A API aceita a origem `https://localhost` no CORS.
 
 - **Ícone e splash:** gerados de `assets/logo.svg` (o raio do logo) com `npx @capacitor/assets generate --android --iconBackgroundColor '#121416' --iconBackgroundColorDark '#121416' --splashBackgroundColor '#121416' --splashBackgroundColorDark '#121416'`. O fundo do splash do sistema (Android 12+) é o `windowSplashScreenBackground` em `android/app/src/main/res/values/styles.xml`.
 - **Barras do sistema e áreas seguras:** o `SystemBars` do Capacitor deixa os ícones claros e injeta as variáveis `--safe-area-inset-*` (o `env()` falha em WebViews antigos); os estilos usam `var(--safe-area-inset-top, env(safe-area-inset-top, 0px))`.
 - **Avisos na hora certa** (`core/alarme-exato.ts`): o aviso do fim do descanso e o lembrete de treino usam alarme exato quando "Alarmes e lembretes" está permitido (sem ele, o Android adia um aviso inexato em até 75% do tempo que falta). No primeiro descanso o app explica e abre essa configuração, uma vez só; recusada, segue inexato. A permissão é conferida ao abrir e ao voltar para o app. Na Play Store, `SCHEDULE_EXACT_ALARM` exige declarar o uso (cronômetro de descanso).
 - **Treino offline** (`core/treino-store.ts`): cada mudança do treino em andamento fica no `localStorage` (`trainingapp.treino`). Sem rede, o status vira "Offline: salvo no aparelho" e o último estado vai para a API quando a conexão volta (`@capacitor/network`; o evento `online` do navegador não dispara no WebView) ou quando o app abre. Concluir sem rede guarda o treino encerrado e o envia depois. Um 409 da API (outro aparelho escreveu depois) adota a versão dela. No app, abrir sem rede mantém o login se há refresh guardado, e a tela Hoje oferece o treino salvo no aparelho. Sair da conta apaga o treino guardado.
-- **Voltar do sistema** (`core/android.ts`): fecha o diálogo aberto; nas abas Planos, Histórico e Perfil vai para Hoje; em Hoje e na tela de login fecha o app; nas outras telas volta uma.
-
-Enquanto o Android v1 está na branch `android-v1`, a produção ainda não tem o CORS nem o refresh no corpo. Por isso, desenvolva com `android:dev`. A web não muda: `environment.ts` continua com `/api` na mesma origem.
+- **Voltar do sistema** (`core/android.ts`): fecha o menu, o tutorial, a folha do próprio template (`core/voltar.ts`, ex.: o resumo do treino) ou o diálogo aberto; nas abas Planos, Histórico e Perfil vai para Hoje; em Hoje e na tela de login fecha o app; nas outras telas volta uma.
 
 ### Versão do app (APK)
 
@@ -116,7 +116,7 @@ No celular, baixe o `.apk` do Release e instale (permita "instalar apps desconhe
 
 ## CI
 
-`.github/workflows/ci.yml` roda os testes e o build a cada push na `master`. Um push aqui **não** implanta: o deploy é da esteira do `trainingapp-api` (`gh workflow run deploy.yml -R samuelmsilva2v/trainingapp-api`).
+`.github/workflows/ci.yml` roda os testes e o build a cada push na `master`. Este repositório não entra no deploy da API: o app chega às pessoas pelo APK (tag `v*`, acima).
 
 ## Projeto irmão
 
