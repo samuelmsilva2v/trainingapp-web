@@ -11,6 +11,7 @@ import { PerfilTela } from './perfil';
 import { GoogleNativo } from '../core/google';
 import { CofreRefresh } from '../core/cofre';
 import { TEMAS_DESBLOQUEAVEIS, lerTema } from '../core/tema';
+import { TreinoStore } from '../core/treino-store';
 
 const gamificacao: Gamificacao = {
   xpTotal: 182, nivel: 1, titulo: 'Iniciante', xpInicioDoNivel: 0, xpProximoNivel: 283, streakAtual: 2, melhorStreak: 2,
@@ -504,5 +505,46 @@ describe('PerfilTela: foto do perfil (web#60)', () => {
     camera().click();
     fixture.detectChanges();
     expect(api.removerFoto).not.toHaveBeenCalled();
+  });
+});
+
+describe('PerfilTela: Sair', () => {
+  function abrir(naoEnviado: boolean, resposta?: boolean) {
+    const sair = vi.fn(() => of(undefined));
+    const open = vi.fn(() => ({ afterClosed: () => of(resposta) }));
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PerfilApi, useValue: { obter: () => of({ nome: 'Samuel', email: 'samuel@teste.com', temSenha: true }) } },
+        { provide: PesoApi, useValue: { listar: () => of([]) } },
+        { provide: GamificacaoApi, useValue: { resumo: () => of(gamificacao) } },
+        { provide: AuthApi, useValue: { config: () => of({ googleClientId: '' }) } },
+        { provide: AuthStore, useValue: { excluirConta: vi.fn(), sair } },
+        { provide: MatDialog, useValue: { open } },
+        { provide: TreinoStore, useValue: { temTreinoNaoEnviado: () => naoEnviado } },
+      ],
+    });
+    const fixture = TestBed.createComponent(PerfilTela);
+    fixture.detectChanges();
+    const botao = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find(b => b.textContent!.trim() === 'Sair')!;
+    botao.click();
+    return { sair, open };
+  }
+
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('sem treino pendente sai direto', () => {
+    const { sair, open } = abrir(false);
+    expect(open).not.toHaveBeenCalled();
+    expect(sair).toHaveBeenCalledTimes(1);
+  });
+
+  it('com treino não enviado pergunta antes e só sai se confirmar', () => {
+    let { sair, open } = abrir(true, false);
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(sair).not.toHaveBeenCalled();
+    TestBed.resetTestingModule();
+
+    ({ sair } = abrir(true, true));
+    expect(sair).toHaveBeenCalledTimes(1);
   });
 });

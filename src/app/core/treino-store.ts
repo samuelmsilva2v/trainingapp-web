@@ -88,6 +88,8 @@ export class TreinoStore {
   private enviandoPendente = false;
   /** Conta os treinos encerrados sem rede que chegaram à API: a Hoje recarrega a cada um (web#61). */
   readonly pendenteEnviado = signal(0);
+  /** Treino encerrado sem rede que a API recusou (400/422) e saiu do aparelho: o motivo, para a casca avisar. */
+  readonly treinoRecusado = signal<string | null>(null);
 
   constructor() {
     const local = lerLocal();
@@ -141,6 +143,12 @@ export class TreinoStore {
   lerTela(): TelaTreino | null {
     const local = lerLocal();
     return local && local.sessao.id === this.sessao()?.id ? local.tela ?? null : null;
+  }
+
+  /** Há treino no aparelho que ainda não chegou à API (sair da conta o apagaria). */
+  temTreinoNaoEnviado(): boolean {
+    const local = lerLocal();
+    return !!local && !local.enviado;
   }
 
   /** Quantos itens o dia do plano tinha quando a sessão atual começou neste aparelho, ou null. */
@@ -371,7 +379,8 @@ export class TreinoStore {
       // Só a recusa da API (outro aparelho mexeu depois, regra violada) descarta; sem rede ou API fora do ar (502 num
       // deploy), o treino fica no aparelho e vai na próxima vez que a rede voltar ou o app abrir.
       if (!recusado(erro)) return;
-      console.warn('Treino encerrado sem rede foi recusado pela API', erro);
+      // 409: outro aparelho já encerrou, o treino está na API. 400/422 o tiram de vez: quem treinou precisa saber.
+      if (!conflito(erro)) this.treinoRecusado.set(`Um treino feito sem internet não foi salvo: ${mensagemDeErro(erro)}`);
     } finally {
       this.enviandoPendente = false;
     }

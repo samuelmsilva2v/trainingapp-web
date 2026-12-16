@@ -1,5 +1,7 @@
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, effect, inject } from '@angular/core';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { TreinoStore } from '../core/treino-store';
 import { PerfilApi } from '../core/api';
 import { GamificacaoStore } from '../core/gamificacao-store';
 import { aplicarTemaDaConta } from '../core/tema';
@@ -30,6 +32,15 @@ export class Casca implements OnInit {
       if (document.visibilityState === 'visible') this.gamificacao.atualizar();
     };
     document.addEventListener('visibilitychange', aoVoltar);
+    // O envio do treino feito sem rede roda ao abrir o app ou quando a rede volta, em qualquer aba: o aviso fica aqui.
+    const treino = inject(TreinoStore);
+    const aviso = inject(MatSnackBar);
+    effect(() => {
+      const recusado = treino.treinoRecusado();
+      if (!recusado) return;
+      aviso.open(recusado, 'OK', { duration: 15000 });
+      treino.treinoRecusado.set(null);
+    });
     // Com a barra de abas na tela, os avisos (snackbar) sobem acima dela para não cobrir as abas (styles.scss).
     document.body.classList.add('com-abas');
     inject(DestroyRef).onDestroy(() => {

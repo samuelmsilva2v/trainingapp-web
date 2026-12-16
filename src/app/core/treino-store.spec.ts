@@ -335,14 +335,18 @@ describe('TreinoStore', () => {
     expect(localStorage.getItem('trainingapp.treino')).toBeNull();
   });
 
-  it('treino encerrado sem rede e recusado pela API (422) sai do aparelho', async () => {
+  it('treino encerrado sem rede e recusado pela API (422) sai do aparelho e avisa o motivo', async () => {
     salvar.mockImplementationOnce(semRede);
     await store.encerrar('CONCLUIDA');
+    expect(store.temTreinoNaoEnviado()).toBe(true);
 
-    salvar.mockImplementationOnce(() => throwError(() => new HttpErrorResponse({ status: 422 })));
+    const detail = 'O fim do treino não pode estar no futuro.';
+    salvar.mockImplementationOnce(() => throwError(() => new HttpErrorResponse({ status: 422, error: { detail } })));
     await redeVolta();
     await vi.advanceTimersByTimeAsync(10);
     expect(localStorage.getItem('trainingapp.treino')).toBeNull();
+    expect(store.temTreinoNaoEnviado()).toBe(false);
+    expect(store.treinoRecusado()).toBe(`Um treino feito sem internet não foi salvo: ${detail}`);
   });
 
   it('ao reabrir o app, retoma do aparelho as mudanças que não chegaram à API e as envia', async () => {

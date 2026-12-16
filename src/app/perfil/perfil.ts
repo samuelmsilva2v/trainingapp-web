@@ -29,6 +29,7 @@ import { iniciais } from '../core/iniciais';
 import { REDUZIR_FOTO } from '../core/foto';
 import { reverTutoriais } from '../core/tutorial';
 import { EscolhaFoto, FotoPerfil, FotoPerfilDados } from './foto-perfil';
+import { TreinoStore } from '../core/treino-store';
 
 /** Título padrão do card do usuário; vai virar um sistema de títulos por nível. */
 const TITULO_PADRAO = 'Praticante de musculação';
@@ -51,6 +52,7 @@ export class PerfilTela implements OnInit, OnDestroy {
   private readonly google = inject(GoogleNativo);
   private readonly noApp = inject(CofreRefresh).noApp;
   protected readonly gamificacao = inject(GamificacaoStore);
+  private readonly treino = inject(TreinoStore);
   protected readonly formatar = formatarKg;
   protected readonly titulo = TITULO_PADRAO;
   protected readonly regraCongelamento =
@@ -412,7 +414,23 @@ export class PerfilTela implements OnInit, OnDestroy {
     void this.android.avisarAtualizacao(true);
   }
 
+  /** Sair apaga o treino guardado no aparelho: se ele ainda não chegou à API, pergunta antes. */
   protected sair(): void {
-    this.auth.sair().subscribe();
+    if (!this.treino.temTreinoNaoEnviado()) {
+      this.auth.sair().subscribe();
+      return;
+    }
+    this.dialogo
+      .open(ConfirmarDialogo, {
+        panelClass: 'dialogo-confirmar',
+        data: {
+          titulo: 'Sair e perder o treino?',
+          mensagem: 'Há um treino que ainda não foi enviado. Se sair agora, ele se perde. Conecte à internet e espere ele ser enviado.',
+          confirmar: 'Sair e perder',
+          cancelar: 'Ficar',
+        },
+      })
+      .afterClosed()
+      .subscribe(ok => ok && this.auth.sair().subscribe());
   }
 }
