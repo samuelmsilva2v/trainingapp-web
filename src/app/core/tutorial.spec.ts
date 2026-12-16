@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { TUTORIAIS, passosVisiveis, tutorialPendente } from './tutorial';
+import { definirConta } from './conta';
+import { TUTORIAIS, marcarVisto, passosVisiveis, reverTutoriais, tutoriaisVistos, tutorialPendente } from './tutorial';
 
 const na = (...alvos: string[]) => (a: string) => alvos.includes(a);
 
@@ -27,5 +28,32 @@ describe('passosVisiveis', () => {
     const hoje = TUTORIAIS.find(t => t.id === 'hoje')!;
     const passos = passosVisiveis(hoje, na('hoje-acao'));
     expect(passos.map(p => p.alvo)).toEqual([undefined, 'hoje-acao']);
+  });
+});
+
+describe('tutoriais vistos', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => definirConta(null));
+
+  it('cada conta tem a sua lista, e rever zera a da conta atual', () => {
+    definirConta('ana');
+    marcarVisto('hoje');
+    marcarVisto('planos');
+    expect([...tutoriaisVistos()]).toEqual(['hoje', 'planos']);
+    definirConta('bia');
+    expect(tutoriaisVistos().size).toBe(0);
+    definirConta('ana');
+    reverTutoriais();
+    expect(tutoriaisVistos().size).toBe(0);
+  });
+
+  it('a lista antiga, de antes de separar por conta, fica com a primeira conta que entrar', () => {
+    localStorage.setItem('trainingapp.tutoriaisVistos', JSON.stringify(['hoje']));
+    expect([...tutoriaisVistos()]).toEqual(['hoje']);
+    definirConta('ana');
+    expect([...tutoriaisVistos()]).toEqual(['hoje']);
+    expect(localStorage.getItem('trainingapp.tutoriaisVistos')).toBeNull();
+    definirConta('bia');
+    expect(tutoriaisVistos().size).toBe(0);
   });
 });
