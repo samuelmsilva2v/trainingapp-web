@@ -134,7 +134,7 @@ export interface SerieLocal {
   id: string;
   reps: number | null;
   carga: number | null;
-  /** O concluido de um drop segue o da série normal do bloco. */
+  /** O concluído de um drop segue o da série normal do bloco. */
   concluida: boolean;
   /** Ausente vale NORMAL. */
   tipo?: TipoSerie;

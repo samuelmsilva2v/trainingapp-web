@@ -79,7 +79,7 @@ public class TreinoEmAndamentoPlugin extends Plugin {
         notifyListeners("toque", new JSObject(), true);
     }
 
-    /** titulo, texto, inicio (epoch ms) e, no descanso, fimDescanso (epoch ms) e tituloDescanso. */
+    /** titulo, texto, início (epoch ms) e, no descanso, fimDescanso (epoch ms) e tituloDescanso. */
     @PluginMethod
     public void mostrar(PluginCall call) {
         titulo = call.getString("titulo", "Treino");
