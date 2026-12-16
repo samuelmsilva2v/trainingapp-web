@@ -727,6 +727,8 @@ export class Treino implements OnInit, OnDestroy {
     this.encerrando.set(true);
     try {
       const antes = this.gamificacao.dados();
+      // Lido antes de encerrar: ao encerrar, o treino guardado no aparelho é apagado.
+      const itensNoPlano = this.store.lerItensNoPlano();
       const resposta = await this.store.encerrar(estado);
       // O resumo abre ainda nesta tela: o descanso em curso acaba aqui, sem esperar a saída dela.
       this.definirFimDescanso(null);
@@ -739,7 +741,7 @@ export class Treino implements OnInit, OnDestroy {
         await this.roteador.navigate(['/hoje']);
         return;
       }
-      const depoisDoResultado = estado === 'CONCLUIDA' && resposta ? await this.mostrarResultado(resposta, antes) : null;
+      const depoisDoResultado = estado === 'CONCLUIDA' && resposta ? await this.mostrarResultado(resposta, antes, itensNoPlano) : null;
       if (depoisDoResultado) {
         await this.roteador.navigate([depoisDoResultado]);
         return;
@@ -761,13 +763,13 @@ export class Treino implements OnInit, OnDestroy {
    * Para onde ir depois do resultado: "Ver histórico" leva ao Histórico; o voltar do Android, à Hoje, de onde o
    * treino começou (web#74). null: não deu para mostrar o resultado.
    */
-  private async mostrarResultado(sessao: SessaoLocal, antes: Gamificacao | null): Promise<string | null> {
+  private async mostrarResultado(sessao: SessaoLocal, antes: Gamificacao | null, itensNoPlano: number | null): Promise<string | null> {
     try {
       const depois = await firstValueFrom(this.gamificacaoApi.resumo());
       this.gamificacao.dados.set(depois);
       // Sem o plano (rede, plano apagado), só não oferece levar as mudanças para ele.
       const plano = sessao.planoId ? await firstValueFrom(this.planosApi.obter(sessao.planoId)).catch(() => null) : null;
-      const mudancas = plano ? mudancasDoPlano(sessao, plano) : null;
+      const mudancas = plano ? mudancasDoPlano(sessao, plano, itensNoPlano) : null;
       const escolha = await firstValueFrom(
         this.dialogo
           .open<ResultadoTreino, unknown, 'historico'>(ResultadoTreino, {

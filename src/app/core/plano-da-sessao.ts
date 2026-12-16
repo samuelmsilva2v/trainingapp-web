@@ -40,9 +40,10 @@ export function salvarSalvarNoPlano(ligado: boolean): void {
  * exercício trocado some: não serve para outro aparelho); o adicionado leva as metas da sessão, sem carga alvo, e só se
  * teve série concluída. Null quando não há o que oferecer: sessão não concluída, sem mudança, ou o plano mudou desde o
  * início do treino (a sessão guarda as metas do plano daquele momento; a troca reescreve as do exercício trocado, por
- * isso um exercício diferente no mesmo item conta como troca).
+ * isso um exercício diferente no mesmo item conta como troca). `itensNoInicio`: quantos itens o dia tinha ao começar o
+ * treino (guardado no aparelho); os de depois foram postos no plano durante o treino e ficam, no fim do dia.
  */
-export function mudancasDoPlano(sessao: SessaoLocal, plano: Plano): MudancasDoPlano | null {
+export function mudancasDoPlano(sessao: SessaoLocal, plano: Plano, itensNoInicio: number | null = null): MudancasDoPlano | null {
   if (sessao.estado !== 'CONCLUIDA' || sessao.planoId !== plano.id) return null;
   const dia = plano.dias[sessao.diaOrdem];
   if (!dia) return null;
@@ -50,7 +51,6 @@ export function mudancasDoPlano(sessao: SessaoLocal, plano: Plano): MudancasDoPl
   const antiga = sessao.exercicios.every(ex => ex.posicaoPlano === undefined);
   if (antiga && dia.exercicios.length !== sessao.exercicios.length) return null;
   const origem = (ex: ExercicioLocal, i: number) => (antiga ? i : ex.posicaoPlano ?? null);
-  // shortcut: um item posto no plano durante o treino aparece como removido; tratar se editar o plano no meio do treino virar hábito.
   if (!sessao.exercicios.every((ex, i) => { const p = origem(ex, i); return p === null || (!!dia.exercicios[p] && mesmoPonto(dia.exercicios[p], ex)); })) return null;
 
   const mudancas: Mudanca[] = [];
@@ -88,8 +88,11 @@ export function mudancasDoPlano(sessao: SessaoLocal, plano: Plano): MudancasDoPl
     }
     itens.push(novo);
   });
+  // shortcut: sem `itensNoInicio` (treino retomado em outro aparelho), um item posto no plano durante o treino aparece como removido.
+  const novosNoPlano = itensNoInicio ?? dia.exercicios.length;
   dia.exercicios.forEach((item, p) => {
-    if (!doPlano.includes(p)) mudancas.push({ icone: 'delete', texto: `${item.exercicioNome} removido` });
+    if (p >= novosNoPlano) itens.push(item);
+    else if (!doPlano.includes(p)) mudancas.push({ icone: 'delete', texto: `${item.exercicioNome} removido` });
   });
   if (doPlano.some((p, k) => k > 0 && p < doPlano[k - 1])) {
     // Num dia longo a lista inteira ocupa a tela: os 3 primeiros dão a ideia.

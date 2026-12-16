@@ -23,6 +23,8 @@ interface TreinoLocal {
   enviado: boolean;
   /** Só do aparelho, nunca vai à API: onde a tela do treino estava, para voltar a ela se o app for fechado (web#62). */
   tela?: TelaTreino;
+  /** Só do aparelho: quantos itens o dia do plano tinha ao começar, para "Mudanças no plano" não apagar os postos depois. */
+  itensNoPlano?: number;
 }
 
 export interface TelaTreino {
@@ -33,11 +35,13 @@ export interface TelaTreino {
 
 const lerLocal = () => lerJson<TreinoLocal>(CHAVE_LOCAL);
 
-/** Grava o treino; a tela gravada antes continua, se for da mesma sessão. Sem armazenamento, segue só na memória. */
+/** Grava o treino; o que só o aparelho sabe (tela, itens do plano) continua, se for da mesma sessão. Sem armazenamento, segue só na memória. */
 function gravarLocal(local: TreinoLocal): void {
-  const antes = local.tela ? null : lerLocal();
-  const tela = local.tela ?? (antes?.sessao.id === local.sessao.id ? antes.tela : undefined);
-  guardar(CHAVE_LOCAL, JSON.stringify({ ...local, tela }));
+  const antes = lerLocal();
+  const mesma = antes?.sessao.id === local.sessao.id;
+  const tela = local.tela ?? (mesma ? antes.tela : undefined);
+  const itensNoPlano = local.itensNoPlano ?? (mesma ? antes.itensNoPlano : undefined);
+  guardar(CHAVE_LOCAL, JSON.stringify({ ...local, tela, itensNoPlano }));
 }
 
 /** Ao sair da conta: o treino guardado no aparelho é de quem saiu. */
@@ -139,6 +143,12 @@ export class TreinoStore {
     return local && local.sessao.id === this.sessao()?.id ? local.tela ?? null : null;
   }
 
+  /** Quantos itens o dia do plano tinha quando a sessão atual começou neste aparelho, ou null. */
+  lerItensNoPlano(): number | null {
+    const local = lerLocal();
+    return local && local.sessao.id === this.sessao()?.id ? local.itensNoPlano ?? null : null;
+  }
+
   /** Guarda no aparelho onde a tela do treino está; não muda a sessão nem dispara envio. */
   gravarTela(tela: TelaTreino): void {
     const local = lerLocal();
@@ -189,7 +199,7 @@ export class TreinoStore {
     await firstValueFrom(this.api.salvar(sessao));
     this.sessao.set(sessao);
     this.status.set('salvo');
-    gravarLocal({ sessao, enviado: true });
+    gravarLocal({ sessao, enviado: true, itensNoPlano: dia.exercicios.length });
   }
 
   serieNova(reps: number | null, carga: number | null, tipo: TipoSerie = 'NORMAL'): SerieLocal {

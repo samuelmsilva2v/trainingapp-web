@@ -140,6 +140,15 @@ describe('mudancasDoPlano', () => {
       expect(r.plano.dias[1].exercicios.map(e => e.exercicioId)).toEqual(['supino-reto', 'remada']);
     });
 
+    it('item posto no plano durante o treino fica no plano, no fim do dia, e não aparece como removido', () => {
+      // O treino começou com supino e crucifixo; a remada entrou no plano depois. A sessão removeu o crucifixo.
+      const r = mudancasDoPlano(sessao([de(supino, 0, normais(3))]), plano3, 2)!;
+      expect(r.mudancas).toEqual([{ icone: 'delete', texto: 'Crucifixo removido' }]);
+      expect(r.plano.dias[1].exercicios.map(e => e.exercicioId)).toEqual(['supino-reto', 'remada']);
+      // Sem outra mudança, não há o que oferecer.
+      expect(mudancasDoPlano(sessao([de(supino, 0, normais(3)), de(crucifixo, 1, comDrops(2, 2, 2))]), plano3, 2)).toBeNull();
+    });
+
     it('nova ordem vira uma linha só, com a ordem final', () => {
       const r = mudancasDoPlano(sessao([de(remada, 2, normais(3)), de(supino, 0, normais(3)), de(crucifixo, 1, comDrops(2, 2, 2))]), plano3)!;
       expect(r.mudancas).toEqual([{ icone: 'swap_vert', texto: 'Nova ordem: Remada, Supino reto, Crucifixo' }]);

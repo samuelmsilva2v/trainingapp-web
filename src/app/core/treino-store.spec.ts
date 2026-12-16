@@ -120,6 +120,17 @@ describe('TreinoStore', () => {
     expect(remada).toEqual([[11, 20], [12, 20]]);
   });
 
+  it('iniciar guarda no aparelho quantos itens o dia tinha, e retomar da API não apaga', async () => {
+    const item = { grupoMuscular: 'PEITO', equipamento: 'BARRA', series: 1, repsMin: 8, repsMax: 10, cargaAlvo: 40, descansoSegundos: 90, drops: 0 };
+    await store.iniciar('p1', 'Plano', { id: 'd1', nome: 'A', ordem: 0, exercicios: [
+      { ...item, exercicioId: 'x1', exercicioNome: 'Supino' }, { ...item, exercicioId: 'x2', exercicioNome: 'Remada' },
+    ] } as DiaHoje);
+    expect(store.lerItensNoPlano()).toBe(2);
+    store.retomar(store.sessao()!);
+    store.gravarTela({ indice: 1, descanso: null });
+    expect(store.lerItensNoPlano()).toBe(2);
+  });
+
   it('iniciar segue com o plano quando o último treino não carrega', async () => {
     TestBed.inject(SessoesApi).anteriores = () => throwError(() => new HttpErrorResponse({ status: 500 }));
     await store.iniciar('p1', 'Plano', { id: 'd1', nome: 'A', ordem: 0, exercicios: [{ exercicioId: 'x1', exercicioNome: 'Supino',
