@@ -26,6 +26,16 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="@string/custom_url_scheme" android:host="compartilhado" />
             </intent-filter>
+            <!-- App Links dos e-mails (web#71): o Android confere o /.well-known/assetlinks.json do domínio (Caddy da API),
+                 que lista só a chave de release; sem ela (APK de debug) o link abre a página do navegador como antes. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="apptraining.duckdns.org" />
+                <data android:path="/confirmar-email" />
+                <data android:path="/redefinir-senha" />
+            </intent-filter>
         </activity>
 
         <provider

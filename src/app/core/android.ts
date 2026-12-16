@@ -85,7 +85,7 @@ export class IntegracaoAndroid {
   private aberto = false;
   private linkPendente: string | null = null;
 
-  /** Vai para a prévia do plano do link; o guard leva ao login antes, se preciso, e volta. */
+  /** Vai para a tela do link (prévia do plano ou link do e-mail); o guard leva ao login antes, se preciso, e volta. */
   abrirLink(url: string): void {
     const rota = rotaDoLink(url);
     if (!rota) return;
@@ -239,9 +239,12 @@ const cancelado = (e: unknown) =>
 
 /**
  * Rota do app para um link que o abriu: `io.github.samuelmsilva2v.trainingapp://compartilhado/<token>` (o que a página
- * do domínio manda) ou o endereço https do link, para quando houver App Links. null se não for um link de plano.
+ * do domínio manda), o endereço https do plano ou, por App Links (web#71), o dos e-mails (`/confirmar-email` e
+ * `/redefinir-senha` com `?token=`). null se não for nenhum deles.
  */
 export function rotaDoLink(url: string): string | null {
-  const achado = /^[a-z][\w.+-]*:\/\/(?:[^/]+\/)?compartilhado\/([A-Za-z0-9_-]{1,64})\/?(?:[?#].*)?$/.exec(url);
-  return achado ? `/compartilhado/${achado[1]}` : null;
+  const plano = /^[a-z][\w.+-]*:\/\/(?:[^/]+\/)?compartilhado\/([A-Za-z0-9_-]{1,64})\/?(?:[?#].*)?$/.exec(url);
+  if (plano) return `/compartilhado/${plano[1]}`;
+  const email = /^https:\/\/[^/]+\/(confirmar-email|redefinir-senha)\?(?:.*&)?token=([A-Za-z0-9_-]{1,128})(?:[&#].*)?$/.exec(url);
+  return email ? `/${email[1]}?token=${email[2]}` : null;
 }

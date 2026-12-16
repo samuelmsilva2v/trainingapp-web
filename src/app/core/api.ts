@@ -238,6 +238,11 @@ export class AuthApi {
     return this.http.post<void>(`${API_URL}/auth/esqueci-senha`, { email });
   }
 
+  /** Novo link de confirmação para a conta de senha que ainda não confirmou o e-mail (responde igual se não houver). */
+  reenviarConfirmacao(email: string): Observable<void> {
+    return this.http.post<void>(`${API_URL}/auth/reenviar-confirmacao`, { email });
+  }
+
   redefinirSenha(token: string, senha: string): Observable<void> {
     return this.http.post<void>(`${API_URL}/auth/redefinir-senha`, { token, senha });
   }

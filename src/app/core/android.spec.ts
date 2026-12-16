@@ -136,5 +136,10 @@ describe('link de plano compartilhado', () => {
     expect(rotaDoLink('io.github.samuelmsilva2v.trainingapp://compartilhado/')).toBeNull();
     expect(rotaDoLink('io.github.samuelmsilva2v.trainingapp://compartilhado/../perfil')).toBeNull();
     expect(rotaDoLink('https://apptraining.duckdns.org/perfil')).toBeNull();
+    // App Links dos e-mails (web#71).
+    expect(rotaDoLink('https://apptraining.duckdns.org/confirmar-email?token=Ab_1-x')).toBe('/confirmar-email?token=Ab_1-x');
+    expect(rotaDoLink('https://apptraining.duckdns.org/redefinir-senha?token=Zz9')).toBe('/redefinir-senha?token=Zz9');
+    expect(rotaDoLink('https://apptraining.duckdns.org/confirmar-email')).toBeNull();
+    expect(rotaDoLink('https://apptraining.duckdns.org/confirmar-email?token=a%2F..')).toBeNull();
   });
 });

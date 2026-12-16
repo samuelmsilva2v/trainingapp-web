@@ -17,6 +17,7 @@ describe('AuthTela', () => {
     confirmarEmail: vi.fn(() => of(undefined)),
     esqueciSenha: vi.fn(() => of(undefined)),
     redefinirSenha: vi.fn(() => of(undefined)),
+    reenviarConfirmacao: vi.fn(() => of(undefined)),
   };
   const auth = { logado: () => false, avisoLogin: signal<string | null>(null), entrar: vi.fn(() => of(undefined)), entrarComGoogleIdToken: vi.fn(() => of(undefined)) };
   const google = { idToken: vi.fn(async () => 'id-token' as string | null) };
@@ -185,6 +186,53 @@ describe('AuthTela', () => {
     expect(tela.querySelector('.termos')!.textContent).toContain('Política de Privacidade');
     expect(tela.querySelector('.enviar')!.textContent).toContain('Criar minha conta');
     expect(tela.querySelector('.ja-tem-conta a')!.getAttribute('href')).toBe('/entrar');
+  });
+
+  it('entrar: conta com e-mail não confirmado oferece reenviar o link (web#71)', () => {
+    auth.entrar.mockReturnValueOnce(throwError(() => new HttpErrorResponse({
+      status: 403, error: { detail: 'Confirme seu e-mail pelo link que enviamos.', codigo: 'EMAIL_NAO_CONFIRMADO' },
+    })) as never);
+    const { fixture, tela, digitar, enviar } = abrir('entrar');
+    digitar('E-mail', ' maria@teste.com ');
+    digitar('Senha', 'Senha-Forte-123!');
+    enviar();
+    const reenviar = [...tela.querySelectorAll('button')].find(b => b.textContent!.includes('Reenviar link'))!;
+    expect(tela.querySelector('[role=alert]')!.textContent).toContain('Confirme seu e-mail');
+
+    reenviar.click();
+    fixture.detectChanges();
+
+    expect(api.reenviarConfirmacao).toHaveBeenCalledWith('maria@teste.com');
+    expect(tela.textContent).toContain('Enviamos um novo link para maria@teste.com');
+    expect([...tela.querySelectorAll('button')].some(b => b.textContent!.includes('Reenviar link'))).toBe(false);
+  });
+
+  it('entrar: outro 403 (fora da lista) não oferece reenviar', () => {
+    auth.entrar.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 403, error: { detail: 'Fora da lista' } })) as never);
+    const { tela, digitar, enviar } = abrir('entrar');
+    digitar('E-mail', 'maria@teste.com');
+    digitar('Senha', 'x');
+    enviar();
+
+    expect(tela.textContent).not.toContain('Reenviar link');
+  });
+
+  it('cadastrar: e-mail inválido ganha o aviso embaixo do campo ao sair dele, sem repetir no fim (web#68)', () => {
+    const { fixture, tela, digitar, enviar } = abrir('cadastrar');
+    const campo = tela.querySelector<HTMLInputElement>('#campo-email')!;
+    digitar('E-mail', 'emailinvalido');
+    expect(tela.textContent).not.toContain('E-mail inválido');
+
+    campo.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+    expect(campo.closest('.campo')!.querySelector('.nao-confere')!.textContent).toContain('E-mail inválido.');
+
+    digitar('Como quer ser chamado', 'Maria');
+    enviar();
+    expect(tela.querySelector('p.erro[role=alert]')).toBeNull();
+
+    digitar('E-mail', 'maria@teste.com');
+    expect(tela.textContent).not.toContain('E-mail inválido');
   });
 
   it('cadastrar: só envia com senha forte, confirmação igual e termos marcados; antes diz o que falta', () => {

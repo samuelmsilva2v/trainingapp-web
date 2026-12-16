@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { AuthApi, mensagemDeErro } from '../core/api';
 import { ForcaSenha } from '../compartilhado/forca-senha';
 import { AuthStore, destinoAposLogin } from '../core/auth';
@@ -46,6 +47,8 @@ export class AuthTela implements OnInit {
   /** Mensagem de sucesso; quando existe, ela substitui o formulário. */
   protected readonly aviso = signal<string | null>(null);
   protected readonly googleAtivo = signal(false);
+  /** Login recusado por e-mail não confirmado: oferece reenviar o link (web#71); vira 'enviado' depois do envio. */
+  protected readonly reenvio = signal<'oferta' | 'enviando' | 'enviado' | null>(null);
   /** Chegou aqui depois de excluir a conta (`/entrar?conta=excluida`). */
   protected readonly contaExcluida = signal(false);
   protected readonly entrandoComGoogle = signal(false);
@@ -53,10 +56,14 @@ export class AuthTela implements OnInit {
   private webClientId: string | null = null;
 
   protected readonly conferem = computed(() => this.senha() === this.confirmacao());
+  private readonly emailValido = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email().trim()));
+  /** Saiu do campo (ou tentou enviar): a partir daí o e-mail inválido ganha o aviso embaixo do campo (web#68). */
+  protected readonly emailTocado = signal(false);
+  protected readonly emailInvalido = computed(() => this.emailTocado() && !!this.email().trim() && !this.emailValido());
 
   /** O que falta para enviar, na ordem dos campos; null quando está tudo certo. O botão fica habilitado e mostra isto. */
   protected readonly pendencia = computed((): string | null => {
-    const email = this.email().includes('@') ? null : 'Informe um e-mail válido.';
+    const email = this.emailValido() ? null : 'Informe um e-mail válido.';
     const novaSenha = !senhaForte(this.senha()) ? 'A senha ainda não atende a todos os requisitos.'
       : !this.conferem() ? 'As senhas não conferem.' : null;
     switch (this.modo) {
@@ -102,17 +109,19 @@ export class AuthTela implements OnInit {
   }
 
   /**
-   * Erro do formulário. O de pendência acompanha o que ainda falta (some ao corrigir), e o das senhas diferentes não se
-   * repete: o aviso embaixo do campo de confirmação já diz.
+   * Erro do formulário. O de pendência acompanha o que ainda falta (some ao corrigir), e os das senhas diferentes e do
+   * e-mail inválido não se repetem: o aviso embaixo do campo já diz.
    */
   private readonly erroDePendencia = signal(false);
   protected readonly erroVisivel = computed(() => {
     const erro = this.erroDePendencia() ? this.pendencia() : this.erro();
-    return erro === 'As senhas não conferem.' && this.confirmacao() ? null : erro;
+    if (erro === 'As senhas não conferem.' && this.confirmacao()) return null;
+    return erro === 'Informe um e-mail válido.' && this.emailInvalido() ? null : erro;
   });
 
   private mostrarErro(erro: string | null): void {
     this.erroDePendencia.set(false);
+    this.reenvio.set(null);
     this.erro.set(erro);
   }
 
@@ -131,6 +140,7 @@ export class AuthTela implements OnInit {
     if (this.enviando()) return;
     const pendencia = this.pendencia();
     if (pendencia) {
+      this.emailTocado.set(true);
       this.erro.set(pendencia);
       this.erroDePendencia.set(true);
       return;
@@ -149,7 +159,13 @@ export class AuthTela implements OnInit {
 
     switch (this.modo) {
       case 'entrar':
-        this.auth.entrar(email, this.senha()).subscribe({ next: () => this.entrou(), error: falhou });
+        this.auth.entrar(email, this.senha()).subscribe({
+          next: () => this.entrou(),
+          error: e => {
+            falhou(e);
+            if (e instanceof HttpErrorResponse && e.error?.codigo === 'EMAIL_NAO_CONFIRMADO') this.reenvio.set('oferta');
+          },
+        });
         break;
       case 'cadastrar':
         this.api.cadastrar({ nome: this.nome().trim(), email, senha: this.senha() }).subscribe({
@@ -170,6 +186,15 @@ export class AuthTela implements OnInit {
         });
         break;
     }
+  }
+
+  protected reenviarConfirmacao(): void {
+    if (this.reenvio() !== 'oferta') return;
+    this.reenvio.set('enviando');
+    this.api.reenviarConfirmacao(this.email().trim()).subscribe({
+      next: () => this.reenvio.set('enviado'),
+      error: e => this.mostrarErro(mensagemDeErro(e)),
+    });
   }
 
   private confirmarEmail(): void {

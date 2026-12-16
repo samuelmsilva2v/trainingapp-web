@@ -86,8 +86,11 @@
               <input id="campo-email" type="email" [attr.enterkeyhint]="modo === 'esqueci' ? 'send' : 'next'"
                      (keydown.enter)="proximoCampo($event, modo === 'esqueci' ? null : 'campo-senha')" maxlength="254" autocomplete="email" inputmode="email"
                      [placeholder]="modo === 'cadastrar' ? 'seu@email.com' : 'atleta@trainingapp.com'"
-                     [value]="email()" (input)="email.set($any($event.target).value)" />
+                     [value]="email()" (input)="email.set($any($event.target).value)" (blur)="emailTocado.set(true)" />
             </div>
+            @if (emailInvalido()) {
+              <p class="nao-confere" role="alert"><span class="icone" aria-hidden="true">warning</span> E-mail inválido.</p>
+            }
           </div>
         }
         @if (modo !== 'esqueci') {
@@ -145,6 +148,13 @@
 
         @if (erroVisivel(); as e) {
           <p class="erro" role="alert">{{ e }}</p>
+        }
+        @if (reenvio() === 'enviado') {
+          <p class="sucesso" role="status">Enviamos um novo link para {{ email().trim() }}. Abra o e-mail para ativar sua conta.</p>
+        } @else if (reenvio()) {
+          <button type="button" class="btn btn-secundario" [disabled]="reenvio() === 'enviando'" (click)="reenviarConfirmacao()">
+            {{ reenvio() === 'enviando' ? 'Enviando…' : 'Reenviar link' }}
+          </button>
         }
 
         <button type="submit" class="btn btn-primario enviar" [class.grande]="modo === 'cadastrar'" [disabled]="enviando()">
