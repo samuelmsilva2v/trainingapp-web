@@ -21,7 +21,8 @@ import { ConfirmarDialogo } from '../compartilhado/confirmar-dialogo';
 import { verFotos } from '../compartilhado/ver-fotos';
 import { Estrelas } from '../compartilhado/estrelas';
 import { TagsGrupos } from '../compartilhado/tags-grupos';
-import { Bloco, MAX_DROPS, META_PADRAO, blocos, cargaDoDrop, editarSerie, ehDrop, ehPesoCorporal, exercicioEmAndamento, linhasComRecorde, novoAlvo, repsDoDrop, seriesFeitas, totalSeries, volumeTotal, xpDoTreino } from '../core/series';
+import { Bloco, MAX_DROPS, MAX_EXERCICIOS, MAX_SERIES, META_PADRAO, blocos, cargaDoDrop, editarSerie, ehDrop, ehPesoCorporal, exercicioEmAndamento, linhasComRecorde, novoAlvo, repsDoDrop, repsPesoCorporal, seriesFeitas, totalSeries, volumeTotal, xpDoTreino } from '../core/series';
+import { fecharNoVoltar } from '../core/voltar';
 import { ResultadoTreino } from './resultado-treino';
 import { DadosTroca, TrocaExercicio } from './troca-exercicio';
 import { ConfiguracoesTreino } from './configuracoes-treino';
@@ -53,6 +54,11 @@ export class Treino implements OnInit, OnDestroy {
   private readonly injector = inject(Injector);
 
   constructor() {
+    fecharNoVoltar(() => {
+      if (!this.resumoAberto()) return false;
+      this.resumoAberto.set(false);
+      return true;
+    });
     // 409: outro aparelho escreveu depois e o store ficou com a versão da API.
     effect(() => {
       const mensagem = this.store.avisoConflito();
@@ -110,10 +116,18 @@ export class Treino implements OnInit, OnDestroy {
     const s = this.store.sessao();
     return s ? volumeTotal(s) : 0;
   });
+  /** Reps de peso corporal: mostradas no lugar dos kg quando o treino não tem carga (como no card do Histórico). */
+  protected readonly repsSemCarga = computed(() => {
+    const s = this.store.sessao();
+    return s ? repsPesoCorporal(s) : 0;
+  });
   protected readonly seriesFeitas = seriesFeitas;
   protected readonly totalSeries = totalSeries;
   protected readonly xpDoTreino = xpDoTreino;
   protected readonly maxDrops = MAX_DROPS;
+  protected readonly maxSeries = MAX_SERIES;
+  /** Treino com o máximo de exercícios que a API aceita: não dá para adicionar outro. */
+  protected readonly cheio = computed(() => (this.sessao()?.exercicios.length ?? 0) >= MAX_EXERCICIOS);
   /** Sessão como a API a vê agora, com o XP que o treino renderia se fosse concluído (exato, calculado pela API). */
   protected readonly previa = signal<SessaoLocal | null>(null);
   protected readonly linhasComRecorde = computed(() => {
@@ -126,7 +140,11 @@ export class Treino implements OnInit, OnDestroy {
   }
 
   /** XP das séries concluídas até agora (espelho da regra da API; o exato sai na prévia e ao concluir). */
-  private readonly xpAoVivo = computed(() => xpDaSessao(this.sessao()?.exercicios ?? [], this.anteriores()));
+  private readonly xpAoVivo = computed(() =>
+    this.semXpHoje() ? { series: 0, progresso: 0 } : xpDaSessao(this.sessao()?.exercicios ?? [], this.anteriores()),
+  );
+  /** Já houve treino válido hoje: só o primeiro do dia rende XP, então este não promete XP ao vivo. */
+  protected readonly semXpHoje = computed(() => this.gamificacao.dados()?.treinouHoje === true);
   /** Barra de nível do topo: o XP da conta (que ainda não tem este treino) mais o do treino. Sem a conta, some. */
   protected readonly barraNivel = computed(() => {
     const g = this.gamificacao.dados();
@@ -142,7 +160,7 @@ export class Treino implements OnInit, OnDestroy {
   protected readonly xpDaSerieAtual = computed(() => {
     const ex = this.exercicio();
     const bloco = this.blocos()[this.blocoAtivo()];
-    if (!ex || !bloco || ex.series[bloco.inicio].concluida) return null;
+    if (!ex || !bloco || ex.series[bloco.inicio].concluida || this.semXpHoje()) return null;
     const simular = { exercicio: this.indice(), inicio: bloco.inicio };
     return xpDaSessao(this.sessao()?.exercicios ?? [], this.anteriores(), simular).simulada ?? null;
   });
@@ -212,7 +230,7 @@ export class Treino implements OnInit, OnDestroy {
     manterTelaLigada(true);
     this.intervalo = setInterval(() => this.tique(), 1000);
     // Aberto direto (recarregou ou reabriu o app): o resultado precisa do nível de antes para dizer se subiu.
-    if (!this.gamificacao.dados()) this.gamificacao.atualizar();
+    this.gamificacao.atualizar(); // sempre: o "treinou hoje" decide se o XP ao vivo aparece
     if (this.store.sessao()) {
       this.abrir();
       this.carregarAnteriores();
@@ -268,18 +286,27 @@ export class Treino implements OnInit, OnDestroy {
     return s.carga === null || ehPesoCorporal(ex) ? `${s.reps} ${s.reps === 1 ? 'rep' : 'reps'}` : `${s.reps} × ${this.kg(s.carga)} kg`;
   }
 
-  /** Ex.: "4 × 10 @ 62,5 kg" (nº de séries × reps da melhor série @ carga). */
+  /**
+   * Ex.: "3 × 8 @ 30 kg" quando todas as séries foram iguais; senão "3 séries · melhor 8 × 32,5 kg", para não parecer que
+   * todas tiveram a carga da melhor.
+   */
   protected resumoAnterior(ex: ExercicioLocal): string | null {
     const series = this.anteriores().get(ex.exercicioId)?.series ?? [];
+    const total = blocos(series).length;
     if (ehPesoCorporal(ex)) {
-      const reps = series.map(s => s.reps ?? 0);
+      const reps = series.filter(s => !ehDrop(s)).map(s => s.reps ?? 0);
+      if (reps.length === 0) return null;
       const max = Math.max(...reps);
-      return reps.length === 0 ? null : `${blocos(series).length} × ${max} ${max === 1 ? 'rep' : 'reps'}`;
+      const unidade = (n: number) => `${n} ${n === 1 ? 'rep' : 'reps'}`;
+      return reps.every(r => r === max) ? `${total} × ${unidade(max)}` : `${total} séries · melhor ${unidade(max)}`;
     }
-    const comCarga = series.filter(s => s.reps !== null && s.carga !== null);
+    const comCarga = series.filter(s => !ehDrop(s) && s.reps !== null && s.carga !== null);
     if (comCarga.length === 0) return null;
     const melhor = comCarga.reduce((m, s) => ((s.carga ?? 0) > (m.carga ?? 0) ? s : m));
-    return `${blocos(series).length} × ${melhor.reps} @ ${this.kg(melhor.carga ?? 0)} kg`;
+    const iguais = comCarga.every(s => s.carga === melhor.carga && s.reps === melhor.reps);
+    return iguais
+      ? `${total} × ${melhor.reps} @ ${this.kg(melhor.carga ?? 0)} kg`
+      : `${total} séries · melhor ${melhor.reps} × ${this.kg(melhor.carga ?? 0)} kg`;
   }
 
   protected ativarSerie(bloco: number): void {
@@ -388,6 +415,10 @@ export class Treino implements OnInit, OnDestroy {
   protected adicionarExercicio(): void {
     const ex = this.exercicio();
     if (!ex) return;
+    if (this.cheio()) {
+      this.aviso.open(`O treino já tem ${MAX_EXERCICIOS} exercícios, o máximo.`, undefined, { duration: 3000 });
+      return;
+    }
     this.dialogo
       .open<SeletorExercicio, DadosSeletor, Exercicio>(SeletorExercicio, {
         panelClass: 'dialogo-cheio',
@@ -428,7 +459,7 @@ export class Treino implements OnInit, OnDestroy {
   protected removerAtual(): void {
     const ex = this.exercicio();
     if (!ex || !this.podeTrocar()) return;
-    confirmarRemocao(this.dialogo, ex.nome).subscribe(ok => {
+    confirmarRemocao(this.dialogo, ex).subscribe(ok => {
       const i = this.sessao()?.exercicios.findIndex(e => e.id === ex.id) ?? -1;
       if (!ok || i === -1) return;
       this.store.removerExercicio(i);
@@ -550,6 +581,7 @@ export class Treino implements OnInit, OnDestroy {
   }
 
   protected adicionarSerie(): void {
+    if (this.blocos().length >= MAX_SERIES) return;
     this.store.atualizarExercicio(this.indice(), e => {
       const ultima: SerieLocal | undefined = e.series.filter(s => !ehDrop(s)).at(-1);
       const nova = this.store.serieNova(ultima?.reps ?? e.metaRepsMin, ehPesoCorporal(e) ? null : ultima?.carga ?? e.metaCarga);

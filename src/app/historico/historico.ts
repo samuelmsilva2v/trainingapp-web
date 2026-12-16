@@ -119,6 +119,17 @@ export class Historico implements OnInit {
     });
   }
 
+  /** Apagado o treino que rendeu o XP do dia, a API passa o XP a outro treino do mesmo dia: relê a primeira página. */
+  private atualizarXpDasSessoes(): void {
+    this.api.historico(0, TAMANHO_PAGINA).subscribe({
+      next: lista => {
+        const novas = new Map(lista.map(s => [s.id, s]));
+        this.sessoes.update(atual => atual.map(s => novas.get(s.id) ?? s));
+      },
+      error: () => undefined,
+    });
+  }
+
   protected alternar(sessao: SessaoResumo): void {
     const abertas = new Set(this.abertas());
     if (abertas.delete(sessao.id)) {
@@ -136,8 +147,7 @@ export class Historico implements OnInit {
   }
 
   protected apagar(sessao: SessaoResumo): void {
-    // Conquistas e desafios ficam com o usuário: só o XP do treino (séries, recordes e sequência) sai.
-    const xp = sessao.xpGanho - (sessao.xpConquistas ?? 0) - (sessao.xpDesafios ?? 0);
+    const xp = xpEstornado(sessao);
     const estorno = [
       xp > 0 ? `${xp} XP` : '',
       sessao.recordes > 0 ? `${sessao.recordes} ${sessao.recordes === 1 ? 'recorde' : 'recordes'}` : '',
@@ -160,7 +170,9 @@ export class Historico implements OnInit {
       next: () => {
         this.sessoes.update(lista => lista.filter(s => s.id !== sessao.id));
         this.gamificacao.atualizar();
-        this.aviso.open(`Treino apagado${sessao.xpGanho > 0 ? ` · −${sessao.xpGanho} XP` : ''}`, undefined, { duration: 4000 });
+        this.atualizarXpDasSessoes();
+        const xp = xpEstornado(sessao);
+        this.aviso.open(`Treino apagado${xp > 0 ? ` · −${xp} XP` : ''}`, undefined, { duration: 4000 });
       },
       error: e => this.aviso.open(mensagemDeErro(e), 'OK', { duration: 6000 }),
     });
@@ -169,4 +181,9 @@ export class Historico implements OnInit {
   protected diaSemana(iso: string): string {
     return new Date(iso).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
   }
+}
+
+/** Conquistas e desafios ficam com o usuário ao apagar o treino: só o XP do treino (séries, recordes e sequência) sai. */
+function xpEstornado(sessao: SessaoResumo): number {
+  return sessao.xpGanho - (sessao.xpConquistas ?? 0) - (sessao.xpDesafios ?? 0);
 }

@@ -10,7 +10,7 @@ export function faixaReps(min: number, max: number): string {
 }
 
 export function formatarCarga(valor: number | null): string {
-  return valor === null ? '—' : valor.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+  return valor === null ? '—' : valor.toLocaleString('pt-BR', { maximumFractionDigits: 2 }); // 30 e 32,5, como no resto do app
 }
 
 /** Kg sem casas decimais quando a carga é inteira (30), com vírgula só se vier quebrada (32,5). */

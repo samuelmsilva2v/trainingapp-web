@@ -72,7 +72,7 @@
                   <span class="ponto" [class.atual]="i === c.atual" [class.feito]="c.andamento && e.feitas === e.total" aria-hidden="true"></span>
                   {{ e.nome }}
                 </span>
-                <span class="meta num">{{ c.andamento ? e.feitas + '/' + e.total : e.series + ' × ' + faixaReps(e.repsMin, e.repsMax) }}</span>
+                <span class="meta num">{{ c.andamento ? e.feitas + '/' + e.total : e.series + ' × ' + faixaReps(e.repsMin, e.repsMax) + (e.drops ? ' · drop-set' : '') }}</span>
               </li>
             }
           </ul>
@@ -101,6 +101,7 @@
                   <span class="resumo-nome">{{ e.nome }}</span>
                   <span class="resumo-detalhe num">
                     {{ e.series }} × {{ faixaReps(e.repsMin, e.repsMax) }}
+                    @if (e.drops) { · drop-set ({{ e.drops + 1 }} etapas) }
                     @if (e.carga !== null) { · {{ kg(e.carga) }} kg }
                     @if (e.descanso !== null) { · {{ e.descanso }}s }
                     @if (c.andamento) { · {{ e.feitas }}/{{ e.total }} feitas }
@@ -154,7 +155,11 @@
       <dl class="totais">
         <div><span class="icone" aria-hidden="true">timer</span><dd class="num">{{ duracaoMinutos(u.iniciadaEm, u.finalizadaEm) }}</dd><dt>minutos</dt></div>
         <div><span class="icone" aria-hidden="true">format_list_numbered</span><dd class="num">{{ u.seriesConcluidas }}</dd><dt>séries</dt></div>
-        <div><span class="icone" aria-hidden="true">fitness_center</span><dd class="num">{{ formatarKg(u.volumeKg) }}</dd><dt>kg<span class="so-leitor"> de carga</span></dt></div>
+        @if (u.volumeKg === 0 && (u.repsPesoCorporal ?? 0) > 0) {
+          <div><span class="icone" aria-hidden="true">accessibility_new</span><dd class="num">{{ u.repsPesoCorporal }}</dd><dt>reps<span class="so-leitor"> de peso corporal</span></dt></div>
+        } @else {
+          <div><span class="icone" aria-hidden="true">fitness_center</span><dd class="num">{{ formatarKg(u.volumeKg) }}</dd><dt>kg<span class="so-leitor"> de carga</span></dt></div>
+        }
         <div><span class="icone" aria-hidden="true">bolt</span><dd class="num">{{ u.xpGanho }}</dd><dt>xp</dt></div>
       </dl>
     </section>

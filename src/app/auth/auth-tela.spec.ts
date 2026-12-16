@@ -203,7 +203,9 @@ describe('AuthTela', () => {
     preencherCadastro(digitar, 'Senha-Forte-123!', 'Senha-Forte-123?');
     expect(tela.querySelector('.nao-confere')!.textContent).toContain('As senhas não conferem');
     enviar();
-    expect(alerta()).toContain('As senhas não conferem.');
+    // O aviso fica só embaixo da confirmação, sem repetir no erro do formulário.
+    expect(alerta()).toBe('');
+    expect(tela.querySelector('.nao-confere')).not.toBeNull();
 
     preencherCadastro(digitar, 'Senha-Forte-123!');
     expect(tela.querySelector('.nao-confere')).toBeNull();
@@ -303,7 +305,8 @@ describe('AuthTela', () => {
     digitar('Nova senha', 'Outra-Senha-456!');
     digitar('Confirmar', 'Outra-Senha-456?');
     enviar();
-    expect(alerta()).toContain('As senhas não conferem.');
+    expect(alerta()).toBe('');
+    expect(tela.querySelector('.nao-confere')).not.toBeNull();
     expect(api.redefinirSenha).not.toHaveBeenCalled();
 
     digitar('Confirmar', 'Outra-Senha-456!');

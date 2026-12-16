@@ -13,7 +13,7 @@ describe('familias de conquistas', () => {
     ]);
     expect(lista.map(f => f.nome)).toEqual(['Constância', 'Sequência']);
     expect(lista[0].destaque.nome).toBe('Constância 3');
-    expect(lista[0].progresso).toBe('37/50 treinos');
+    expect(lista[0].progresso).toBe('37/50 dias');
     expect(lista[0].completa).toBe(false);
     expect(lista[1].progresso).toBe('melhor: 12/30 dias');
   });
@@ -60,8 +60,8 @@ describe('familias de conquistas', () => {
   it('meta da faixa com a unidade, sem o "melhor:"', () => {
     expect(metaComUnidade('Sequência', 7)).toBe('7 dias');
     expect(metaComUnidade('Nível', 5)).toBe('Nível 5');
-    expect(metaComUnidade('Constância', 50)).toBe('50 treinos');
-    expect(metaComUnidade('Constância', 1)).toBe('1 treino');
+    expect(metaComUnidade('Constância', 50)).toBe('50 dias');
+    expect(metaComUnidade('Constância', 1)).toBe('1 dia');
     expect(metaComUnidade('Sequência', 1)).toBe('1 dia');
     expect(metaComUnidade('Nível', 1)).toBe('Nível 1');
   });

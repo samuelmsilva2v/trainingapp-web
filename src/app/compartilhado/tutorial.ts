@@ -1,5 +1,6 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { Component, DestroyRef, afterNextRender, computed, inject, signal } from '@angular/core';
+import { fecharNoVoltar } from '../core/voltar';
 import { NavigationEnd, Router } from '@angular/router';
 import { Passo, Tutorial, marcarVisto, passosVisiveis, tutorialPendente, tutoriaisVistos } from '../core/tutorial';
 
@@ -136,6 +137,11 @@ export class TutorialGuia {
   protected readonly balaoBase = computed(() => this.lado()?.base ?? null);
 
   constructor() {
+    fecharNoVoltar(() => {
+      if (!this.tutorial()) return false;
+      this.fechar();
+      return true;
+    }, 10);
     let quadro = 0;
     const verificar = () => {
       quadro = 0;

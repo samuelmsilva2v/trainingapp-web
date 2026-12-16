@@ -82,7 +82,11 @@ export class PerfilTela implements OnInit, OnDestroy {
   protected readonly trocandoSenha = signal(false);
   protected readonly senhaAtual = signal('');
   protected readonly novaSenha = signal('');
-  protected readonly senhaValida = computed(() => this.senhaAtual().length > 0 && senhaForte(this.novaSenha()));
+  protected readonly confirmacaoSenha = signal('');
+  protected readonly mostrarSenhas = signal(false);
+  protected readonly senhaValida = computed(
+    () => this.senhaAtual().length > 0 && senhaForte(this.novaSenha()) && this.confirmacaoSenha() === this.novaSenha(),
+  );
   protected readonly excluindo = signal(false);
   protected readonly senhaDaExclusao = signal('');
   /** Conta só do Google: o botão de confirmar só habilita quando o popup do Google está pronto para abrir. */
@@ -297,6 +301,7 @@ export class PerfilTela implements OnInit, OnDestroy {
         this.trocandoSenha.set(false);
         this.senhaAtual.set('');
         this.novaSenha.set('');
+        this.confirmacaoSenha.set('');
         this.aviso.open('Senha alterada. Os outros aparelhos foram desconectados.', undefined, { duration: 4000 });
       },
       error: e => {

@@ -48,14 +48,6 @@
   padding: 8px;
   border-radius: var(--r-md);
   background: var(--c-sup-1);
-  select {
-    height: 40px;
-    padding: 0 8px;
-    border: 0;
-    border-radius: var(--r-sm);
-    background: var(--c-sup-3);
-    color: var(--c-texto);
-  }
 }
 
 .lista { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 0 24px; }

@@ -3,6 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { Router, provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 import { IntegracaoAndroid, avisoDescansoLigado, compartilharLink, salvarAvisoDescanso } from './android';
+import { fecharNoVoltar } from './voltar';
 
 describe('voltar do Android', () => {
   let integracao: IntegracaoAndroid;
@@ -23,6 +24,22 @@ describe('voltar do Android', () => {
   });
 
   const em = (url: string) => vi.spyOn(router, 'url', 'get').mockReturnValue(url);
+
+  it('fecha a folha do próprio template (ex.: resumo do treino) sem sair da tela, a de maior prioridade primeiro', () => {
+    em('/treino');
+    let resumo = true;
+    let tutorial = true;
+    TestBed.runInInjectionContext(() => {
+      fecharNoVoltar(() => resumo && !(resumo = false));
+      fecharNoVoltar(() => tutorial && !(tutorial = false), 10);
+    });
+    integracao.voltar(true);
+    expect([tutorial, resumo]).toEqual([false, true]);
+    integracao.voltar(true);
+    expect(resumo).toBe(false);
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+    TestBed.resetTestingModule(); // destrói o injetor: os tratadores saem da lista
+  });
 
   it('fecha o diálogo aberto antes de tudo', () => {
     em('/hoje');

@@ -6,6 +6,7 @@ import { App } from '@capacitor/app';
 import { FeedbackApi, PerfilApi } from '../core/api';
 import { NO_APP } from '../core/cofre';
 import { CategoriaFeedback } from '../core/modelos';
+import { fecharNoVoltar } from '../core/voltar';
 
 export const NOME_MAX = 100;
 export const MENSAGEM_MIN = 10;
@@ -53,6 +54,7 @@ export class FeedbackTela implements OnInit {
   private readonly tela: string | null = (history.state?.tela as string | undefined) ?? null;
 
   protected readonly aberto = signal(false);
+  private readonly fecharLista = fecharNoVoltar(() => this.aberto() && (this.aberto.set(false), true));
   private readonly escolhida = computed(() => CATEGORIAS.find(c => c.valor === this.categoria()));
   protected readonly icone = computed(() => this.escolhida()?.icone ?? 'chat');
   protected readonly rotuloCategoria = computed(() => this.escolhida()?.rotulo ?? 'Selecione…');

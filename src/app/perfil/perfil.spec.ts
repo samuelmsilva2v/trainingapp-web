@@ -140,7 +140,7 @@ describe('PerfilTela', () => {
     expect(linhas[0].querySelectorAll('.bolinha').length).toBe(3);
     expect(linhas[0].querySelectorAll('.bolinha.cheia').length).toBe(1);
     expect(linhas[0].querySelector('.bolinha')!.getAttribute('aria-label')).toBe('Faixa 1 de 3, conquistada');
-    expect(linhas[0].textContent).toContain('2/10 treinos');
+    expect(linhas[0].textContent).toContain('2/10 dias');
     expect(linhas[0].querySelector('[role=progressbar]')!.getAttribute('aria-valuemax')).toBe('10');
     // Faixa única: cadeado, sem barra. Família completa: selo.
     expect(linhas[1].querySelector('[role=progressbar]')).toBeNull();
@@ -159,8 +159,8 @@ describe('PerfilTela', () => {
     expect(topo.getAttribute('aria-expanded')).toBe('true');
     const faixas = [...tela.querySelectorAll('.faixas li')];
     expect(faixas.length).toBe(3);
-    expect(faixas[0].textContent).toContain('Primeiro treino · 1 treino');
-    expect(faixas[2].textContent).toContain('Rotina de ferro · 50 treinos');
+    expect(faixas[0].textContent).toContain('Primeiro treino · 1 dia');
+    expect(faixas[2].textContent).toContain('Rotina de ferro · 50 dias');
     expect(faixas[0].classList).toContain('ganha');
   });
 

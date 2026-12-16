@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { ListaSuspensa } from '../../compartilhado/lista-suspensa';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { catchError, debounceTime, distinctUntilChanged, of, switchMap, tap } from 'rxjs';
 import { ExerciciosApi } from '../../core/api';
@@ -29,7 +30,7 @@ export interface DadosSeletor {
 
 @Component({
   selector: 'app-seletor-exercicio',
-  imports: [TelaErro, Carregando, Estrelas, TagsGrupos],
+  imports: [TelaErro, Carregando, Estrelas, TagsGrupos, ListaSuspensa],
   templateUrl: './seletor-exercicio.html',
   styleUrl: './seletor-exercicio.scss',
 })
@@ -100,11 +101,6 @@ export class SeletorExercicio {
 
   protected digitar(evento: Event): void {
     this.busca.set((evento.target as HTMLInputElement).value);
-  }
-
-  protected escolherEquipamento(evento: Event): void {
-    const valor = (evento.target as HTMLSelectElement).value;
-    this.equipamento.set(valor ? (valor as Equipamento) : null);
   }
 
   protected ampliarFoto(exercicio: Exercicio): void {

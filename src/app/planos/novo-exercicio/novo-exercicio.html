@@ -13,15 +13,10 @@
            [value]="nome()" (input)="nome.set($any($event.target).value)" />
   </label>
 
-  <label class="campo">
+  <div class="campo">
     <span class="rotulo suave">Grupo muscular principal</span>
-    <select (change)="escolher(grupo, $event)">
-      <option value="" [selected]="grupo() === null">Selecione…</option>
-      @for (g of grupos; track g.valor) {
-        <option [value]="g.valor" [selected]="grupo() === g.valor">{{ g.rotulo }}</option>
-      }
-    </select>
-  </label>
+    <app-lista-suspensa [opcoes]="grupos" [valor]="grupo()" rotulo="Grupo muscular principal" (mudou)="grupo.set($event)" />
+  </div>
 
   <div class="campo" role="group" aria-labelledby="rotulo-secundarios">
     <span id="rotulo-secundarios" class="rotulo suave">Também trabalha (opcional, até 2)</span>
@@ -33,18 +28,13 @@
         }
       }
     </div>
-    <span class="suave dica">Cada série conta meia série para eles no seu nível por grupo.</span>
+    <span class="suave dica">Cada série conta como meia série para eles na visão Corpo do Histórico.</span>
   </div>
 
-  <label class="campo">
+  <div class="campo">
     <span class="rotulo suave">Equipamento</span>
-    <select (change)="escolher(equipamento, $event)">
-      <option value="" [selected]="equipamento() === null">Selecione…</option>
-      @for (e of equipamentos; track e.valor) {
-        <option [value]="e.valor" [selected]="equipamento() === e.valor">{{ e.rotulo }}</option>
-      }
-    </select>
-  </label>
+    <app-lista-suspensa [opcoes]="equipamentos" [valor]="equipamento()" rotulo="Equipamento" (mudou)="equipamento.set($event)" />
+  </div>
 
   @if (erro()) {
     <p class="erro" role="alert">{{ erro() }}</p>

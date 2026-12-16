@@ -184,8 +184,14 @@ input.valor.carga.longa { font-size: 17px; }
 
 .vazio { padding: 24px 8px; text-align: center; }
 .adicionar { width: 100%; margin-top: 4px; }
-/* Laranja do Stitch (secondary-container) com o texto escuro do tema (on-secondary-container). */
-.criar { width: 100%; background: var(--c-secundaria); color: var(--c-sobre-secundaria); &:hover { background: var(--c-secundaria-hover); } }
+/* Ação secundária: contorno laranja, para "Adicionar exercício" (do catálogo) continuar sendo a principal. */
+.criar {
+  width: 100%;
+  background: transparent;
+  color: var(--c-secundaria-texto);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-secundaria) 60%, transparent);
+  &:hover { background: color-mix(in srgb, var(--c-secundaria) 12%, transparent); }
+}
 
 .rodape {
   position: fixed;

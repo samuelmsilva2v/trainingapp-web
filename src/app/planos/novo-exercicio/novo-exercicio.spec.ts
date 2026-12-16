@@ -30,9 +30,10 @@ describe('NovoExercicio', () => {
       campo.dispatchEvent(new Event('input'));
     };
     const escolher = (indice: number, valor: string) => {
-      const select = tela.querySelectorAll<HTMLSelectElement>('select')[indice];
-      select.value = valor;
-      select.dispatchEvent(new Event('change'));
+      tela.querySelectorAll<HTMLButtonElement>('app-lista-suspensa .gatilho')[indice].click();
+      fixture.detectChanges();
+      tela.querySelector<HTMLButtonElement>(`app-lista-suspensa [data-valor="${valor}"]`)!.click();
+      fixture.detectChanges();
     };
     return { fixture, tela, salvar, digitar, escolher, criar, close };
   }

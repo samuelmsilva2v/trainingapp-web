@@ -45,7 +45,11 @@
                [attr.aria-label]="'Nível ' + n.nivel + ': faltam ' + n.faltam + ' XP para o nível ' + (n.nivel + 1)">
             <div class="nivel-barra" [style.width.%]="n.fracao * 100"></div>
           </div>
-          <span class="suave num nivel-texto">{{ n.ganho > 0 ? '+' + n.ganho + ' XP · ' : '' }}{{ n.faltam }} p/ Nv {{ n.nivel + 1 }}</span>
+          @if (semXpHoje()) {
+            <span class="suave nivel-texto">XP só no 1º treino do dia</span>
+          } @else {
+            <span class="suave num nivel-texto">{{ n.ganho > 0 ? '+' + n.ganho + ' XP · ' : '' }}{{ n.faltam }} p/ Nv {{ n.nivel + 1 }}</span>
+          }
         </div>
       }
     </section>
@@ -93,7 +97,7 @@
             <button mat-menu-item [disabled]="!podeTrocar()" (click)="trocarExercicio()">
               <span class="icone" aria-hidden="true">find_replace</span> Trocar exercício
             </button>
-            <button mat-menu-item (click)="adicionarExercicio()">
+            <button mat-menu-item [disabled]="cheio()" (click)="adicionarExercicio()">
               <span class="icone" aria-hidden="true">add</span> Adicionar depois deste
             </button>
             <button mat-menu-item (click)="abrirLista()">
@@ -229,7 +233,7 @@
           }
         </div>
 
-        <button type="button" class="btn btn-secundario" (click)="adicionarSerie()">
+        <button type="button" class="btn btn-secundario" [disabled]="blocos().length >= maxSeries" (click)="adicionarSerie()">
           <span class="icone" aria-hidden="true">add</span> Adicionar série
         </button>
       </section>
@@ -297,7 +301,11 @@
       <dl class="totais">
         <div><dt>séries</dt><dd class="num">{{ store.seriesConcluidas() }}</dd></div>
         <div><dt>xp</dt><dd class="num">{{ previa()?.xpGanho ?? '—' }}</dd></div>
-        <div><dt>kg<span class="so-leitor"> de carga</span></dt><dd class="num">{{ formatarKg(volume()) }}</dd></div>
+        @if (volume() === 0 && repsSemCarga() > 0) {
+          <div><dt>reps<span class="so-leitor"> de peso corporal</span></dt><dd class="num">{{ repsSemCarga() }}</dd></div>
+        } @else {
+          <div><dt>kg<span class="so-leitor"> de carga</span></dt><dd class="num">{{ formatarKg(volume()) }}</dd></div>
+        }
         <div><dt>tempo</dt><dd class="num">{{ cronometro(decorrido()) }}</dd></div>
       </dl>
       <!-- Com extras, a composição soma o XP do quadro: séries + bônus + conquistas + desafios. -->

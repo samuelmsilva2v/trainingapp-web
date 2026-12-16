@@ -43,6 +43,8 @@ export class AuthTela implements OnInit {
   /** Mensagem de sucesso; quando existe, ela substitui o formulário. */
   protected readonly aviso = signal<string | null>(null);
   protected readonly googleAtivo = signal(false);
+  /** Chegou aqui depois de excluir a conta (`/entrar?conta=excluida`). */
+  protected readonly contaExcluida = signal(false);
   protected readonly entrandoComGoogle = signal(false);
   private clienteGoogle: GoogleCodigo | null = null;
   /** Só no app: o client id web que o Credential Manager usa. */
@@ -78,9 +80,12 @@ export class AuthTela implements OnInit {
         return;
       }
       // Ex.: "Sua sessão expirou. Entre de novo.", deixado pela abertura do app; aparece uma vez, no lugar do erro.
+      if (this.modo === 'entrar' && this.rota.snapshot.queryParamMap.get('conta') === 'excluida') {
+        this.contaExcluida.set(true);
+      }
       const avisoLogin = this.auth.avisoLogin();
       if (avisoLogin && this.modo === 'entrar') {
-        this.erro.set(avisoLogin);
+        this.mostrarErro(avisoLogin);
         this.auth.avisoLogin.set(null);
       }
       this.iniciarGoogle();
@@ -94,19 +99,46 @@ export class AuthTela implements OnInit {
     abrirDocumento(this.dialogo, tipo);
   }
 
+  /**
+   * Erro do formulário. O de pendência acompanha o que ainda falta (some ao corrigir), e o das senhas diferentes não se
+   * repete: o aviso embaixo do campo de confirmação já diz.
+   */
+  private readonly erroDePendencia = signal(false);
+  protected readonly erroVisivel = computed(() => {
+    const erro = this.erroDePendencia() ? this.pendencia() : this.erro();
+    return erro === 'As senhas não conferem.' && this.confirmacao() ? null : erro;
+  });
+
+  private mostrarErro(erro: string | null): void {
+    this.erroDePendencia.set(false);
+    this.erro.set(erro);
+  }
+
+  /**
+   * Enter num campo que não é o último vai para o próximo em vez de enviar; sem próximo (null), envia. Não devolve valor:
+   * no Angular, um handler que devolve false cancela o evento (e o Enter deixaria de enviar).
+   */
+  protected proximoCampo(evento: Event, id: string | null): void {
+    const proximo = id ? document.getElementById(id) : null;
+    if (!proximo) return;
+    evento.preventDefault();
+    proximo.focus();
+  }
+
   protected enviar(): void {
     if (this.enviando()) return;
     const pendencia = this.pendencia();
     if (pendencia) {
       this.erro.set(pendencia);
+      this.erroDePendencia.set(true);
       return;
     }
     this.enviando.set(true);
-    this.erro.set(null);
+    this.mostrarErro(null);
     const email = this.email().trim();
     const falhou = (e: unknown) => {
       this.enviando.set(false);
-      this.erro.set(mensagemDeErro(e));
+      this.mostrarErro(mensagemDeErro(e));
     };
     const concluiu = (mensagem: string) => () => {
       this.enviando.set(false);
@@ -147,7 +179,7 @@ export class AuthTela implements OnInit {
       },
       error: e => {
         this.enviando.set(false);
-        this.erro.set(mensagemDeErro(e));
+        this.mostrarErro(mensagemDeErro(e));
       },
     });
   }
@@ -158,7 +190,7 @@ export class AuthTela implements OnInit {
 
   /** Abre o popup do Google. O cliente já foi criado ao carregar a tela: o navegador só deixa abrir popup direto do clique. */
   protected entrarComGoogle(): void {
-    this.erro.set(null);
+    this.mostrarErro(null);
     if (this.webClientId) {
       void this.entrarComGoogleNoApp(this.webClientId);
       return;
@@ -172,7 +204,7 @@ export class AuthTela implements OnInit {
       return null;
     });
     if (!idToken) {
-      this.erro.set('O Google não autorizou o login. Tente de novo.');
+      this.mostrarErro('O Google não autorizou o login. Tente de novo.');
       return;
     }
     this.entrarPeloGoogle(this.auth.entrarComGoogleIdToken(idToken));
@@ -195,7 +227,7 @@ export class AuthTela implements OnInit {
           // Fechar o popup é desistir, sem erro; já o navegador bloquear a abertura precisa de aviso.
           tipo => {
             if (tipo === 'popup_failed_to_open') {
-              this.erro.set('Não foi possível abrir a janela do Google. Libere os pop-ups e tente de novo.');
+              this.mostrarErro('Não foi possível abrir a janela do Google. Libere os pop-ups e tente de novo.');
             }
           },
         )
@@ -211,7 +243,7 @@ export class AuthTela implements OnInit {
 
   private codigoDoGoogle(codigo?: string): void {
     if (!codigo) {
-      this.erro.set('O Google não autorizou o login. Tente de novo.');
+      this.mostrarErro('O Google não autorizou o login. Tente de novo.');
       return;
     }
     this.entrarPeloGoogle(this.auth.entrarComGoogle(codigo));
@@ -223,7 +255,7 @@ export class AuthTela implements OnInit {
       next: () => this.entrou(),
       error: e => {
         this.entrandoComGoogle.set(false);
-        this.erro.set(mensagemDeErro(e));
+        this.mostrarErro(mensagemDeErro(e));
       },
     });
   }

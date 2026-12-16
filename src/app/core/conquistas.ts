@@ -10,7 +10,7 @@ export interface FamiliaConquista {
   completa: boolean;
   /** Família de uma faixa só (ex.: De volta): sem barra nem bolinhas. */
   unica: boolean;
-  /** Ex.: "37/50 treinos", "melhor: 12/30 dias", "Nível 7/10". */
+  /** Ex.: "37/50 dias", "melhor: 12/30 dias", "Nível 7/10". */
   progresso: string;
 }
 
@@ -24,7 +24,7 @@ interface Unidade {
  * (por isso "melhor:"). shortcut: se a API renomear uma família, ela fica sem unidade ("12/30"); trocar por um campo da API.
  */
 const UNIDADES: Record<string, Unidade> = {
-  'Constância': { sufixo: 'treinos' },
+  'Constância': { sufixo: 'dias' }, // dias com treino válido (a API conta um por dia)
   'Sequência': { prefixo: 'melhor: ', sufixo: 'dias' },
   'Semanas firmes': { prefixo: 'melhor: ', sufixo: 'semanas' },
   'Recordes': { sufixo: 'recordes' },
@@ -42,7 +42,7 @@ function comUnidade(familia: string, valor: string): string {
   return `${u.prefixo ?? ''}${valor}${u.sufixo ? ' ' + u.sufixo : ''}`;
 }
 
-/** Meta de uma faixa com a unidade, para a lista expandida: "7 dias", "Nível 5", "50 treinos". */
+/** Meta de uma faixa com a unidade, para a lista expandida: "7 dias", "Nível 5", "50 recordes". */
 export function metaComUnidade(familia: string, meta: number): string {
   // Meta 1 no singular: "1 treino", "1 recorde" (todos os sufixos fazem o plural com "s").
   const texto = comUnidade(familia, String(meta)).replace(/^melhor: /, '');

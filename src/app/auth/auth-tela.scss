@@ -1,5 +1,15 @@
 :host { display: block; min-height: 100dvh; }
 
+/* Faixa atrás da barra de status do Android: ao rolar (cadastro), o conteúdo não passa por baixo dos ícones. */
+:host::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
+  height: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  background: var(--c-fundo);
+}
+
 .pagina {
   position: relative;
   overflow: hidden;

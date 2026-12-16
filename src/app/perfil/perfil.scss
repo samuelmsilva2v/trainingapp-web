@@ -105,13 +105,30 @@ input {
 /* Conta */
 .email { overflow-wrap: anywhere; }
 .campos { display: flex; flex-direction: column; gap: 12px; }
+.com-olho { position: relative; display: flex; align-items: center; }
+.olho {
+  position: absolute;
+  right: 4px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--c-texto-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  .icone { font-size: 20px; }
+  &:active { background: var(--c-sup-4); }
+}
+.nao-confere { margin: 0; display: flex; align-items: center; gap: 4px; color: var(--c-secundaria-texto); font: 600 12px/16px var(--fonte-corpo); .icone { font-size: 16px; } }
 .linha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .acao.perigo .legenda-forte { color: var(--c-perigo); }
 .exclusao { padding: 12px; border-radius: var(--r-sm); background: var(--c-sup-1); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-perigo) 40%, transparent); display: flex; flex-direction: column; gap: 12px; }
 .exclusao-titulo { margin: 0; font: 700 14px/20px var(--fonte-corpo); color: var(--c-perigo); }
 .btn-excluir { background: var(--c-perigo-fundo); color: var(--c-sobre-perigo); &:hover:not(:disabled) { background: var(--c-perigo-fundo-hover); } }
 
-/* Dados do treino */
+/* Linhas de ação (Configurações, Rever tutorial, Conta) */
 .acao {
   width: 100%;
   min-height: 52px;
@@ -129,7 +146,6 @@ input {
   .suave { font-size: 11px; line-height: 14px; }
   &:disabled { cursor: default; }
 }
-.breve { flex-shrink: 0; padding: 2px 8px; border-radius: 9999px; background: var(--c-secundaria); color: var(--c-sobre-secundaria); font: 700 10px/14px var(--fonte-corpo); letter-spacing: 0.05em; text-transform: uppercase; }
 
 /* Conquistas: dropdown */
 .conquistas-card { gap: 12px; }

@@ -28,12 +28,8 @@
   </div>
 
   <div class="secundarios">
-    <select aria-label="Equipamento" (change)="escolherEquipamento($event)">
-      <option value="">Equipamento: todos</option>
-      @for (e of equipamentos; track e.valor) {
-        <option [value]="e.valor">{{ e.rotulo }}</option>
-      }
-    </select>
+    <app-lista-suspensa [opcoes]="equipamentos" [valor]="equipamento()" rotulo="Equipamento" vazio="Equipamento: todos"
+                        [compacta]="true" (mudou)="equipamento.set($event)" />
     <label class="alternar">
       <input type="checkbox" role="switch" [checked]="apenasMeus()" (change)="apenasMeus.set(!apenasMeus())" />
       <span class="trilho" aria-hidden="true"></span>

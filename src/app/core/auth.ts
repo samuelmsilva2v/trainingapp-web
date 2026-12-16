@@ -7,6 +7,7 @@ import { guardar, lerArmazenado } from './armazenamento';
 import { CofreRefresh } from './cofre';
 import { apagarTreinoLocal } from './treino-store';
 import { Acesso } from './modelos';
+import { definirConta } from './conta';
 import { Falha, falhaDe } from './falha';
 
 /**
@@ -120,20 +121,21 @@ export class AuthStore {
     return this.api.excluirConta(prova).pipe(
       tap(() => {
         apagarTreinoLocal();
-        this.irParaEntrar();
+        this.irParaEntrar('/entrar?conta=excluida');
       }),
     );
   }
 
   /** Recarrega o app na tela de login: nada da conta anterior (planos, treino em andamento) fica na memória. */
-  irParaEntrar(): void {
+  irParaEntrar(destino = '/entrar'): void {
     // No app, espera apagar o refresh guardado: recarregar antes faria o app entrar de novo com ele.
-    void this.limpar().finally(() => location.assign('/entrar'));
+    void this.limpar().finally(() => location.assign(destino));
   }
 
   private definir(acesso: Acesso): string {
     if (acesso.refresh) void this.cofre.gravar(acesso.refresh);
     this.token = acesso.acesso;
+    definirConta(contaDoToken(acesso.acesso));
     this.logado.set(true);
     gravarMarcaDeSessao(true);
     return acesso.acesso;
@@ -175,4 +177,14 @@ export function destinoAposLogin(): string {
   const destino = lerArmazenado(DESTINO_APOS_LOGIN);
   guardar(DESTINO_APOS_LOGIN, null);
   return destino?.startsWith(PREFIXO_COMPARTILHADO) ? destino : '/hoje';
+}
+
+/** O `sub` (id da conta) do access token, sem validar: só para separar o que cada conta guarda no aparelho. */
+function contaDoToken(token: string): string | null {
+  try {
+    const carga = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return (JSON.parse(atob(carga)) as { sub?: string }).sub ?? null;
+  } catch {
+    return null;
+  }
 }

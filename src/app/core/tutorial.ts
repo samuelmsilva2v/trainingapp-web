@@ -1,4 +1,5 @@
 import { guardar, lerJson } from './armazenamento';
+import { contaAtual } from './conta';
 
 /** Um passo do tutorial: `alvo` é o valor de `data-tour` do elemento destacado; sem alvo, o balão fica no centro. */
 export interface Passo {
@@ -230,19 +231,32 @@ export const TUTORIAIS: Tutorial[] = [
   },
 ];
 
-const CHAVE = 'trainingapp.tutoriaisVistos';
+/** Antes era um só por aparelho; agora cada conta tem o seu (conta nova num celular já usado também vê as dicas). */
+const CHAVE_ANTIGA = 'trainingapp.tutoriaisVistos';
+
+function chave(): string {
+  return `${CHAVE_ANTIGA}:${contaAtual() ?? ''}`;
+}
 
 export function tutoriaisVistos(): Set<string> {
-  return new Set(lerJson<string[]>(CHAVE) ?? []);
+  const vistos = lerJson<string[]>(chave());
+  if (vistos) return new Set(vistos);
+  // A lista antiga, de antes de separar por conta, fica com a primeira conta que entrar depois da atualização.
+  const antiga = lerJson<string[]>(CHAVE_ANTIGA);
+  if (antiga && contaAtual()) {
+    guardar(chave(), JSON.stringify(antiga));
+    guardar(CHAVE_ANTIGA, null);
+  }
+  return new Set(antiga ?? []);
 }
 
 export function marcarVisto(id: string): void {
-  guardar(CHAVE, JSON.stringify([...tutoriaisVistos(), id]));
+  guardar(chave(), JSON.stringify([...tutoriaisVistos(), id]));
 }
 
 /** "Rever tutorial" no Perfil: as dicas voltam na próxima visita a cada tela. */
 export function reverTutoriais(): void {
-  guardar(CHAVE, null);
+  guardar(chave(), JSON.stringify([]));
 }
 
 /** O tutorial a mostrar agora: o primeiro não visto da rota cujo gatilho já está na tela. */

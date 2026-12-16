@@ -13,6 +13,7 @@ import { NO_APP } from './cofre';
 import { guardar, lerArmazenado } from './armazenamento';
 import { CANAL_LEMBRETE, reagendarLembretes } from './lembrete';
 import { ligarNotificacaoDoTreino } from './notificacao-treino';
+import { fecharAbertoNoVoltar } from './voltar';
 
 /** Onde o voltar do sistema fecha o app: a tela inicial de quem está logado e a de quem não está. */
 const SAIDAS = ['/hoje', '/entrar'];
@@ -74,6 +75,14 @@ export class IntegracaoAndroid {
 
   /** Fecha o diálogo aberto; senão volta uma tela; só nas telas iniciais fecha o app. */
   voltar(podeVoltar: boolean): void {
+    // Menu do Material (ex.: o ⋮ do card no treino): fecha como o Esc faria.
+    const menu = document.querySelector<HTMLElement>('.mat-mdc-menu-panel');
+    if (menu) {
+      menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
+      return;
+    }
+    // Tutorial e folhas do próprio template (ex.: o resumo do treino) ficam por cima da tela, sem ser MatDialog.
+    if (fecharAbertoNoVoltar()) return;
     const aberto = this.dialogo.openDialogs.at(-1);
     if (aberto) {
       // Diálogo com regra própria de fechar (ex.: seletor com exercícios marcados pede confirmação).

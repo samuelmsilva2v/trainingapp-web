@@ -201,20 +201,6 @@
       </button>
     </section>
 
-    <section class="card" aria-label="Dados do treino">
-      <header class="card-topo">
-        <h2 class="titulo"><span class="icone" aria-hidden="true">database</span> Dados do treino</h2>
-      </header>
-      <button type="button" class="acao" disabled>
-        <span class="caixa"><span class="icone" aria-hidden="true">download</span></span>
-        <span class="texto">
-          <span class="legenda-forte">Exportar relatório</span>
-          <span class="suave">Seu histórico de treinos em arquivo</span>
-        </span>
-        <span class="breve">Em breve</span>
-      </button>
-    </section>
-
     @if (gamificacao.dados()?.desafios?.length) {
       <section class="card desafios-card" aria-label="Desafios da semana" data-tour="perfil-desafios">
         <div class="card-topo">
@@ -315,15 +301,43 @@
       @if (temSenha()) {
         @if (trocandoSenha()) {
           <form class="campos" (submit)="$event.preventDefault(); trocarSenha()">
-            <label class="campo">
-              <span class="legenda">Senha atual</span>
-              <input type="password" maxlength="72" autocomplete="current-password" [value]="senhaAtual()" (input)="senhaAtual.set($any($event.target).value)" />
-            </label>
-            <label class="campo">
-              <span class="legenda">Nova senha</span>
-              <input type="password" maxlength="72" autocomplete="new-password" [value]="novaSenha()" (input)="novaSenha.set($any($event.target).value)" />
+            <div class="campo">
+              <label class="legenda" for="senha-atual">Senha atual</label>
+              <div class="com-olho">
+                <input id="senha-atual" [type]="mostrarSenhas() ? 'text' : 'password'" maxlength="72" autocomplete="current-password"
+                       [value]="senhaAtual()" (input)="senhaAtual.set($any($event.target).value)" />
+                <button type="button" class="olho" [attr.aria-label]="mostrarSenhas() ? 'Ocultar senhas' : 'Revelar senhas'"
+                        [attr.aria-pressed]="mostrarSenhas()" (click)="mostrarSenhas.set(!mostrarSenhas())">
+                  <span class="icone" aria-hidden="true">{{ mostrarSenhas() ? 'visibility_off' : 'visibility' }}</span>
+                </button>
+              </div>
+            </div>
+            <div class="campo">
+              <label class="legenda" for="senha-nova">Nova senha</label>
+              <div class="com-olho">
+                <input id="senha-nova" [type]="mostrarSenhas() ? 'text' : 'password'" maxlength="72" autocomplete="new-password"
+                       [value]="novaSenha()" (input)="novaSenha.set($any($event.target).value)" />
+                <button type="button" class="olho" [attr.aria-label]="mostrarSenhas() ? 'Ocultar senhas' : 'Revelar senhas'"
+                        [attr.aria-pressed]="mostrarSenhas()" (click)="mostrarSenhas.set(!mostrarSenhas())">
+                  <span class="icone" aria-hidden="true">{{ mostrarSenhas() ? 'visibility_off' : 'visibility' }}</span>
+                </button>
+              </div>
               <app-forca-senha [senha]="novaSenha()" />
-            </label>
+            </div>
+            <div class="campo">
+              <label class="legenda" for="senha-confirmacao">Confirmar nova senha</label>
+              <div class="com-olho">
+                <input id="senha-confirmacao" [type]="mostrarSenhas() ? 'text' : 'password'" maxlength="72" autocomplete="new-password"
+                       [value]="confirmacaoSenha()" (input)="confirmacaoSenha.set($any($event.target).value)" />
+                <button type="button" class="olho" [attr.aria-label]="mostrarSenhas() ? 'Ocultar senhas' : 'Revelar senhas'"
+                        [attr.aria-pressed]="mostrarSenhas()" (click)="mostrarSenhas.set(!mostrarSenhas())">
+                  <span class="icone" aria-hidden="true">{{ mostrarSenhas() ? 'visibility_off' : 'visibility' }}</span>
+                </button>
+              </div>
+              @if (confirmacaoSenha() && confirmacaoSenha() !== novaSenha()) {
+                <p class="nao-confere" role="alert"><span class="icone" aria-hidden="true">warning</span> As senhas não conferem.</p>
+              }
+            </div>
             <div class="linha">
               <button type="button" class="btn btn-secundario" (click)="trocandoSenha.set(false)">Cancelar</button>
               <button type="submit" class="btn btn-primario" [disabled]="!senhaValida() || salvando()">Salvar senha</button>

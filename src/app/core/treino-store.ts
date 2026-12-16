@@ -47,7 +47,8 @@ export function apagarTreinoLocal(): void {
 
 const semRede = (erro: unknown) => erro instanceof HttpErrorResponse && erro.status === 0;
 const conflito = (erro: unknown): erro is HttpErrorResponse => erro instanceof HttpErrorResponse && erro.status === 409;
-const recusado = (erro: unknown) => erro instanceof HttpErrorResponse && (erro.status === 409 || erro.status === 422);
+// 400 também: um envio inválido nunca vai passar, por mais que se tente de novo.
+const recusado = (erro: unknown) => erro instanceof HttpErrorResponse && [400, 409, 422].includes(erro.status);
 
 /**
  * Mantém a sessão em andamento no cliente e a reenvia inteira para a API a cada mudança (PUT idempotente com ids

@@ -2,6 +2,9 @@ import { Equipamento, ExercicioLocal, SerieLocal, SessaoLocal, TipoSerie } from 
 
 /** Máximo de drops depois de uma série, no plano e na execução (igual à API). */
 export const MAX_DROPS = 3;
+/** Séries (sem contar os drops) por exercício e exercícios por treino: os mesmos limites do plano e da API. */
+export const MAX_SERIES = 20;
+export const MAX_EXERCICIOS = 30;
 
 /** Metas de um exercício novo: no editor de plano e ao adicionar um no treino. */
 export const META_PADRAO = { series: 3, repsMin: 8, repsMax: 12, descansoSegundos: 90 } as const;

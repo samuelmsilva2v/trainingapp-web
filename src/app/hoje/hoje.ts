@@ -36,6 +36,8 @@ interface ItemCartao {
   repsMin: number;
   repsMax: number;
   carga: number | null;
+  /** Etapas de drop-set além da primeira (0 = séries normais). */
+  drops: number;
   descanso: number | null;
   feitas: number;
   total: number;
@@ -108,7 +110,7 @@ export class HojeTela implements OnInit {
     if (s) {
       const itens = s.exercicios.map(e => ({
         id: e.id, nome: e.nome, series: e.metaSeries, repsMin: e.metaRepsMin, repsMax: e.metaRepsMax,
-        carga: ehPesoCorporal(e) ? null : e.metaCarga, descanso: e.metaDescansoSegundos,
+        carga: ehPesoCorporal(e) ? null : e.metaCarga, drops: e.metaDrops ?? 0, descanso: e.metaDescansoSegundos,
         feitas: seriesFeitas(e), total: totalSeries(e),
       }));
       return {
@@ -123,7 +125,7 @@ export class HojeTela implements OnInit {
       andamento: false, titulo: dia.nome, ordem: dia.ordem, iniciadaEm: null, feitas: 0, totalSeries: 0, atual: 0,
       itens: dia.exercicios.map(e => ({
         id: e.id, nome: e.exercicioNome, series: e.series, repsMin: e.repsMin, repsMax: e.repsMax,
-        carga: ehPesoCorporal(e) ? null : e.cargaAlvo, descanso: e.descansoSegundos, feitas: 0, total: e.series,
+        carga: ehPesoCorporal(e) ? null : e.cargaAlvo, drops: e.drops ?? 0, descanso: e.descansoSegundos, feitas: 0, total: e.series,
       })),
     };
   });
@@ -153,15 +155,6 @@ export class HojeTela implements OnInit {
   ngOnInit(): void {
     // Na abertura a casca já busca; ao voltar de outra aba, busca de novo (a sequência pode ter mudado).
     if (this.gamificacao.dados()) this.gamificacao.atualizar();
-    this.perfilApi.obter().subscribe({
-      next: perfil => {
-        this.nome.set(perfil.nome.trim().split(/\s+/)[0] || null);
-        this.lembretePesoDias.set(perfil.lembretePesoDias);
-        this.modeloCorpo.set(perfil.modeloCorpo ?? 'MASCULINO');
-        if (perfil.lembretePesoDias) this.pesoApi.listar().subscribe({ next: pesos => this.pesos.set(pesos), error: () => {} });
-      },
-      error: () => this.nome.set(null),
-    });
     this.carregar();
     this.maestriaApi.obter().subscribe({ next: m => this.maestria.set(m), error: () => this.maestria.set(null) });
   }
@@ -195,7 +188,24 @@ export class HojeTela implements OnInit {
     this.pesagemAdiadaEm.set(hoje);
   }
 
+  /** Sem rede o perfil falha; ele é buscado de novo a cada carga da tela até chegar (a saudação fica sem nome até lá). */
+  private perfilCarregado = false;
+
+  private carregarPerfil(): void {
+    this.perfilApi.obter().subscribe({
+      next: perfil => {
+        this.perfilCarregado = true;
+        this.nome.set(perfil.nome.trim().split(/\s+/)[0] || null);
+        this.lembretePesoDias.set(perfil.lembretePesoDias);
+        this.modeloCorpo.set(perfil.modeloCorpo ?? 'MASCULINO');
+        if (perfil.lembretePesoDias) this.pesoApi.listar().subscribe({ next: pesos => this.pesos.set(pesos), error: () => {} });
+      },
+      error: () => undefined,
+    });
+  }
+
   protected carregar(): void {
+    if (!this.perfilCarregado) this.carregarPerfil();
     this.carregando.set(true);
     this.erro.set(null);
     this.api.hoje().subscribe({

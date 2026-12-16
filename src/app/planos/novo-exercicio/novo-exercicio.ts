@@ -3,12 +3,14 @@ import { MatDialogRef } from '@angular/material/dialog';
 import { ExerciciosApi, mensagemDeErro } from '../../core/api';
 import { Equipamento, Exercicio, GrupoMuscular } from '../../core/modelos';
 import { EQUIPAMENTOS, GRUPOS } from '../../core/rotulos';
+import { ListaSuspensa } from '../../compartilhado/lista-suspensa';
 
 const NOME_MAX = 150;
 
 /** Folha "Novo exercício": cria um exercício próprio e fecha devolvendo o exercício criado. */
 @Component({
   selector: 'app-novo-exercicio',
+  imports: [ListaSuspensa],
   templateUrl: './novo-exercicio.html',
   styleUrl: './novo-exercicio.scss',
 })
@@ -32,10 +34,6 @@ export class NovoExercicio {
     const tamanho = this.nome().trim().length;
     return tamanho > 0 && tamanho <= NOME_MAX && this.grupo() !== null && this.equipamento() !== null;
   });
-
-  protected escolher<T extends string>(alvo: { set(v: T | null): void }, evento: Event): void {
-    alvo.set(((evento.target as HTMLSelectElement).value as T) || null);
-  }
 
   /** Marca ou desmarca; com 2 marcados, um terceiro toque não faz nada (a dica diz "até 2"). */
   protected alternar(grupo: GrupoMuscular): void {

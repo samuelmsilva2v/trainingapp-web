@@ -1,3 +1,4 @@
+import { ExercicioLocal } from '../core/modelos';
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { Component, computed, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -15,13 +16,15 @@ export interface DadosLista {
 export type ResultadoLista = { ir: string } | { adicionar: true } | undefined;
 
 /** Pergunta antes de tirar um exercício do treino (pela lista ou pelo menu do card). */
-export function confirmarRemocao(dialogo: MatDialog, nome: string): Observable<boolean> {
+export function confirmarRemocao(dialogo: MatDialog, ex: ExercicioLocal): Observable<boolean> {
+  // posicaoPlano nulo = adicionado neste treino: não está no plano, então não há mudança a levar para lá.
+  const doPlano = ex.posicaoPlano !== null;
   return dialogo
     .open<ConfirmarDialogo, ConfirmarDados, boolean>(ConfirmarDialogo, {
       panelClass: 'dialogo-confirmar',
       data: {
         titulo: 'Remover exercício',
-        mensagem: `${nome} sai deste treino. Ao concluir, dá para levar a mudança para o plano.`,
+        mensagem: `${ex.nome} sai deste treino.${doPlano ? ' Ao concluir, dá para levar a mudança para o plano.' : ''}`,
         confirmar: 'Remover',
       },
     })
@@ -55,7 +58,7 @@ export class ExerciciosTreino {
   protected remover(id: string): void {
     const ex = this.exercicios().find(e => e.id === id);
     if (!ex) return;
-    confirmarRemocao(this.dialogo, ex.nome).subscribe(ok => {
+    confirmarRemocao(this.dialogo, ex).subscribe(ok => {
       const indice = this.exercicios().findIndex(e => e.id === id);
       if (ok && indice !== -1) this.store.removerExercicio(indice);
     });

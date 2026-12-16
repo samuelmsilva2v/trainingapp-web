@@ -63,13 +63,16 @@
         <p class="ou" aria-hidden="true"><span>ou cadastre com seu e-mail</span></p>
       }
 
+      @if (contaExcluida()) {
+        <p class="sucesso" role="status">Sua conta e todos os dados foram excluídos.</p>
+      }
       <form (submit)="$event.preventDefault(); enviar()">
         @if (modo === 'cadastrar') {
           <div class="campo">
             <label class="legenda" for="campo-nome">Como quer ser chamado</label>
             <div class="entrada">
               <span class="icone" aria-hidden="true">person</span>
-              <input id="campo-nome" type="text" maxlength="100" autocomplete="name" placeholder="Ex.: Lucas Barbell"
+              <input id="campo-nome" type="text" enterkeyhint="next" (keydown.enter)="proximoCampo($event, 'campo-email')" maxlength="100" autocomplete="name" placeholder="Ex.: Lucas Barbell"
                      [value]="nome()" (input)="nome.set($any($event.target).value)" />
             </div>
           </div>
@@ -79,7 +82,8 @@
             <label class="legenda" for="campo-email">E-mail</label>
             <div class="entrada">
               <span class="icone" aria-hidden="true">{{ modo === 'cadastrar' ? 'mail' : 'alternate_email' }}</span>
-              <input id="campo-email" type="email" maxlength="254" autocomplete="email" inputmode="email"
+              <input id="campo-email" type="email" [attr.enterkeyhint]="modo === 'esqueci' ? 'send' : 'next'"
+                     (keydown.enter)="proximoCampo($event, modo === 'esqueci' ? null : 'campo-senha')" maxlength="254" autocomplete="email" inputmode="email"
                      [placeholder]="modo === 'cadastrar' ? 'seu@email.com' : 'atleta@trainingapp.com'"
                      [value]="email()" (input)="email.set($any($event.target).value)" />
             </div>
@@ -95,7 +99,8 @@
             </div>
             <div class="entrada">
               <span class="icone" aria-hidden="true">lock</span>
-              <input id="campo-senha" [type]="mostrarSenha() ? 'text' : 'password'" maxlength="72"
+              <input id="campo-senha" [attr.enterkeyhint]="modo === 'entrar' ? 'go' : 'next'"
+                     (keydown.enter)="proximoCampo($event, modo === 'entrar' ? null : 'campo-confirmacao')" [type]="mostrarSenha() ? 'text' : 'password'" maxlength="72"
                      [attr.autocomplete]="modo === 'entrar' ? 'current-password' : 'new-password'"
                      [placeholder]="modo === 'entrar' ? '••••••••••••' : '8+ caracteres, com A, a, 1 e #'"
                      [value]="senha()" (input)="senha.set($any($event.target).value)" />
@@ -137,8 +142,8 @@
           </label>
         }
 
-        @if (erro()) {
-          <p class="erro" role="alert">{{ erro() }}</p>
+        @if (erroVisivel(); as e) {
+          <p class="erro" role="alert">{{ e }}</p>
         }
 
         <button type="submit" class="btn btn-primario enviar" [class.grande]="modo === 'cadastrar'" [disabled]="enviando()">

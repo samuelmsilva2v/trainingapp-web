@@ -30,7 +30,12 @@ export class Casca implements OnInit {
       if (document.visibilityState === 'visible') this.gamificacao.atualizar();
     };
     document.addEventListener('visibilitychange', aoVoltar);
-    inject(DestroyRef).onDestroy(() => document.removeEventListener('visibilitychange', aoVoltar));
+    // Com a barra de abas na tela, os avisos (snackbar) sobem acima dela para não cobrir as abas (styles.scss).
+    document.body.classList.add('com-abas');
+    inject(DestroyRef).onDestroy(() => {
+      document.removeEventListener('visibilitychange', aoVoltar);
+      document.body.classList.remove('com-abas');
+    });
   }
 
   ngOnInit(): void {
