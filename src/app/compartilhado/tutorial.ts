@@ -170,6 +170,7 @@ export class TutorialGuia {
 
     inject(DestroyRef).onDestroy(() => {
       observador.disconnect();
+      cancelAnimationFrame(quadro);
       removeEventListener('resize', medir);
       removeEventListener('scroll', medir, true);
       sub.unsubscribe();
