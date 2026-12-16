@@ -4,8 +4,8 @@ import {
   textoDoCartao, textoPorSemana, volumePorGrupo,
 } from './maestria';
 
-const grupo = (g: GrupoMuscular, series: number, dias: number | null, nivel = 1, inicio = 0): MaestriaGrupo => ({
-  grupo: g, series, nivel, seriesInicioNivel: inicio, seriesProximoNivel: 0, diasSemTreino: dias,
+const grupo = (g: GrupoMuscular, series: number, dias: number | null): MaestriaGrupo => ({
+  grupo: g, series, diasSemTreino: dias,
 });
 
 const exercicio = (exercicioId: string, g: GrupoMuscular, feitas: boolean[]): ExercicioLocal => ({
@@ -50,7 +50,7 @@ describe('maestria', () => {
   it('volume por grupo: séries do período, o auxiliar com o peso; exercício fora do período não conta', () => {
     const no = (series: number) => ({ series, cargaMaxima: 40, ultimaCarga: 40, repsMaximas: 10, ultimasReps: 10, ultimoTreino: '2026-12-14', pesoCorporal: false });
     const ex = (exercicioId: string, g: GrupoMuscular, periodo: ReturnType<typeof no> | null, secundarios: { grupo: GrupoMuscular; peso: number }[] = []) =>
-      ({ exercicioId, nome: exercicioId, grupo: g, secundarios, series: 99, selo: null, seriesProximoSelo: null, periodo });
+      ({ exercicioId, nome: exercicioId, grupo: g, secundarios, series: 99, periodo });
     const v = volumePorGrupo([
       ex('supino', 'PEITO', no(8), [{ grupo: 'TRICEPS', peso: 0.5 }, { grupo: 'OMBROS', peso: 0.25 }]),
       ex('triceps', 'TRICEPS', no(3)),

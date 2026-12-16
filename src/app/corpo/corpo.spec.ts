@@ -10,13 +10,13 @@ import { GrupoFolha } from './grupo-folha';
 
 const maestria: Maestria = {
   grupos: [
-    { grupo: 'PEITO', series: 30, nivel: 2, seriesInicioNivel: 29, seriesProximoNivel: 52, diasSemTreino: 2 },
-    { grupo: 'COSTAS', series: 0, nivel: 1, seriesInicioNivel: 0, seriesProximoNivel: 29, diasSemTreino: null },
-    { grupo: 'OMBROS', series: 130, nivel: 5, seriesInicioNivel: 112, seriesProximoNivel: 147, diasSemTreino: 6 },
-    { grupo: 'CARDIO', series: 4, nivel: 1, seriesInicioNivel: 0, seriesProximoNivel: 29, diasSemTreino: 10 },
+    { grupo: 'PEITO', series: 30, diasSemTreino: 2 },
+    { grupo: 'COSTAS', series: 0, diasSemTreino: null },
+    { grupo: 'OMBROS', series: 130, diasSemTreino: 6 },
+    { grupo: 'CARDIO', series: 4, diasSemTreino: 10 },
   ],
   exercicios: [{
-    exercicioId: 'x1', nome: 'Supino', grupo: 'PEITO', series: 30, selo: 'BRONZE', seriesProximoSelo: 50,
+    exercicioId: 'x1', nome: 'Supino', grupo: 'PEITO', series: 30,
     periodo: { series: 12, cargaMaxima: 80, ultimaCarga: 75, repsMaximas: 10, ultimasReps: 8, ultimoTreino: '2026-11-28', pesoCorporal: false },
   }],
 };
@@ -111,7 +111,7 @@ describe('CorpoPainel', () => {
 
   it('a folha do grupo recebe também os exercícios em que ele é auxiliar', () => {
     const comAuxiliar: Maestria = {
-      grupos: [...maestria.grupos, { grupo: 'TRICEPS', series: 15, nivel: 1, seriesInicioNivel: 0, seriesProximoNivel: 29, diasSemTreino: 2 }],
+      grupos: [...maestria.grupos, { grupo: 'TRICEPS', series: 15, diasSemTreino: 2 }],
       exercicios: [{ ...maestria.exercicios[0], secundarios: [{ grupo: 'TRICEPS', peso: 0.5 }] }],
     };
     const el = abrir(comAuxiliar).nativeElement as HTMLElement;

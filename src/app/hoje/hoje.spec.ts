@@ -103,7 +103,7 @@ describe('HojeTela', () => {
 
   describe('card do corpo', () => {
     const grupo = (g: string, series: number, dias: number | null) =>
-      ({ grupo: g, series, nivel: 1, seriesInicioNivel: 0, seriesProximoNivel: 29, diasSemTreino: dias }) as Maestria['grupos'][number];
+      ({ grupo: g, series, diasSemTreino: dias }) as Maestria['grupos'][number];
 
     it('mostra o grupo mais esquecido e abre o Corpo no Histórico', () => {
       const el = abrir(false, undefined, { maestria: { grupos: [grupo('PEITO', 30, 1), grupo('PANTURRILHA', 9, 23)], exercicios: [] } });

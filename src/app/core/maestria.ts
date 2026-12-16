@@ -5,18 +5,14 @@ import { formatarKg } from './formatos';
 import { hojeIso } from './peso';
 
 /**
- * Dados da visão Corpo (api#53, web#84): séries por grupo e por exercício e dias sem treino. A API ainda manda nível e
- * selo da antiga maestria, que saiu do app em 2026-12-15 (o Corpo virou relatório: Frequência e Volume).
+ * Dados da visão Corpo (api#53, web#84): séries por grupo e por exercício e dias sem treino. O nível e o selo da antiga
+ * maestria saíram do app e da API em 2026-12-15 (o Corpo virou relatório: Frequência e Volume).
  */
-export type Selo = 'BRONZE' | 'PRATA' | 'OURO' | 'PLATINA';
 
 export interface MaestriaGrupo {
   grupo: GrupoMuscular;
   /** Fracionado: 1 por série como alvo, o peso (0,5 ou 0,25) como auxiliar. */
   series: number;
-  nivel: number;
-  seriesInicioNivel: number;
-  seriesProximoNivel: number;
   /** null: nunca treinado. */
   diasSemTreino: number | null;
 }
@@ -27,8 +23,6 @@ export interface MaestriaExercicio {
   grupo: GrupoMuscular;
   secundarios?: Secundario[];
   series: number;
-  selo: Selo | null;
-  seriesProximoSelo: number | null;
   /** Séries e cargas no período pedido (todo o histórico sem filtro); null: não foi feito nele. */
   periodo?: NoPeriodo | null;
 }

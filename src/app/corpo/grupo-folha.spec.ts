@@ -5,10 +5,10 @@ import { vi } from 'vitest';
 import { MaestriaExercicio, MaestriaGrupo } from '../core/maestria';
 import { GrupoFolha, GrupoFolhaDados } from './grupo-folha';
 
-const peito: MaestriaGrupo = { grupo: 'PEITO', series: 52, nivel: 3, seriesInicioNivel: 52, seriesProximoNivel: 80, diasSemTreino: 5 };
+const peito: MaestriaGrupo = { grupo: 'PEITO', series: 52, diasSemTreino: 5 };
 /** {@code noPeriodo}: séries no período; null = não feito nele. */
-const ex = (nome: string, series: number, selo: MaestriaExercicio['selo'], seriesProximoSelo: number | null, noPeriodo: number | null): MaestriaExercicio => ({
-  exercicioId: nome, nome, grupo: 'PEITO', series, selo, seriesProximoSelo,
+const ex = (nome: string, series: number, noPeriodo: number | null): MaestriaExercicio => ({
+  exercicioId: nome, nome, grupo: 'PEITO', series,
   periodo: noPeriodo === null ? null
     : { series: noPeriodo, cargaMaxima: 80, ultimaCarga: 72.5, repsMaximas: 10, ultimasReps: 8, ultimoTreino: '2026-11-28', pesoCorporal: false },
 });
@@ -34,7 +34,7 @@ describe('GrupoFolha', () => {
     const el = abrir({
       grupo: peito,
       periodo: 'Últimos 7 dias',
-      exercicios: [ex('Supino', 26, 'BRONZE', 50, 6), ex('Crucifixo', 8, null, 10, 2), ex('Flexão', 400, 'PLATINA', null, null)],
+      exercicios: [ex('Supino', 26, 6), ex('Crucifixo', 8, 2), ex('Flexão', 400, null)],
     });
     const texto = el.textContent!.replace(/\s+/g, ' ');
     expect(el.querySelector('[role="progressbar"]')).toBeNull();
@@ -50,15 +50,15 @@ describe('GrupoFolha', () => {
   });
 
   it('separa alvo de auxiliar com as séries reais, sem multiplicar pelo peso, e o peso corporal em reps', () => {
-    const triceps: MaestriaGrupo = { grupo: 'TRICEPS', series: 36.5, nivel: 2, seriesInicioNivel: 29, seriesProximoNivel: 52, diasSemTreino: 1 };
+    const triceps: MaestriaGrupo = { grupo: 'TRICEPS', series: 36.5, diasSemTreino: 1 };
     const el = abrir({
       grupo: triceps,
       periodo: 'Todo o histórico',
       exercicios: [
-        { ...ex('Tríceps pulley', 18, 'BRONZE', 50, 18), grupo: 'TRICEPS' },
-        { ...ex('Supino reto', 30, 'BRONZE', 50, 30), secundarios: [{ grupo: 'OMBROS', peso: 0.5 }, { grupo: 'TRICEPS', peso: 0.5 }] },
+        { ...ex('Tríceps pulley', 18, 18), grupo: 'TRICEPS' },
+        { ...ex('Supino reto', 30, 30), secundarios: [{ grupo: 'OMBROS', peso: 0.5 }, { grupo: 'TRICEPS', peso: 0.5 }] },
         {
-          ...ex('Mergulho', 7, null, 10, 7), grupo: 'PEITO', secundarios: [{ grupo: 'TRICEPS', peso: 0.5 }],
+          ...ex('Mergulho', 7, 7), grupo: 'PEITO', secundarios: [{ grupo: 'TRICEPS', peso: 0.5 }],
           periodo: { series: 7, cargaMaxima: null, ultimaCarga: null, repsMaximas: 15, ultimasReps: 12, ultimoTreino: '2026-11-20', pesoCorporal: true },
         },
       ],
@@ -71,7 +71,7 @@ describe('GrupoFolha', () => {
 
   it('grupo nunca treinado oferece incluir num plano', () => {
     const el = abrir({
-      grupo: { ...peito, series: 0, nivel: 1, seriesInicioNivel: 0, seriesProximoNivel: 29, diasSemTreino: null }, exercicios: [], periodo: 'Todo o histórico',
+      grupo: { ...peito, series: 0, diasSemTreino: null }, exercicios: [], periodo: 'Todo o histórico',
     });
     el.querySelector<HTMLButtonElement>('.btn-secundario')!.click();
     expect(close).toHaveBeenCalled();
@@ -79,7 +79,7 @@ describe('GrupoFolha', () => {
   });
 
   it('com exercícios só fora do período, avisa sem oferecer incluir num plano', () => {
-    const el = abrir({ grupo: peito, exercicios: [ex('Supino', 26, 'BRONZE', 50, null)], periodo: 'Últimos 7 dias' });
+    const el = abrir({ grupo: peito, exercicios: [ex('Supino', 26, null)], periodo: 'Últimos 7 dias' });
     expect(el.textContent).toContain('Nenhum exercício deste grupo no período.');
     expect(el.querySelector('.btn-secundario')).toBeNull();
   });
