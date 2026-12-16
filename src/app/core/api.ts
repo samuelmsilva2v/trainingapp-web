@@ -93,8 +93,8 @@ export class SessoesApi {
     return this.http.get<Hoje>(`${API_URL}/hoje`);
   }
 
-  pular(): Observable<Hoje> {
-    return this.http.post<Hoje>(`${API_URL}/hoje/pular`, {});
+  escolherProximoDia(diaOrdem: number): Observable<Hoje> {
+    return this.http.put<Hoje>(`${API_URL}/hoje/proximo-dia`, { diaOrdem });
   }
 
   historico(pagina: number, tamanho: number): Observable<SessaoResumo[]> {

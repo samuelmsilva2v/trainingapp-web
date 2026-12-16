@@ -37,7 +37,7 @@ export const TUTORIAIS: Tutorial[] = [
       {
         alvo: 'hoje-acao',
         titulo: 'O treino do dia',
-        texto: 'Sem plano, comece criando um. Com um plano ativo, aqui aparece o próximo dia da rotação e o botão para começar o treino.',
+        texto: 'Sem plano, comece criando um. Com um plano ativo, aqui aparece o próximo dia da rotação e o botão para começar. Quer outro treino hoje? Toque em Escolher outro dia.',
       },
       {
         alvo: 'abas',
@@ -81,7 +81,7 @@ export const TUTORIAIS: Tutorial[] = [
       {
         alvo: 'editor-dias',
         titulo: 'Dias da rotação',
-        texto: 'Cada aba é um dia. Toque em + Dia para criar outro e segure uma aba para arrastá-la. Os treinos seguem essa ordem e voltam ao começo.',
+        texto: 'Cada aba é um dia. Toque em + Dia para criar outro e segure uma aba para arrastá-la. Os treinos seguem essa ordem e voltam ao começo; na Hoje dá para escolher outro dia.',
       },
       {
         alvo: 'editor-adicionar',

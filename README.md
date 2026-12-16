@@ -44,7 +44,7 @@ Rotas em `src/app/app.routes.ts`, todas carregadas sob demanda. As quatro primei
 
 | Rota | Pasta | O que mostra |
 | --- | --- | --- |
-| `/hoje` | `hoje` | Próximo dia da rotação do plano ativo: iniciar, retomar o treino em andamento ou pular o dia |
+| `/hoje` | `hoje` | Próximo dia da rotação do plano ativo: iniciar, retomar o treino em andamento ou escolher outro dia |
 | `/planos` | `planos/lista` | Seus planos; ativar um |
 | `/historico` | `historico` | Treinos concluídos e abandonados, por período, com volume e recordes |
 | `/perfil` | `perfil` | Nome, nível, XP e conquistas; trocar senha, excluir conta e sair |

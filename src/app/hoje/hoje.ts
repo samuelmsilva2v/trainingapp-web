@@ -2,7 +2,8 @@ import { Component, OnInit, computed, effect, inject, signal, untracked } from '
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
-import { MaestriaApi, PerfilApi, PesoApi, SessoesApi, mensagemDeErro } from '../core/api';
+import { MaestriaApi, PerfilApi, PesoApi, PlanosApi, SessoesApi, mensagemDeErro } from '../core/api';
+import { EscolherDia, EscolherDiaDados } from './escolher-dia';
 import { Maestria, maisEsquecido, textoDoCartao } from '../core/maestria';
 import { MapaCorpo } from '../compartilhado/mapa-corpo';
 import { Hoje, ModeloCorpo, Peso, SessaoResumo } from '../core/modelos';
@@ -63,6 +64,7 @@ interface CartaoTreino {
 })
 export class HojeTela implements OnInit {
   private readonly api = inject(SessoesApi);
+  private readonly planosApi = inject(PlanosApi);
   private readonly perfilApi = inject(PerfilApi);
   private readonly pesoApi = inject(PesoApi);
   private readonly maestriaApi = inject(MaestriaApi);
@@ -259,18 +261,41 @@ export class HojeTela implements OnInit {
     this.roteador.navigate(['/treino']);
   }
 
-  protected pular(): void {
-    if (this.ocupado()) return;
+  /** Folha "Qual treino fazer?" (web#72): busca os dias do plano, e o dia tocado vira o próximo da rotação. */
+  protected escolherDia(): void {
+    const h = this.hoje();
+    if (!h?.planoId || !h.proximoDia || this.ocupado()) return;
+    const atual = h.proximoDia.ordem;
+    const falhou = (e: unknown) => {
+      this.ocupado.set(false);
+      this.aviso.open(mensagemDeErro(e), 'OK', { duration: 5000 });
+    };
     this.ocupado.set(true);
-    this.api.pular().subscribe({
-      next: hoje => {
-        this.hoje.set(hoje);
+    this.planosApi.obter(h.planoId).subscribe({
+      next: plano => {
         this.ocupado.set(false);
+        this.dialogo
+          .open<EscolherDia, EscolherDiaDados, number>(EscolherDia, {
+            panelClass: 'dialogo-folha',
+            position: { bottom: '0' },
+            width: '512px',
+            maxWidth: '100vw',
+            data: { atual, dias: plano.dias.map((d, ordem) => ({ nome: d.nome, ordem, exercicios: d.exercicios.length })) },
+          })
+          .afterClosed()
+          .subscribe(ordem => {
+            if (ordem === undefined) return;
+            this.ocupado.set(true);
+            this.api.escolherProximoDia(ordem).subscribe({
+              next: hoje => {
+                this.hoje.set(hoje);
+                this.ocupado.set(false);
+              },
+              error: falhou,
+            });
+          });
       },
-      error: e => {
-        this.ocupado.set(false);
-        this.aviso.open(mensagemDeErro(e), 'OK', { duration: 5000 });
-      },
+      error: falhou,
     });
   }
 }

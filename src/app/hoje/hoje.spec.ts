@@ -3,7 +3,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
 import { of, throwError } from 'rxjs';
-import { MaestriaApi, PerfilApi, PesoApi, SessoesApi } from '../core/api';
+import { MatDialog } from '@angular/material/dialog';
+import { MaestriaApi, PerfilApi, PesoApi, PlanosApi, SessoesApi } from '../core/api';
 import { Maestria } from '../core/maestria';
 import { GamificacaoStore } from '../core/gamificacao-store';
 import { TreinoStore } from '../core/treino-store';
@@ -54,6 +55,50 @@ describe('HojeTela', () => {
     const atualizar = vi.fn();
     abrir(false, { dados: signal(null), progresso: signal(0), atualizar });
     expect(atualizar).not.toHaveBeenCalled();
+  });
+
+  describe('escolher outro dia', () => {
+    const dia = (nome: string, ordem: number) => ({ id: nome, nome, ordem, exercicios: [] });
+    const hojeEm = (ordem: number) => ({ planoId: 'p', planoNome: 'ABC', totalDias: 3, proximoDia: dia(`Treino ${'ABC'[ordem]}`, ordem), sessaoEmAndamento: null });
+
+    function abrirComEscolha(escolha: number | undefined) {
+      const escolherProximoDia = vi.fn(() => of(hojeEm(2)));
+      const open = vi.fn((_tela: unknown, _config: { data: unknown }) => ({ afterClosed: () => of(escolha) }));
+      TestBed.configureTestingModule({
+        imports: [HojeTela],
+        providers: [
+          provideRouter([]),
+          { provide: SessoesApi, useValue: { hoje: () => of(hojeEm(0)), historico: () => of([]), escolherProximoDia } },
+          { provide: PlanosApi, useValue: { obter: () => of({ dias: [dia('Treino A', 0), dia('Treino B', 1), dia('Treino C', 2)] }) } },
+          { provide: MaestriaApi, useValue: { obter: () => of({ grupos: [], exercicios: [] }) } },
+          { provide: PerfilApi, useValue: { obter: () => of({ nome: 'Ana' }) } },
+          { provide: PesoApi, useValue: { listar: () => of([]) } },
+          { provide: GamificacaoStore, useValue: { dados: signal(null), progresso: signal(0) } },
+          { provide: TreinoStore, useValue: { pendenteEnviado: signal(0), abrirDoAparelho: () => false } },
+        ],
+      });
+      TestBed.overrideProvider(MatDialog, { useValue: { open } });
+      const fixture = TestBed.createComponent(HojeTela);
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      [...el.querySelectorAll('button')].find(b => b.textContent!.includes('Escolher outro dia'))!.click();
+      fixture.detectChanges();
+      return { el, open, escolherProximoDia };
+    }
+
+    it('abre a folha com os dias do plano e grava o dia tocado', () => {
+      const { el, open, escolherProximoDia } = abrirComEscolha(2);
+      expect(open.mock.calls[0]![1].data).toEqual({
+        atual: 0,
+        dias: [{ nome: 'Treino A', ordem: 0, exercicios: 0 }, { nome: 'Treino B', ordem: 1, exercicios: 0 }, { nome: 'Treino C', ordem: 2, exercicios: 0 }],
+      });
+      expect(escolherProximoDia).toHaveBeenCalledWith(2);
+      expect(el.textContent).toContain('Treino C');
+    });
+
+    it('fechar a folha não muda nada', () => {
+      expect(abrirComEscolha(undefined).escolherProximoDia).not.toHaveBeenCalled();
+    });
   });
 
   describe('card do corpo', () => {

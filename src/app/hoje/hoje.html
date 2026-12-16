@@ -118,8 +118,8 @@
         }
 
         @if (!c.andamento && h.totalDias > 1) {
-          <button type="button" class="btn btn-secundario" [disabled]="ocupado()" (click)="pular()">
-            <span class="icone" aria-hidden="true">skip_next</span> Pular este dia na rotação
+          <button type="button" class="btn btn-secundario" [disabled]="ocupado()" (click)="escolherDia()">
+            <span class="icone" aria-hidden="true">swap_horiz</span> Escolher outro dia
           </button>
         }
       </section>
