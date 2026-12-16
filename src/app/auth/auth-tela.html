@@ -66,7 +66,8 @@
       @if (contaExcluida()) {
         <p class="sucesso" role="status">Sua conta e todos os dados foram excluídos.</p>
       }
-      <form (submit)="$event.preventDefault(); enviar()">
+      <!-- novalidate: o aviso do navegador sai em inglês; o formulário já mostra o que falta, em português. -->
+      <form novalidate (submit)="$event.preventDefault(); enviar()">
         @if (modo === 'cadastrar') {
           <div class="campo">
             <label class="legenda" for="campo-nome">Como quer ser chamado</label>
