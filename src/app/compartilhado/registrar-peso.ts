@@ -24,7 +24,10 @@ export interface RegistrarPesoDados {
       <label class="campo">
         <span class="rotulo suave">Peso (kg)</span>
         <input type="text" inputmode="decimal" cdkFocusInitial autocomplete="off" class="num" placeholder="Ex.: 78,4"
-               [value]="texto()" (input)="texto.set($any($event.target).value)" />
+               [value]="texto()" (input)="texto.set($any($event.target).value)" (blur)="tocado.set(true)" />
+        @if (tocado() && kg() === null) {
+          <span class="erro aviso-campo" role="alert">{{ texto().trim() ? 'Peso entre 20 e 400 kg, com até 2 casas.' : 'Informe o peso.' }}</span>
+        }
       </label>
 
       <label class="campo">
@@ -42,7 +45,7 @@ export interface RegistrarPesoDados {
 
       <div class="acoes">
         <button type="button" class="btn btn-secundario" (click)="ref.close()">Cancelar</button>
-        <button type="submit" class="btn btn-primario" [disabled]="kg() === null || salvando()">
+        <button type="submit" class="btn btn-primario" [disabled]="salvando()">
           {{ salvando() ? 'Salvando…' : 'Salvar' }}
         </button>
       </div>
@@ -74,6 +77,7 @@ export interface RegistrarPesoDados {
     input::placeholder { color: var(--c-texto-2); opacity: 0.6; }
     .dica { font-size: 12px; line-height: 16px; }
     .erro { color: var(--c-erro); }
+    .aviso-campo { font-size: 12px; line-height: 16px; }
     .acoes { display: flex; gap: 8px; margin-top: 8px; }
     .acoes .btn { flex: 1; }
   `,
@@ -88,6 +92,8 @@ export class RegistrarPeso {
   protected readonly texto = signal(this.dados.pesos.at(-1)?.kg.toLocaleString('pt-BR') ?? '');
   protected readonly salvando = signal(false);
   protected readonly erro = signal<string | null>(null);
+  /** Saiu do campo do peso ou tentou salvar: a partir daí o peso inválido ganha o aviso embaixo do campo (web#68). */
+  protected readonly tocado = signal(false);
 
   /** Peso válido (20 a 400 kg, até 2 casas, como a API aceita) ou null. */
   protected readonly kg = computed(() => {
@@ -101,6 +107,7 @@ export class RegistrarPeso {
     evento.preventDefault();
     const kg = this.kg();
     const data = this.data();
+    this.tocado.set(true);
     if (kg === null || !data || data > this.hoje || this.salvando()) return;
     this.salvando.set(true);
     this.erro.set(null);
