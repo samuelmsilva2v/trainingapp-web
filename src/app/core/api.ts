@@ -12,7 +12,7 @@ import {
 export const API_URL = environment.apiUrl;
 
 /** Como quem pede a exclusão da conta prova que é o dono: um dos três. */
-export type ProvaDeIdentidade = { senha?: string; codigo?: string; idToken?: string };
+export type ProvaDeIdentidade = { senha?: string; idToken?: string };
 
 /** Extrai a mensagem do ProblemDetail da API (campo `detail`) ou devolve um texto padrão. */
 export function mensagemDeErro(erro: unknown): string {
@@ -191,20 +191,18 @@ export class PesoApi {
 }
 
 /**
- * Endpoints de login. Na web o refresh token vai e volta no cookie HttpOnly, que o navegador cuida sozinho. No app
- * Android não há cookie: o login pede o refresh no corpo (X-Cliente) e as outras chamadas o mandam no corpo.
+ * Endpoints de login. O refresh token vai e volta no corpo: o login o devolve e as outras chamadas o mandam. O
+ * `X-Cliente: android` é o que a API antiga exigia para devolver o refresh no corpo; vai sempre, por compatibilidade.
  */
 @Injectable({ providedIn: 'root' })
 export class AuthApi {
   private readonly http = inject(HttpClient);
   private readonly cofre = inject(CofreRefresh);
 
-  private get opcoesDoLogin(): { headers?: Record<string, string> } {
-    return this.cofre.noApp ? { headers: { 'X-Cliente': 'android' } } : {};
-  }
+  private readonly opcoesDoLogin = { headers: { 'X-Cliente': 'android' } };
 
-  private get refresh(): { refresh?: string | null } {
-    return this.cofre.noApp ? { refresh: this.cofre.valor } : {};
+  private get refresh(): { refresh: string | null } {
+    return { refresh: this.cofre.valor };
   }
 
   config(): Observable<{ googleClientId: string }> {
@@ -223,14 +221,9 @@ export class AuthApi {
     return this.http.post<Acesso>(`${API_URL}/auth/login`, { email, senha }, this.opcoesDoLogin);
   }
 
-  /** App Android: o ID token que o Credential Manager entregou (o popup do Google não abre em WebView). */
+  /** O ID token que o Credential Manager do Android entregou. */
   entrarComGoogleIdToken(idToken: string): Observable<Acesso> {
     return this.http.post<Acesso>(`${API_URL}/auth/google/token`, { idToken }, this.opcoesDoLogin);
-  }
-
-  /** O código de uso único que o popup do Google entregou; a API o troca por tokens. */
-  entrarComGoogle(codigo: string): Observable<Acesso> {
-    return this.http.post<Acesso>(`${API_URL}/auth/google`, { codigo }, this.opcoesDoLogin);
   }
 
   renovar(): Observable<Acesso> {
@@ -249,7 +242,7 @@ export class AuthApi {
     return this.http.post<void>(`${API_URL}/auth/redefinir-senha`, { token, senha });
   }
 
-  /** Apaga a conta e tudo que é dela. A prova é a senha ou, em conta só do Google, o código do popup (web) ou o ID token (app). */
+  /** Apaga a conta e tudo que é dela. A prova é a senha ou, em conta só do Google, o ID token de um login novo. */
   excluirConta(prova: ProvaDeIdentidade): Observable<void> {
     return this.http.post<void>(`${API_URL}/auth/excluir-conta`, prova);
   }

@@ -22,10 +22,9 @@ export const NOVA_TENTATIVA_MS = 10_000;
     }
     <button type="button" class="btn btn-primario" (click)="agir()">{{ texto().botao }}</button>
   `,
-  host: { role: 'alert', '[class.cheia]': 'cheia()', '[attr.data-tipo]': 'falha().tipo' },
+  host: { role: 'alert', '[attr.data-tipo]': 'falha().tipo' },
   styles: `
     :host { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 48px 16px; text-align: center; }
-    :host(.cheia) { min-height: 100dvh; justify-content: center; box-sizing: border-box; }
     .icone { font-size: 56px; color: var(--c-texto-2); }
     :host([data-tipo='inesperado']) .icone, :host([data-tipo='restrito']) .icone { color: var(--c-secundaria); }
     h2, p { margin: 0; }
@@ -39,8 +38,6 @@ export class TelaErro {
   private readonly router = inject(Router);
 
   readonly falha = input.required<Falha>();
-  /** Ocupa a altura toda (abertura do app, sem a casca). */
-  readonly cheia = input(false);
   /** Pedido de nova tentativa: pelo botão ou automático. */
   readonly tentar = output<void>();
 

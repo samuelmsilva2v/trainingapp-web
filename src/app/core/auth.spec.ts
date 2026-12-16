@@ -96,25 +96,15 @@ describe('login (AuthStore + interceptor)', () => {
     expect((erro as HttpErrorResponse).status).toBe(500);
   });
 
-  it('iniciar restaura o login pelo cookie; sem cookie válido fica deslogado e o guard manda para /entrar', async () => {
-    const restaurando = auth.iniciar();
-    mock.expectOne('/api/auth/refresh').flush({}, NAO_AUTORIZADO);
-    await restaurando;
-
+  it('no navegador nada fica guardado: abrir não chama a API e o guard manda para /entrar', async () => {
+    await auth.iniciar();
     expect(auth.logado()).toBe(false);
     const destino = TestBed.runInInjectionContext(() => autenticadoGuard({} as never, {} as never));
     expect(TestBed.inject(Router).serializeUrl(destino as UrlTree)).toBe('/entrar');
-
-    const de_novo = auth.iniciar();
-    mock.expectOne('/api/auth/refresh').flush({ acesso: 't9', expiraEmSegundos: 900 });
-    await de_novo;
-    expect(TestBed.runInInjectionContext(() => autenticadoGuard({} as never, {} as never))).toBe(true);
   });
 
   it('link compartilhado aberto deslogado volta depois do login, uma vez só; outras rotas vão para /hoje', async () => {
-    const restaurando = auth.iniciar();
-    mock.expectOne('/api/auth/refresh').flush({}, NAO_AUTORIZADO);
-    await restaurando;
+    await auth.iniciar();
     const guarda = (url: string) => TestBed.runInInjectionContext(() => autenticadoGuard({} as never, { url } as never));
 
     guarda('/historico');
@@ -122,68 +112,6 @@ describe('login (AuthStore + interceptor)', () => {
     guarda('/compartilhado/abc123');
     expect(destinoAposLogin()).toBe('/compartilhado/abc123');
     expect(destinoAposLogin()).toBe('/hoje');
-  });
-
-  it('falta de rede ao restaurar não derruba nem trava o app', async () => {
-    const restaurando = auth.iniciar();
-    mock.expectOne('/api/auth/refresh').error(new ProgressEvent('error'));
-    await restaurando;
-    expect(auth.logado()).toBe(false);
-    expect(auth.falhaAbertura()?.tipo).toMatch(/sem-internet|indisponivel/);
-  });
-
-  const guarda = () => TestBed.runInInjectionContext(() => autenticadoGuard({} as never, {} as never));
-
-  it('API fora do ar na abertura (502): não manda para o login, liga a falha e retoma quando a nova tentativa dá certo', async () => {
-    const abrindo = auth.iniciar();
-    mock.expectOne('/api/auth/refresh').flush({}, { status: 502, statusText: 'Bad Gateway' });
-    await abrindo;
-
-    expect(auth.falhaAbertura()).toEqual({ tipo: 'indisponivel', codigo: null });
-    expect(auth.logado()).toBe(false);
-    expect(guarda()).toBe(true); // a rota pedida fica; o app mostra a tela de erro no lugar dela
-
-    const de_novo = auth.tentarAbrirDeNovo();
-    mock.expectOne('/api/auth/refresh').flush({ acesso: 't1', expiraEmSegundos: 900 });
-    await de_novo;
-    expect(auth.falhaAbertura()).toBeNull();
-    expect(auth.logado()).toBe(true);
-  });
-
-  it('403 na abertura é acesso restrito, sem ir para o login', async () => {
-    const abrindo = auth.iniciar();
-    mock.expectOne('/api/auth/refresh').flush({}, { status: 403, statusText: 'Forbidden' });
-    await abrindo;
-    expect(auth.falhaAbertura()?.tipo).toBe('restrito');
-    expect(guarda()).toBe(true);
-  });
-
-  it('refresh que não responde em 15 s é servidor demorando', async () => {
-    vi.useFakeTimers();
-    try {
-      const abrindo = auth.iniciar();
-      mock.expectOne('/api/auth/refresh'); // nunca responde
-      await vi.advanceTimersByTimeAsync(15_000);
-      await abrindo;
-      expect(auth.falhaAbertura()?.tipo).toBe('demorando');
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it('401 na abertura: avisa "sessão expirou" só se este navegador já tinha entrado', async () => {
-    entrar(); // marca que este navegador já entrou
-    const abrindo = auth.iniciar();
-    mock.expectOne('/api/auth/refresh').flush({}, NAO_AUTORIZADO);
-    await abrindo;
-    expect(auth.avisoLogin()).toBe('Sua sessão expirou. Entre de novo.');
-    expect(auth.falhaAbertura()).toBeNull();
-
-    auth.avisoLogin.set(null);
-    const primeira_visita = auth.iniciar(); // a marca saiu com o 401
-    mock.expectOne('/api/auth/refresh').flush({}, NAO_AUTORIZADO);
-    await primeira_visita;
-    expect(auth.avisoLogin()).toBeNull();
   });
 });
 
@@ -216,7 +144,7 @@ describe('login no app Android (refresh no corpo e no cofre)', () => {
 
   afterEach(() => mock.verify());
 
-  it('o login pede o refresh no corpo (X-Cliente), guarda no cofre e a renovação o manda no corpo', () => {
+  it('o login manda o X-Cliente (a API antiga exige), guarda o refresh no cofre e a renovação o manda no corpo', () => {
     auth.entrar('a@b.com', 'senha').subscribe();
     const login = mock.expectOne('/api/auth/login');
     expect(login.request.headers.get('X-Cliente')).toBe('android');
@@ -241,12 +169,23 @@ describe('login no app Android (refresh no corpo e no cofre)', () => {
     expect(auth.logado()).toBe(true);
   });
 
-  it('refresh recusado apaga o que estava no cofre', async () => {
+  it('refresh recusado apaga o que estava no cofre e avisa que a sessão expirou', async () => {
     guardado = 'vencido';
     const restaurando = auth.iniciar();
     await vi.waitFor(() => mock.expectOne('/api/auth/refresh').flush({}, NAO_AUTORIZADO));
     await restaurando;
     await vi.waitFor(() => expect(guardado).toBeNull());
     expect(auth.logado()).toBe(false);
+    expect(auth.avisoLogin()).toBe('Sua sessão expirou. Entre de novo.');
+  });
+
+  it('sem rede ao abrir, o refresh guardado mantém o login (o treino guardado abre sem sinal)', async () => {
+    guardado = 'r1';
+    const restaurando = auth.iniciar();
+    await vi.waitFor(() => mock.expectOne('/api/auth/refresh').error(new ProgressEvent('error')));
+    await restaurando;
+    expect(auth.logado()).toBe(true);
+    expect(auth.avisoLogin()).toBeNull();
+    expect(guardado).toBe('r1');
   });
 });

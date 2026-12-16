@@ -2,14 +2,14 @@ import { Injectable } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { SecureStoragePlugin } from 'capacitor-secure-storage-plugin';
 
-/** Rodando como app Android (Capacitor), e não no navegador. */
+/** Rodando como app Android (Capacitor). Fora dele (`ng serve`, só para validar a interface) não há plugins nativos. */
 export const NO_APP = Capacitor.isNativePlatform();
 
 const CHAVE = 'refresh';
 
 /**
- * Refresh token do app Android, guardado no armazenamento seguro (cifrado por uma chave do Android Keystore).
- * Na web o refresh fica no cookie HttpOnly, que o navegador cuida sozinho: aqui nada é guardado.
+ * Refresh token, guardado no armazenamento seguro (cifrado por uma chave do Android Keystore). No navegador fica só
+ * na memória: cada recarga pede um login novo.
  */
 @Injectable({ providedIn: 'root' })
 export class CofreRefresh {

@@ -8,6 +8,8 @@ import { AuthStore } from '../core/auth';
 import { Gamificacao, Perfil, Peso } from '../core/modelos';
 import { REDUZIR_FOTO } from '../core/foto';
 import { PerfilTela } from './perfil';
+import { GoogleNativo } from '../core/google';
+import { CofreRefresh } from '../core/cofre';
 import { TEMAS_DESBLOQUEAVEIS, lerTema } from '../core/tema';
 
 const gamificacao: Gamificacao = {
@@ -29,10 +31,14 @@ describe('PerfilTela', () => {
   const excluirConta = vi.fn(() => of(undefined));
   const atualizar = vi.fn((p: Partial<Perfil>) => of({ nome: 'Samuel', email: 'samuel@teste.com', temSenha: false, lembretePesoDias: null, ...p }));
 
-  function abrir(perfil: Partial<Perfil> = {}, config = { googleClientId: '' }, pesos: Peso[] = []) {
+  const google = { idToken: vi.fn(async () => 'id-token-novo' as string | null) };
+
+  function abrir(perfil: Partial<Perfil> = {}, config = { googleClientId: '' }, pesos: Peso[] = [], noApp = false) {
     atualizar.mockClear();
     TestBed.configureTestingModule({
       providers: [
+        { provide: GoogleNativo, useValue: google },
+        { provide: CofreRefresh, useValue: { noApp, valor: null } },
         { provide: PerfilApi, useValue: { obter: () => of({ nome: 'Samuel', email: 'samuel@teste.com', temSenha: false, ...perfil }), atualizar } },
         { provide: PesoApi, useValue: { listar: () => of(pesos) } },
         { provide: GamificacaoApi, useValue: { resumo: () => of(gamificacao) } },
@@ -216,34 +222,25 @@ describe('PerfilTela', () => {
     expect(excluirConta).not.toHaveBeenCalled();
   });
 
-  it('conta só do Google: confirma pelo popup do Google e manda o código à API', async () => {
+  it('conta só do Google: no app confirma com um login novo pelo Credential Manager e manda o ID token', async () => {
     excluirConta.mockClear();
-    // O script do Google não carrega no teste: o carregador recebe um onload simulado e um window.google falso.
-    let configuracao!: { callback: (r: { code?: string }) => void };
-    const requestCode = vi.fn();
-    (window as unknown as { google: unknown }).google = {
-      accounts: { oauth2: { initCodeClient: (c: typeof configuracao) => ((configuracao = c), { requestCode }) } },
-    };
-    vi.spyOn(document.head, 'appendChild').mockImplementation(<T extends Node>(no: T): T => {
-      setTimeout(() => (no as unknown as HTMLScriptElement).onload?.(new Event('load')));
-      return no;
-    });
-
-    const { fixture, tela } = abrir({ temSenha: false }, { googleClientId: 'cliente.apps.googleusercontent.com' });
+    const { fixture, tela } = abrir({ temSenha: false }, { googleClientId: 'cliente.apps.googleusercontent.com' }, [], true);
     tela.querySelector<HTMLButtonElement>('.acao.perigo')!.click();
     fixture.detectChanges();
     expect(tela.querySelector('.exclusao input')).toBeNull(); // sem senha para digitar
     const confirmar = tela.querySelector<HTMLButtonElement>('.btn-excluir')!;
-    expect(confirmar.disabled).toBe(true); // o popup ainda está carregando
-
-    await new Promise(resolve => setTimeout(resolve, 10));
-    fixture.detectChanges();
     expect(confirmar.disabled).toBe(false);
-    confirmar.click();
-    expect(requestCode).toHaveBeenCalledTimes(1);
 
-    configuracao.callback({ code: 'codigo-do-popup' });
-    expect(excluirConta).toHaveBeenCalledWith({ codigo: 'codigo-do-popup' });
+    confirmar.click();
+    await vi.waitFor(() => expect(excluirConta).toHaveBeenCalledWith({ idToken: 'id-token-novo' }));
+    expect(google.idToken).toHaveBeenCalledWith('cliente.apps.googleusercontent.com');
+  });
+
+  it('conta só do Google no navegador (ng serve): sem Credential Manager, não dá para confirmar', () => {
+    const { fixture, tela } = abrir({ temSenha: false }, { googleClientId: 'cliente.apps.googleusercontent.com' });
+    tela.querySelector<HTMLButtonElement>('.acao.perigo')!.click();
+    fixture.detectChanges();
+    expect(tela.querySelector<HTMLButtonElement>('.btn-excluir')!.disabled).toBe(true);
   });
 });
 

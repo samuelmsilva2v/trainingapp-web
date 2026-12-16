@@ -4,8 +4,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthApi, mensagemDeErro } from '../core/api';
 import { ForcaSenha } from '../compartilhado/forca-senha';
 import { AuthStore, destinoAposLogin } from '../core/auth';
-import { NO_APP } from '../core/cofre';
-import { GoogleCodigo, criarClienteGoogle, idTokenDoGoogle } from '../core/google';
+import { CofreRefresh } from '../core/cofre';
+import { GoogleNativo } from '../core/google';
 import { senhaForte } from '../core/senha';
 import { MatDialog } from '@angular/material/dialog';
 import { TipoDocumento, abrirDocumento } from '../compartilhado/documento-legal';
@@ -26,6 +26,9 @@ export class AuthTela implements OnInit {
   private readonly api = inject(AuthApi);
   private readonly router = inject(Router);
   private readonly rota = inject(ActivatedRoute);
+  private readonly google = inject(GoogleNativo);
+  /** Fora do app (`ng serve`) não há Credential Manager: o login é só por senha. */
+  private readonly noApp = inject(CofreRefresh).noApp;
 
   protected readonly modo = this.rota.snapshot.data['modo'] as Modo;
   private readonly token = this.rota.snapshot.queryParamMap.get('token') ?? '';
@@ -46,8 +49,7 @@ export class AuthTela implements OnInit {
   /** Chegou aqui depois de excluir a conta (`/entrar?conta=excluida`). */
   protected readonly contaExcluida = signal(false);
   protected readonly entrandoComGoogle = signal(false);
-  private clienteGoogle: GoogleCodigo | null = null;
-  /** Só no app: o client id web que o Credential Manager usa. */
+  /** O client id web, que o Credential Manager do Android usa. */
   private webClientId: string | null = null;
 
   protected readonly conferem = computed(() => this.senha() === this.confirmacao());
@@ -188,18 +190,13 @@ export class AuthTela implements OnInit {
     void this.router.navigateByUrl(destinoAposLogin());
   }
 
-  /** Abre o popup do Google. O cliente já foi criado ao carregar a tela: o navegador só deixa abrir popup direto do clique. */
   protected entrarComGoogle(): void {
     this.mostrarErro(null);
-    if (this.webClientId) {
-      void this.entrarComGoogleNoApp(this.webClientId);
-      return;
-    }
-    this.clienteGoogle?.requestCode();
+    if (this.webClientId) void this.entrarComGoogleNoApp(this.webClientId);
   }
 
   private async entrarComGoogleNoApp(webClientId: string): Promise<void> {
-    const idToken = await idTokenDoGoogle(webClientId).catch((e: unknown) => {
+    const idToken = await this.google.idToken(webClientId).catch((e: unknown) => {
       console.warn('Login com Google no app falhou', e); // desistir também cai aqui
       return null;
     });
@@ -210,43 +207,20 @@ export class AuthTela implements OnInit {
     this.entrarPeloGoogle(this.auth.entrarComGoogleIdToken(idToken));
   }
 
-  /** O botão do Google só aparece se a API tiver client id e segredo configurados e o script do Google carregar. */
+  /**
+   * O botão do Google só aparece no app e com o client id configurado na API. No navegador (`ng serve`, para validar a
+   * interface) o login é só por senha: o Credential Manager é do Android.
+   */
   private iniciarGoogle(): void {
+    if (!this.noApp) return;
     this.api.config().subscribe({
       next: ({ googleClientId }) => {
         if (!googleClientId) return;
-        if (NO_APP) {
-          // O popup do Google não abre em WebView: no app o login é pelo Credential Manager.
-          this.webClientId = googleClientId;
-          this.googleAtivo.set(true);
-          return;
-        }
-        criarClienteGoogle(
-          googleClientId,
-          codigo => this.codigoDoGoogle(codigo),
-          // Fechar o popup é desistir, sem erro; já o navegador bloquear a abertura precisa de aviso.
-          tipo => {
-            if (tipo === 'popup_failed_to_open') {
-              this.mostrarErro('Não foi possível abrir a janela do Google. Libere os pop-ups e tente de novo.');
-            }
-          },
-        )
-          .then(cliente => {
-            this.clienteGoogle = cliente;
-            this.googleAtivo.set(true);
-          })
-          .catch(() => undefined); // sem rede para o Google: o login por senha continua disponível
+        this.webClientId = googleClientId;
+        this.googleAtivo.set(true);
       },
       error: () => undefined,
     });
-  }
-
-  private codigoDoGoogle(codigo?: string): void {
-    if (!codigo) {
-      this.mostrarErro('O Google não autorizou o login. Tente de novo.');
-      return;
-    }
-    this.entrarPeloGoogle(this.auth.entrarComGoogle(codigo));
   }
 
   private entrarPeloGoogle(login: Observable<void>): void {

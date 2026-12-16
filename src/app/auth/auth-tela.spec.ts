@@ -7,6 +7,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { AuthApi } from '../core/api';
 import { AuthStore } from '../core/auth';
 import { AuthTela } from './auth-tela';
+import { GoogleNativo } from '../core/google';
+import { CofreRefresh } from '../core/cofre';
 
 describe('AuthTela', () => {
   const api = {
@@ -16,7 +18,9 @@ describe('AuthTela', () => {
     esqueciSenha: vi.fn(() => of(undefined)),
     redefinirSenha: vi.fn(() => of(undefined)),
   };
-  const auth = { logado: () => false, avisoLogin: signal<string | null>(null), entrar: vi.fn(() => of(undefined)), entrarComGoogle: vi.fn(() => of(undefined)) };
+  const auth = { logado: () => false, avisoLogin: signal<string | null>(null), entrar: vi.fn(() => of(undefined)), entrarComGoogleIdToken: vi.fn(() => of(undefined)) };
+  const google = { idToken: vi.fn(async () => 'id-token' as string | null) };
+  let noApp = false;
 
   function abrir(modo: string, token?: string) {
     TestBed.configureTestingModule({
@@ -24,6 +28,8 @@ describe('AuthTela', () => {
         provideRouter([]),
         { provide: AuthApi, useValue: api },
         { provide: AuthStore, useValue: auth },
+        { provide: GoogleNativo, useValue: google },
+        { provide: CofreRefresh, useValue: { noApp, valor: null } },
         { provide: ActivatedRoute, useValue: { snapshot: { data: { modo }, queryParamMap: convertToParamMap(token ? { token } : {}) } } },
       ],
     });
@@ -83,41 +89,36 @@ describe('AuthTela', () => {
     expect(tela.textContent).not.toContain('ou continue com');
   });
 
-  it('entrar: o botão do Google abre o popup e entrega o código à API', async () => {
+  it('entrar no app: o botão do Google usa o Credential Manager e entrega o ID token à API', async () => {
+    noApp = true;
     api.config.mockReturnValueOnce(of({ googleClientId: 'cliente.apps.googleusercontent.com' }));
-    // O script do Google não carrega no teste: o carregador recebe um onload simulado e um window.google falso.
-    let configuracao!: { callback: (r: { code?: string }) => void; scope: string; ux_mode: string; client_id: string };
-    const requestCode = vi.fn();
-    (window as unknown as { google: unknown }).google = {
-      accounts: { oauth2: { initCodeClient: (c: typeof configuracao) => ((configuracao = c), { requestCode }) } },
-    };
-    vi.spyOn(document.head, 'appendChild').mockImplementation(<T extends Node>(no: T): T => {
-      setTimeout(() => (no as unknown as HTMLScriptElement).onload?.(new Event('load')));
-      return no;
-    });
-
     const { fixture, tela } = abrir('entrar');
-    await new Promise(resolve => setTimeout(resolve, 10));
-    fixture.detectChanges();
+    noApp = false;
 
     const botao = tela.querySelector<HTMLButtonElement>('.botao-google')!;
     expect(botao.textContent).toContain('Continuar com Google');
     expect(tela.textContent).toContain('ou continue com');
-    expect(configuracao.client_id).toBe('cliente.apps.googleusercontent.com');
-    expect(configuracao.scope).toBe('openid email profile');
-    expect(configuracao.ux_mode).toBe('popup');
 
+    google.idToken.mockResolvedValueOnce(null); // desistiu no seletor de contas
     botao.click();
-    expect(requestCode).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(tela.querySelector('[role=alert]')?.textContent).toContain('O Google não autorizou');
+    });
+    expect(auth.entrarComGoogleIdToken).not.toHaveBeenCalled();
 
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
-    configuracao.callback({ code: 'codigo-do-popup' });
-    expect(auth.entrarComGoogle).toHaveBeenCalledWith('codigo-do-popup');
-    expect(navegar).toHaveBeenCalledWith('/hoje');
+    botao.click();
+    await vi.waitFor(() => expect(auth.entrarComGoogleIdToken).toHaveBeenCalledWith('id-token'));
+    expect(google.idToken).toHaveBeenCalledWith('cliente.apps.googleusercontent.com');
+    await vi.waitFor(() => expect(navegar).toHaveBeenCalledWith('/hoje'));
+  });
 
-    configuracao.callback({});
-    fixture.detectChanges();
-    expect(tela.querySelector('[role=alert]')!.textContent).toContain('O Google não autorizou');
+  it('entrar no navegador (ng serve): sem botão do Google, mesmo com client id na API', () => {
+    api.config.mockClear();
+    const { tela } = abrir('entrar');
+    expect(tela.querySelector('.botao-google')).toBeNull();
+    expect(api.config).not.toHaveBeenCalled();
   });
 
   it('entrar: o botão fica habilitado, diz o que falta e, completo, vai para o Hoje', () => {
@@ -250,19 +251,11 @@ describe('AuthTela', () => {
     expect(tela.querySelector('form')).toBeNull();
   });
 
-  it('cadastrar: com o Google ativo o botão vem antes do formulário, como "Cadastrar com Google"', async () => {
+  it('cadastrar: com o Google ativo o botão vem antes do formulário, como "Cadastrar com Google"', () => {
+    noApp = true;
     api.config.mockReturnValueOnce(of({ googleClientId: 'cliente.apps.googleusercontent.com' }));
-    (window as unknown as { google: unknown }).google = {
-      accounts: { oauth2: { initCodeClient: () => ({ requestCode: vi.fn() }) } },
-    };
-    vi.spyOn(document.head, 'appendChild').mockImplementation(<T extends Node>(no: T): T => {
-      setTimeout(() => (no as unknown as HTMLScriptElement).onload?.(new Event('load')));
-      return no;
-    });
-
-    const { fixture, tela } = abrir('cadastrar');
-    await new Promise(resolve => setTimeout(resolve, 10));
-    fixture.detectChanges();
+    const { tela } = abrir('cadastrar');
+    noApp = false;
 
     const botao = tela.querySelector('.botao-google')!;
     expect(botao.textContent).toContain('Cadastrar com Google');

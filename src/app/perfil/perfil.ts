@@ -14,12 +14,12 @@ import { AuthStore } from '../core/auth';
 import { formatarKg } from '../core/formatos';
 import { familias, metaComUnidade, visiveis } from '../core/conquistas';
 import { diasEntre, hojeIso } from '../core/peso';
-import { NO_APP } from '../core/cofre';
+import { CofreRefresh, NO_APP } from '../core/cofre';
 import { IntegracaoAndroid } from '../core/android';
 import { App } from '@capacitor/app';
 import { ORDEM_DOS_TEMAS, TEMAS_DESBLOQUEAVEIS, Tema, aplicarTemaDaConta, gravandoTema, lerTema, nomeDoTema, proximoTema, salvarTema, temasLiberados } from '../core/tema';
 import { AmostraTema } from '../compartilhado/amostra-tema';
-import { GoogleCodigo, criarClienteGoogle, idTokenDoGoogle } from '../core/google';
+import { GoogleNativo } from '../core/google';
 import { GamificacaoStore } from '../core/gamificacao-store';
 import { ModeloCorpo, Perfil } from '../core/modelos';
 import { senhaForte } from '../core/senha';
@@ -48,6 +48,8 @@ export class PerfilTela implements OnInit, OnDestroy {
   private readonly authApi = inject(AuthApi);
   private readonly roteador = inject(Router);
   private readonly android = inject(IntegracaoAndroid);
+  private readonly google = inject(GoogleNativo);
+  private readonly noApp = inject(CofreRefresh).noApp;
   protected readonly gamificacao = inject(GamificacaoStore);
   protected readonly formatar = formatarKg;
   protected readonly titulo = TITULO_PADRAO;
@@ -91,7 +93,6 @@ export class PerfilTela implements OnInit, OnDestroy {
   protected readonly senhaDaExclusao = signal('');
   /** Conta só do Google: o botão de confirmar só habilita quando o popup do Google está pronto para abrir. */
   protected readonly googlePronto = signal(false);
-  private clienteGoogle: GoogleCodigo | null = null;
   /** Só no app: o client id web que o Credential Manager usa. */
   private webClientId: string | null = null;
   protected readonly conquistasAbertas = signal(false);
@@ -311,29 +312,15 @@ export class PerfilTela implements OnInit, OnDestroy {
     });
   }
 
-  /** Abre a confirmação. Na conta só do Google já prepara o popup, que o navegador só deixa abrir direto de um clique. */
+  /** Abre a confirmação. Na conta só do Google a prova é um login novo pelo Credential Manager (só no app). */
   protected abrirExclusao(): void {
     this.excluindo.set(true);
-    if (this.temSenha() || this.clienteGoogle || this.webClientId) return;
+    if (this.temSenha() || this.webClientId || !this.noApp) return;
     this.authApi.config().subscribe({
       next: ({ googleClientId }) => {
         if (!googleClientId) return;
-        if (NO_APP) {
-          // No app o popup do Google não abre: a prova é o ID token do Credential Manager.
-          this.webClientId = googleClientId;
-          this.googlePronto.set(true);
-          return;
-        }
-        criarClienteGoogle(googleClientId, codigo => this.excluirComCodigo(codigo), tipo => {
-          if (tipo === 'popup_failed_to_open') {
-            this.aviso.open('Não foi possível abrir a janela do Google. Libere os pop-ups e tente de novo.', 'OK', { duration: 6000 });
-          }
-        })
-          .then(cliente => {
-            this.clienteGoogle = cliente;
-            this.googlePronto.set(true);
-          })
-          .catch(() => undefined);
+        this.webClientId = googleClientId;
+        this.googlePronto.set(true);
       },
       error: () => undefined,
     });
@@ -350,28 +337,16 @@ export class PerfilTela implements OnInit, OnDestroy {
   }
 
   protected confirmarComGoogle(): void {
-    if (this.webClientId) {
-      void this.confirmarComGoogleNoApp(this.webClientId);
-      return;
-    }
-    this.clienteGoogle?.requestCode();
+    if (this.webClientId) void this.confirmarComGoogleNoApp(this.webClientId);
   }
 
   private async confirmarComGoogleNoApp(webClientId: string): Promise<void> {
-    const idToken = await idTokenDoGoogle(webClientId).catch(() => null);
+    const idToken = await this.google.idToken(webClientId).catch(() => null);
     if (!idToken) {
       this.aviso.open('O Google não autorizou a confirmação. Tente de novo.', 'OK', { duration: 6000 });
       return;
     }
     this.excluir({ idToken });
-  }
-
-  private excluirComCodigo(codigo?: string): void {
-    if (!codigo) {
-      this.aviso.open('O Google não autorizou a confirmação. Tente de novo.', 'OK', { duration: 6000 });
-      return;
-    }
-    this.excluir({ codigo });
   }
 
   private excluir(prova: ProvaDeIdentidade): void {
