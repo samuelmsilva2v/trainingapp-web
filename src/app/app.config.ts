@@ -14,7 +14,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideHttpClient(withInterceptors([autenticacaoInterceptor])),
-    // Antes da primeira rota: restaura o login pelo cookie, para o guard já saber se há sessão.
+    // Antes da primeira rota: restaura o login pelo refresh guardado, para o guard já saber se há sessão.
     provideAppInitializer(() => inject(AuthStore).iniciar()),
     provideAppInitializer(iniciarTema),
     provideAppInitializer(() => {

@@ -1,7 +1,8 @@
 import { Injectable, Injector, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter, take } from 'rxjs';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 import { App } from '@capacitor/app';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
@@ -14,6 +15,7 @@ import { guardar, lerArmazenado } from './armazenamento';
 import { CANAL_LEMBRETE, reagendarLembretes } from './lembrete';
 import { ligarNotificacaoDoTreino } from './notificacao-treino';
 import { fecharAbertoNoVoltar } from './voltar';
+import { AuthStore } from './auth';
 
 /** Onde o voltar do sistema fecha o app: a tela inicial de quem está logado e a de quem não está. */
 const SAIDAS = ['/hoje', '/entrar'];
@@ -27,6 +29,7 @@ export class IntegracaoAndroid {
   private readonly dialogo = inject(MatDialog);
   private readonly aviso = inject(MatSnackBar);
   private readonly injector = inject(Injector);
+  private readonly auth = inject(AuthStore);
 
   iniciar(): void {
     void App.addListener('backButton', ({ canGoBack }) => this.voltar(canGoBack));
@@ -45,6 +48,17 @@ export class IntegracaoAndroid {
       });
     });
     ligarNotificacaoDoTreino(this.injector);
+    // Link de plano compartilhado: com o app aberto chega pelo evento; aberto pelo link, pelo getLaunchUrl (e o evento
+    // também, guardado pelo Capacitor). Antes do fim da abertura ele espera: navegar com o login ainda sendo restaurado
+    // cairia no guard (login) e a navegação inicial levaria à Hoje por cima.
+    void App.addListener('appUrlOpen', ({ url }) => this.abrirLink(url));
+    void App.getLaunchUrl().then(inicial => inicial && this.abrirLink(inicial.url));
+    this.router.events
+      .pipe(filter(e => e instanceof NavigationEnd && this.auth.iniciado()), take(1))
+      .subscribe(() => {
+        this.aberto = true;
+        if (this.linkPendente) this.abrirLink(this.linkPendente);
+      });
     void this.avisarAtualizacao();
   }
 
@@ -66,6 +80,21 @@ export class IntegracaoAndroid {
     }
     this.aviso.open(`Nova versão ${nova.versao} disponível`, 'Baixar', { duration: 15000 })
       .onAction().subscribe(() => void baixarAtualizacao(nova, this.aviso));
+  }
+
+  private aberto = false;
+  private linkPendente: string | null = null;
+
+  /** Vai para a prévia do plano do link; o guard leva ao login antes, se preciso, e volta. */
+  abrirLink(url: string): void {
+    const rota = rotaDoLink(url);
+    if (!rota) return;
+    if (!this.aberto) {
+      this.linkPendente = url; // getLaunchUrl e appUrlOpen trazem o mesmo link: guardar um basta
+      return;
+    }
+    this.linkPendente = null;
+    void this.router.navigateByUrl(rota);
   }
 
   /** À parte para os testes espiarem: mock de módulo do Capacitor falhava às vezes no CI (ordem dos arquivos). */
@@ -207,3 +236,12 @@ async function copiar(url: string): Promise<'copiado'> {
 
 const cancelado = (e: unknown) =>
   (e instanceof DOMException && e.name === 'AbortError') || (e instanceof Error && /cancel/i.test(e.message));
+
+/**
+ * Rota do app para um link que o abriu: `io.github.samuelmsilva2v.trainingapp://compartilhado/<token>` (o que a página
+ * do domínio manda) ou o endereço https do link, para quando houver App Links. null se não for um link de plano.
+ */
+export function rotaDoLink(url: string): string | null {
+  const achado = /^[a-z][\w.+-]*:\/\/(?:[^/]+\/)?compartilhado\/([A-Za-z0-9_-]{1,64})\/?(?:[?#].*)?$/.exec(url);
+  return achado ? `/compartilhado/${achado[1]}` : null;
+}

@@ -18,6 +18,14 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Link de plano compartilhado: a página do domínio (Caddy, publico/compartilhado.html) abre
+                 io.github.samuelmsilva2v.trainingapp://compartilhado/<token>; o app vai para a prévia do plano. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="@string/custom_url_scheme" android:host="compartilhado" />
+            </intent-filter>
         </activity>
 
         <provider

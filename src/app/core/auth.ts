@@ -32,8 +32,19 @@ export class AuthStore {
   /** Aviso para a tela de login (ex.: a sessão deste aparelho expirou). */
   readonly avisoLogin = signal<string | null>(null);
 
+  /** A abertura terminou (login restaurado ou não): antes disso o guard ainda não sabe se há sessão. */
+  readonly iniciado = signal(false);
+
   /** Ao abrir o app: tenta restaurar o login pelo refresh guardado. Sem refresh válido, o guard manda para o login. */
   async iniciar(): Promise<void> {
+    try {
+      await this.restaurar();
+    } finally {
+      this.iniciado.set(true);
+    }
+  }
+
+  private async restaurar(): Promise<void> {
     await this.cofre.carregar();
     if (!this.cofre.valor) return; // nunca entrou neste aparelho, ou saiu
     const acesso = await firstValueFrom(

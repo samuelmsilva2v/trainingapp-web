@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { Router, provideRouter } from '@angular/router';
 import { vi } from 'vitest';
-import { IntegracaoAndroid, avisoDescansoLigado, compartilharLink, salvarAvisoDescanso } from './android';
+import { IntegracaoAndroid, avisoDescansoLigado, compartilharLink, rotaDoLink, salvarAvisoDescanso } from './android';
 import { fecharNoVoltar } from './voltar';
 
 describe('voltar do Android', () => {
@@ -126,5 +126,15 @@ describe('compartilharLink na web', () => {
 
     share.mockRejectedValueOnce(new DOMException('sem gesto', 'NotAllowedError'));
     expect(await compartilharLink('Plano', 'u')).toBe('copiado');
+  });
+});
+
+describe('link de plano compartilhado', () => {
+  it('leva à prévia pelo esquema do app ou pelo endereço https; o resto não abre nada', () => {
+    expect(rotaDoLink('io.github.samuelmsilva2v.trainingapp://compartilhado/r5AB2VKxMOo-EvJm')).toBe('/compartilhado/r5AB2VKxMOo-EvJm');
+    expect(rotaDoLink('https://apptraining.duckdns.org/compartilhado/abc_123?x=1')).toBe('/compartilhado/abc_123');
+    expect(rotaDoLink('io.github.samuelmsilva2v.trainingapp://compartilhado/')).toBeNull();
+    expect(rotaDoLink('io.github.samuelmsilva2v.trainingapp://compartilhado/../perfil')).toBeNull();
+    expect(rotaDoLink('https://apptraining.duckdns.org/perfil')).toBeNull();
   });
 });
