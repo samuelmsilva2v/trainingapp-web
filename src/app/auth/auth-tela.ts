@@ -8,6 +8,7 @@ import { AuthStore, destinoAposLogin } from '../core/auth';
 import { CofreRefresh } from '../core/cofre';
 import { GoogleNativo } from '../core/google';
 import { senhaForte } from '../core/senha';
+import { TreinoStore } from '../core/treino-store';
 import { MatDialog } from '@angular/material/dialog';
 import { TipoDocumento, abrirDocumento } from '../compartilhado/documento-legal';
 import { Observable } from 'rxjs';
@@ -26,6 +27,7 @@ export class AuthTela implements OnInit {
   private readonly dialogo = inject(MatDialog);
   private readonly api = inject(AuthApi);
   private readonly router = inject(Router);
+  private readonly treino = inject(TreinoStore);
   private readonly rota = inject(ActivatedRoute);
   private readonly google = inject(GoogleNativo);
   /** Fora do app (`ng serve`) não há Credential Manager: o login é só por senha. */
@@ -212,7 +214,8 @@ export class AuthTela implements OnInit {
   }
 
   private entrou(): void {
-    void this.router.navigateByUrl(destinoAposLogin());
+    // Antes da Hoje: sem isso ela não saberia do treino guardado, e iniciar outro o sobrescreveria.
+    void this.treino.enviarPendente().finally(() => this.router.navigateByUrl(destinoAposLogin()));
   }
 
   protected entrarComGoogle(): void {

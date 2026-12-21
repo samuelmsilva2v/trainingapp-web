@@ -86,6 +86,15 @@ describe('login (AuthStore + interceptor)', () => {
     expect((erro as HttpErrorResponse).status).toBe(401);
   });
 
+  it('deslogado, um 401 não recarrega o app: com um treino guardado, isso virava um laço no login', () => {
+    http.put('/api/sessoes/s1', {}).subscribe({ error: () => undefined });
+
+    mock.expectOne('/api/sessoes/s1').flush({}, NAO_AUTORIZADO);
+    mock.expectOne('/api/auth/refresh').flush({}, NAO_AUTORIZADO);
+
+    expect(auth.irParaEntrar).not.toHaveBeenCalled();
+  });
+
   it('erro que não é 401 passa direto, sem renovar', () => {
     entrar();
     let erro: unknown;

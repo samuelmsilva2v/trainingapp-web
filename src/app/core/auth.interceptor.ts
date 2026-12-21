@@ -21,10 +21,12 @@ export const autenticacaoInterceptor: HttpInterceptorFn = (req, next) => {
   return next(comToken(auth.acesso)).pipe(
     catchError((e: unknown) => {
       if (!(e instanceof HttpErrorResponse) || e.status !== 401) return throwError(() => e);
+      // Já deslogado não há sessão a perder: recarregar aqui entraria em laço com o treino guardado, que é enviado ao abrir.
+      const tinhaLogin = auth.logado();
       return auth.renovar().pipe(
         switchMap(token => {
           if (token) return next(comToken(token));
-          auth.irParaEntrar();
+          if (tinhaLogin) auth.irParaEntrar();
           return throwError(() => e);
         }),
       );

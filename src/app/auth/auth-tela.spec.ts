@@ -9,6 +9,7 @@ import { AuthStore } from '../core/auth';
 import { AuthTela } from './auth-tela';
 import { GoogleNativo } from '../core/google';
 import { CofreRefresh } from '../core/cofre';
+import { TreinoStore } from '../core/treino-store';
 
 describe('AuthTela', () => {
   const api = {
@@ -21,6 +22,7 @@ describe('AuthTela', () => {
   };
   const auth = { logado: () => false, avisoLogin: signal<string | null>(null), entrar: vi.fn(() => of(undefined)), entrarComGoogleIdToken: vi.fn(() => of(undefined)) };
   const google = { idToken: vi.fn(async () => 'id-token' as string | null) };
+  const treino = { enviarPendente: vi.fn(async () => undefined) };
   let noApp = false;
 
   function abrir(modo: string, token?: string) {
@@ -30,6 +32,7 @@ describe('AuthTela', () => {
         { provide: AuthApi, useValue: api },
         { provide: AuthStore, useValue: auth },
         { provide: GoogleNativo, useValue: google },
+        { provide: TreinoStore, useValue: treino },
         { provide: CofreRefresh, useValue: { noApp, valor: null } },
         { provide: ActivatedRoute, useValue: { snapshot: { data: { modo }, queryParamMap: convertToParamMap(token ? { token } : {}) } } },
       ],
@@ -122,7 +125,7 @@ describe('AuthTela', () => {
     expect(api.config).not.toHaveBeenCalled();
   });
 
-  it('entrar: o botão fica habilitado, diz o que falta e, completo, vai para o Hoje', () => {
+  it('entrar: o botão fica habilitado, diz o que falta e, completo, envia o treino guardado e vai para o Hoje', async () => {
     const { tela, digitar, enviar } = abrir('entrar');
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     const alerta = () => tela.querySelector('[role=alert]')?.textContent ?? '';
@@ -139,7 +142,9 @@ describe('AuthTela', () => {
     enviar();
 
     expect(auth.entrar).toHaveBeenCalledWith('maria@teste.com', 'senha-forte-123');
-    expect(navegar).toHaveBeenCalledWith('/hoje');
+    expect(treino.enviarPendente).toHaveBeenCalled();
+    expect(navegar).not.toHaveBeenCalled(); // só depois do envio
+    await vi.waitFor(() => expect(navegar).toHaveBeenCalledWith('/hoje'));
   });
 
   it('entrar: mostra a mensagem da API quando o login falha', () => {

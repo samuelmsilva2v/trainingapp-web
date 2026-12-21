@@ -364,7 +364,7 @@ export class TreinoStore {
   }
 
   /** Envia o que ficou no aparelho sem chegar à API: o treino encerrado sem rede, ou as últimas mudanças do em andamento. */
-  private async enviarPendente(): Promise<void> {
+  async enviarPendente(): Promise<void> {
     const encerrado = this.encerradoPendente;
     if (!encerrado) {
       if (this.sessao() && this.status() !== 'salvo') await this.enviar();
