@@ -1,14 +1,14 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { PesoApi, mensagemDeErro } from '../../core/api';
-import { Falha, falhaDe } from '../../core/falha';
-import { TelaErro } from '../../compartilhado/tela-erro';
+import { PesoApi, mensagemErro } from '../../core/api/api';
+import { Falha, falhaDe } from '../../core/api/falha';
+import { EstadoErro } from '../../compartilhado/estado-erro';
 import { Carregando } from '../../compartilhado/carregando';
-import { Peso } from '../../core/modelos';
-import { diasEntre, hojeIso, tendencia } from '../../core/peso';
+import { Peso } from '../../core/api/modelos';
+import { diasEntre, hojeIso, tendencia } from '../../core/dominio/peso';
 import { ConfirmarDialogo } from '../../compartilhado/confirmar-dialogo';
-import { RegistrarPeso, RegistrarPesoDados } from '../../compartilhado/registrar-peso';
+import { RegistrarPesoDialogo, DadosRegistrarPeso } from '../../compartilhado/registrar-peso-dialogo';
 
 /** Dias do período do gráfico; 0 = tudo. */
 type Periodo = 30 | 90 | 0;
@@ -39,7 +39,7 @@ function formatarDia(data: string): string {
 /** Bloco de peso dos Dados pessoais do Perfil (sempre em kg): último peso, variação, gráfico com tendência e lista. */
 @Component({
   selector: 'app-peso-secao',
-  imports: [TelaErro, Carregando],
+  imports: [EstadoErro, Carregando],
   templateUrl: './peso-secao.html',
   styleUrl: './peso-secao.scss',
 })
@@ -129,7 +129,6 @@ export class PesoSecao implements OnInit {
       `${KG.format(Math.max(...v.map(p => p.pesoKg)))} kg` + (tendencia === null ? '.' : `; tendência atual de ${KG_1.format(tendencia)} kg.`);
   });
 
-  /** Lista da mais recente para a mais antiga. */
   protected readonly lista = computed(() => [...this.pesos()].reverse());
   protected readonly listaVisivel = computed(() => this.lista().slice(0, this.mostrando()));
 
@@ -158,7 +157,7 @@ export class PesoSecao implements OnInit {
 
   protected registrar(): void {
     this.dialogo
-      .open<RegistrarPeso, RegistrarPesoDados, Peso>(RegistrarPeso, {
+      .open<RegistrarPesoDialogo, DadosRegistrarPeso, Peso>(RegistrarPesoDialogo, {
         panelClass: 'dialogo-folha',
         position: { bottom: '0' },
         width: '512px',
@@ -184,7 +183,7 @@ export class PesoSecao implements OnInit {
         if (!confirmou) return;
         this.api.excluir(peso.data).subscribe({
           next: () => this.pesos.update(lista => lista.filter(p => p.data !== peso.data)),
-          error: e => this.aviso.open(mensagemDeErro(e), 'OK', { duration: 5000 }),
+          error: e => this.aviso.open(mensagemErro(e), 'OK', { duration: 5000 }),
         });
       });
   }

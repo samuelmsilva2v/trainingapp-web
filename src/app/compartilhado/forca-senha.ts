@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { criteriosDaSenha, forcaDaSenha } from '../core/senha';
+import { criteriosSenha, forcaSenha } from '../core/auth/senha';
 
 /** Medidor de força da senha do Stitch: 4 barras, o que já foi atendido, o que falta e o rótulo (fraca, média, forte). */
 @Component({
@@ -48,7 +48,7 @@ import { criteriosDaSenha, forcaDaSenha } from '../core/senha';
 export class ForcaSenha {
   readonly senha = input.required<string>();
 
-  protected readonly criterios = computed(() => criteriosDaSenha(this.senha()));
-  protected readonly forca = computed(() => forcaDaSenha(this.senha()));
+  protected readonly criterios = computed(() => criteriosSenha(this.senha()));
+  protected readonly forca = computed(() => forcaSenha(this.senha()));
   protected readonly chave = computed(() => ({ FRACA: 'fraca', MÉDIA: 'media', FORTE: 'forte' })[this.forca().rotulo]);
 }

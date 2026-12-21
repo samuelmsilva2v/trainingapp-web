@@ -2,22 +2,22 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { AuthApi, mensagemDeErro } from '../core/api';
+import { AuthApi, mensagemErro } from '../core/api/api';
 import { ForcaSenha } from '../compartilhado/forca-senha';
-import { AuthStore, destinoAposLogin } from '../core/auth';
-import { CofreRefresh } from '../core/cofre';
-import { GoogleNativo } from '../core/google';
-import { senhaForte } from '../core/senha';
-import { TreinoStore } from '../core/treino-store';
+import { AuthStore, destinoAposLogin } from '../core/auth/auth-store';
+import { CofreRefresh } from '../core/auth/cofre-refresh';
+import { GoogleNativo } from '../core/auth/google-nativo';
+import { senhaForte } from '../core/auth/senha';
+import { TreinoStore } from '../core/dominio/treino-store';
 import { MatDialog } from '@angular/material/dialog';
-import { TipoDocumento, abrirDocumento } from '../compartilhado/documento-legal';
+import { TipoDocumento, abrirDocumento } from '../compartilhado/documento-legal-tela';
 import { Observable } from 'rxjs';
 
 /** A rota define o modo (`data.modo`); as cinco telas compartilham o cartão, os campos e o tratamento de erro. */
 type Modo = 'entrar' | 'cadastrar' | 'esqueci' | 'redefinir' | 'confirmar';
 
 @Component({
-  selector: 'app-auth',
+  selector: 'app-auth-tela',
   imports: [RouterLink, NgTemplateOutlet, ForcaSenha],
   templateUrl: './auth-tela.html',
   styleUrl: './auth-tela.scss',
@@ -49,7 +49,7 @@ export class AuthTela implements OnInit {
   /** Mensagem de sucesso; quando existe, ela substitui o formulário. */
   protected readonly aviso = signal<string | null>(null);
   protected readonly googleAtivo = signal(false);
-  /** Login recusado por e-mail não confirmado: oferece reenviar o link (web#71); vira 'enviado' depois do envio. */
+  /** Login recusado por e-mail não confirmado: oferece reenviar o link; vira 'enviado' depois do envio. */
   protected readonly reenvio = signal<'oferta' | 'enviando' | 'enviado' | null>(null);
   /** Chegou aqui depois de excluir a conta (`/entrar?conta=excluida`). */
   protected readonly contaExcluida = signal(false);
@@ -59,7 +59,7 @@ export class AuthTela implements OnInit {
 
   protected readonly conferem = computed(() => this.senha() === this.confirmacao());
   private readonly emailValido = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email().trim()));
-  /** Saiu do campo (ou tentou enviar): a partir daí o e-mail inválido ganha o aviso embaixo do campo (web#68). */
+  /** Saiu do campo (ou tentou enviar): a partir daí o e-mail inválido ganha o aviso embaixo do campo. */
   protected readonly emailTocado = signal(false);
   protected readonly emailInvalido = computed(() => this.emailTocado() && !!this.email().trim() && !this.emailValido());
 
@@ -80,7 +80,7 @@ export class AuthTela implements OnInit {
   });
 
   ngOnInit(): void {
-    // O e-mail digitado vai do login para "Esqueci a senha" e volta (web#78).
+    // O e-mail digitado vai do login para "Esqueci a senha" e volta.
     const emailLevado: unknown = history.state?.email;
     if ((this.modo === 'entrar' || this.modo === 'esqueci') && typeof emailLevado === 'string') this.email.set(emailLevado);
     if (this.modo === 'confirmar') {
@@ -114,15 +114,15 @@ export class AuthTela implements OnInit {
    * Erro do formulário. O de pendência acompanha o que ainda falta (some ao corrigir), e os das senhas diferentes e do
    * e-mail inválido não se repetem: o aviso embaixo do campo já diz.
    */
-  private readonly erroDePendencia = signal(false);
+  private readonly erroPendencia = signal(false);
   protected readonly erroVisivel = computed(() => {
-    const erro = this.erroDePendencia() ? this.pendencia() : this.erro();
+    const erro = this.erroPendencia() ? this.pendencia() : this.erro();
     if (erro === 'As senhas não conferem.' && this.confirmacao()) return null;
     return erro === 'Informe um e-mail válido.' && this.emailInvalido() ? null : erro;
   });
 
   private mostrarErro(erro: string | null): void {
-    this.erroDePendencia.set(false);
+    this.erroPendencia.set(false);
     this.reenvio.set(null);
     this.erro.set(erro);
   }
@@ -144,7 +144,7 @@ export class AuthTela implements OnInit {
     if (pendencia) {
       this.emailTocado.set(true);
       this.erro.set(pendencia);
-      this.erroDePendencia.set(true);
+      this.erroPendencia.set(true);
       return;
     }
     this.enviando.set(true);
@@ -152,7 +152,7 @@ export class AuthTela implements OnInit {
     const email = this.email().trim();
     const falhou = (e: unknown) => {
       this.enviando.set(false);
-      this.mostrarErro(mensagemDeErro(e));
+      this.mostrarErro(mensagemErro(e));
     };
     const concluiu = (mensagem: string) => () => {
       this.enviando.set(false);
@@ -195,7 +195,7 @@ export class AuthTela implements OnInit {
     this.reenvio.set('enviando');
     this.api.reenviarConfirmacao(this.email().trim()).subscribe({
       next: () => this.reenvio.set('enviado'),
-      error: e => this.mostrarErro(mensagemDeErro(e)),
+      error: e => this.mostrarErro(mensagemErro(e)),
     });
   }
 
@@ -208,7 +208,7 @@ export class AuthTela implements OnInit {
       },
       error: e => {
         this.enviando.set(false);
-        this.mostrarErro(mensagemDeErro(e));
+        this.mostrarErro(mensagemErro(e));
       },
     });
   }
@@ -220,10 +220,10 @@ export class AuthTela implements OnInit {
 
   protected entrarComGoogle(): void {
     this.mostrarErro(null);
-    if (this.webClientId) void this.entrarComGoogleNoApp(this.webClientId);
+    if (this.webClientId) void this.entrarComGoogleNativo(this.webClientId);
   }
 
-  private async entrarComGoogleNoApp(webClientId: string): Promise<void> {
+  private async entrarComGoogleNativo(webClientId: string): Promise<void> {
     const idToken = await this.google.idToken(webClientId).catch((e: unknown) => {
       console.warn('Login com Google no app falhou', e); // desistir também cai aqui
       return null;
@@ -257,7 +257,7 @@ export class AuthTela implements OnInit {
       next: () => this.entrou(),
       error: e => {
         this.entrandoComGoogle.set(false);
-        this.mostrarErro(mensagemDeErro(e));
+        this.mostrarErro(mensagemErro(e));
       },
     });
   }

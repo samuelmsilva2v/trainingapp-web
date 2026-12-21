@@ -1,12 +1,12 @@
 import { Component, computed, input, output } from '@angular/core';
-import { MODELOS } from '../core/corpo-svg';
-import { MaestriaGrupo, faixaVolume, frequencia, textoDiasDoGrupo, textoPorSemana } from '../core/maestria';
-import { GrupoMuscular, ModeloCorpo } from '../core/modelos';
+import { MODELOS } from './corpo-svg';
+import { MaestriaGrupo, faixaVolume, frequencia, textoDiasGrupo, textoPorSemana } from '../core/dominio/maestria';
+import { GrupoMuscular, ModeloCorpo } from '../core/api/modelos';
 import { rotuloGrupo } from '../core/rotulos';
 
 export type ModoMapa = 'frequencia' | 'volume';
 
-/** Corpo de frente ou de costas pintado por grupo (web#84). Com {@code tocavel}, cada grupo vira um botão. */
+/** Corpo de frente ou de costas pintado por grupo. Com {@code tocavel}, cada grupo vira um botão. */
 @Component({
   selector: 'app-mapa-corpo',
   template: `
@@ -64,6 +64,6 @@ export class MapaCorpo {
   protected rotulo(grupo: GrupoMuscular): string {
     const g = this.porGrupo().get(grupo);
     if (this.modo() === 'volume') return `${rotuloGrupo(grupo)}: ${textoPorSemana(this.volume().get(grupo) ?? 0)}`;
-    return `${rotuloGrupo(grupo)}: ${textoDiasDoGrupo(g ?? { series: 0, diasSemTreino: null }).toLowerCase()}`;
+    return `${rotuloGrupo(grupo)}: ${textoDiasGrupo(g ?? { series: 0, diasSemTreino: null }).toLowerCase()}`;
   }
 }

@@ -1,5 +1,5 @@
 // Mesmos cards, títulos, seletores e listas do Perfil.
-@use '../perfil';
+@use '../perfil-tela';
 
 // Bloco dentro do card de Dados pessoais.
 .bloco { display: flex; flex-direction: column; gap: 16px; padding: 12px; border-radius: var(--r-sm); background: var(--c-sup-1); }

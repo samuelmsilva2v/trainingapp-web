@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { IlustracaoVazio, textoVazioDoTema } from './ilustracao-vazio';
+import { IlustracaoVazio, textoVazioTema } from './ilustracao-vazio';
 
 @Component({
   imports: [IlustracaoVazio],
@@ -20,7 +20,7 @@ describe('IlustracaoVazio', () => {
 
   it('sem tema com arte própria mostra o ícone da tela e o texto padrão', () => {
     expect(render().querySelector('.padrao')).not.toBeNull();
-    expect(textoVazioDoTema()).toBeNull();
+    expect(textoVazioTema()).toBeNull();
   });
 
   it.each([
@@ -35,6 +35,6 @@ describe('IlustracaoVazio', () => {
     const el = render(tema);
     expect(el.querySelector(seletor)).not.toBeNull();
     expect(el.querySelector('.padrao')).toBeNull();
-    expect(textoVazioDoTema()!.titulo).toBe(titulo);
+    expect(textoVazioTema()!.titulo).toBe(titulo);
   });
 });

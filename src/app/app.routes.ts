@@ -1,10 +1,10 @@
 import { Routes } from '@angular/router';
-import { autenticadoGuard } from './core/auth';
+import { autenticadoGuard } from './core/auth/auth-store';
 import { Casca } from './layout/casca';
-import type { PlanoEditor } from './planos/plano-editor/plano-editor';
+import type { PlanoEditorTela } from './planos/plano-editor/plano-editor-tela';
 
 const auth = () => import('./auth/auth-tela').then(m => m.AuthTela);
-const documento = () => import('./compartilhado/documento-legal').then(m => m.DocumentoLegal);
+const documento = () => import('./compartilhado/documento-legal-tela').then(m => m.DocumentoLegalTela);
 
 export const routes: Routes = [
   // Públicas: o login e os links que chegam por e-mail.
@@ -23,33 +23,33 @@ export const routes: Routes = [
       // Telas cheias antes da casca: o '**' da casca pegaria qualquer caminho.
       {
         path: 'treino',
-        loadComponent: () => import('./treino/treino').then(m => m.Treino),
+        loadComponent: () => import('./treino/treino-tela').then(m => m.TreinoTela),
       },
       {
         path: 'feedback',
-        loadComponent: () => import('./feedback/feedback').then(m => m.FeedbackTela),
+        loadComponent: () => import('./feedback/feedback-tela').then(m => m.FeedbackTela),
       },
       {
         path: 'configuracoes',
-        loadComponent: () => import('./configuracoes/configuracoes').then(m => m.ConfiguracoesTela),
+        loadComponent: () => import('./configuracoes/configuracoes-tela').then(m => m.ConfiguracoesTela),
       },
       {
         path: 'temas',
-        loadComponent: () => import('./perfil/temas/temas').then(m => m.TemasTela),
+        loadComponent: () => import('./perfil/temas/temas-tela').then(m => m.TemasTela),
       },
       {
         path: 'compartilhado/:token',
-        loadComponent: () => import('./planos/compartilhado/plano-compartilhado').then(m => m.PlanoCompartilhadoTela),
+        loadComponent: () => import('./planos/compartilhado/plano-compartilhado-tela').then(m => m.PlanoCompartilhadoTela),
       },
       {
         path: 'planos/novo',
-        loadComponent: () => import('./planos/plano-editor/plano-editor').then(m => m.PlanoEditor),
-        canDeactivate: [(editor: PlanoEditor) => editor.podeSair()],
+        loadComponent: () => import('./planos/plano-editor/plano-editor-tela').then(m => m.PlanoEditorTela),
+        canDeactivate: [(editor: PlanoEditorTela) => editor.podeSair()],
       },
       {
         path: 'planos/:id',
-        loadComponent: () => import('./planos/plano-editor/plano-editor').then(m => m.PlanoEditor),
-        canDeactivate: [(editor: PlanoEditor) => editor.podeSair()],
+        loadComponent: () => import('./planos/plano-editor/plano-editor-tela').then(m => m.PlanoEditorTela),
+        canDeactivate: [(editor: PlanoEditorTela) => editor.podeSair()],
       },
       {
         path: '',
@@ -58,24 +58,24 @@ export const routes: Routes = [
           { path: '', pathMatch: 'full', redirectTo: 'hoje' },
           {
             path: 'hoje',
-            loadComponent: () => import('./hoje/hoje').then(m => m.HojeTela),
+            loadComponent: () => import('./hoje/hoje-tela').then(m => m.HojeTela),
           },
           {
             path: 'planos',
-            loadComponent: () => import('./planos/lista/planos-lista').then(m => m.PlanosLista),
+            loadComponent: () => import('./planos/lista/planos-tela').then(m => m.PlanosTela),
           },
           {
             path: 'historico',
-            loadComponent: () => import('./historico/historico').then(m => m.Historico),
+            loadComponent: () => import('./historico/historico-tela').then(m => m.HistoricoTela),
           },
           {
             path: 'perfil',
-            loadComponent: () => import('./perfil/perfil').then(m => m.PerfilTela),
+            loadComponent: () => import('./perfil/perfil-tela').then(m => m.PerfilTela),
           },
           // Rota inexistente: "Página não encontrada" com as abas (sem login, o guard manda para o login).
           {
             path: '**',
-            loadComponent: () => import('./compartilhado/tela-erro').then(m => m.PaginaNaoEncontrada),
+            loadComponent: () => import('./compartilhado/nao-encontrada-tela').then(m => m.NaoEncontradaTela),
           },
         ],
       },

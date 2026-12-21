@@ -1,5 +1,5 @@
 import { guardar, lerJson } from './armazenamento';
-import { contaAtual } from './conta';
+import { contaAtual } from './auth/conta';
 
 /** Um passo do tutorial: `alvo` é o valor de `data-tour` do elemento destacado; sem alvo, o balão fica no centro. */
 export interface Passo {
@@ -231,7 +231,7 @@ export const TUTORIAIS: Tutorial[] = [
   },
 ];
 
-/** Antes era um só por aparelho; agora cada conta tem o seu (conta nova num celular já usado também vê as dicas). */
+/** Cada conta tem o seu (conta nova num celular já usado também vê as dicas). */
 const CHAVE_ANTIGA = 'trainingapp.tutoriaisVistos';
 
 function chave(): string {

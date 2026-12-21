@@ -1,0 +1,112 @@
+:host { display: block; height: 100%; }
+
+.tela { display: flex; flex-direction: column; height: 100%; max-width: 640px; margin: 0 auto; padding: 0 12px; }
+
+.busca-topo {
+  padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.linha { display: flex; align-items: center; justify-content: space-between; }
+
+.campo-busca {
+  position: relative;
+  display: flex;
+  align-items: center;
+  .icone { position: absolute; left: 12px; color: var(--c-texto-2); font-size: 20px; pointer-events: none; }
+  input {
+    width: 100%;
+    height: 48px;
+    padding: 0 12px 0 40px;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: var(--c-sup-0);
+    color: var(--c-texto);
+    &:focus { outline: 2px solid var(--c-destaque); }
+  }
+}
+
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 8px; flex-shrink: 0; }
+.filtro {
+  flex-shrink: 0;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--c-sup-3);
+  font: 600 12px/16px var(--fonte-corpo);
+  letter-spacing: 0.04em;
+  &.sel { background: var(--c-primaria); color: var(--c-sobre-primaria); }
+}
+
+.secundarios {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px;
+  border-radius: var(--r-md);
+  background: var(--c-sup-1);
+}
+
+.lista { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 0 24px; }
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  width: 100%;
+  min-height: 64px;
+  padding-left: 16px;
+  border-radius: var(--r-md);
+  background: var(--c-sup-2);
+  &:has(.escolher:active) { background: var(--c-sup-4); }
+}
+button.miniatura { padding: 0; border: 0; }
+/* Ocupa o resto do item até as bordas: tocar fora da miniatura escolhe o exercício. */
+.escolher {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px 12px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.texto { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.nome { font: 600 16px/24px var(--fonte-corpo); overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { padding: 2px 8px; border-radius: 4px; background: var(--c-sup-3); color: var(--c-texto-2); font: 600 11px/14px var(--fonte-corpo); }
+.tag.meu { background: color-mix(in srgb, var(--c-secundaria) 15%, transparent); color: var(--c-secundaria-texto); }
+.tier { align-self: center; margin-left: 2px; }
+.mais {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--c-sup-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.escolher:hover .mais { background: var(--c-primaria); color: var(--c-sobre-primaria); }
+
+.aviso { text-align: center; padding: 24px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.aviso.erro { color: var(--c-erro); }
+.grande { font-size: 40px; color: var(--c-texto-2); }
+
+.item.marcado {
+  background: color-mix(in srgb, var(--c-primaria) 12%, var(--c-sup-2));
+  .mais { background: var(--c-primaria); color: var(--c-sobre-primaria); }
+}
+.rodape { flex-shrink: 0; padding: 12px 0 16px; .btn { width: 100%; } }
+
+// Grupos: alvo e auxiliares; com filtro, a lista separa "é o alvo" de "também trabalha".
+.acoes-topo { display: inline-flex; align-items: center; }
+.secao { margin: 12px 4px 4px; color: var(--c-texto-2); font: 600 11px/14px var(--fonte-corpo); letter-spacing: 0.05em; text-transform: uppercase; }

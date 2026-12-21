@@ -1,0 +1,209 @@
+:host { display: block; }
+
+.estado { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 48px 16px; text-align: center; }
+.erro { color: var(--c-erro); }
+
+.pagina { display: flex; flex-direction: column; gap: 16px; }
+
+/* Cards do Stitch: surface-container, cantos de 12px e sombra suave. */
+.card {
+  position: relative;
+  overflow: hidden;
+  padding: 16px;
+  border-radius: var(--r-md);
+  background: var(--c-sup-2);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--c-sombra) 30%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.card-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.titulo { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 16px/24px var(--fonte-corpo); .icone { color: var(--c-destaque); font-size: 20px; } .icone.laranja { color: var(--c-secundaria); } }
+.texto { display: flex; flex-direction: column; min-width: 0; }
+.caixa { flex-shrink: 0; width: 36px; height: 36px; border-radius: var(--r-sm); background: var(--c-sup-3); display: flex; align-items: center; justify-content: center; .icone { font-size: 20px; } }
+
+/* Card do usuário: sem foto, só nome, título e progresso. */
+/* Foto do perfil: sem foto, as iniciais em lime no círculo cinza; a câmera abre a folha "Foto do perfil". */
+.topo-usuario { position: relative; display: flex; align-items: center; gap: 16px; min-width: 0; }
+.avatar { position: relative; flex-shrink: 0; width: 64px; height: 64px; }
+.circulo {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: var(--c-sup-3);
+  img { width: 100%; height: 100%; object-fit: cover; }
+}
+.iniciais { color: var(--c-destaque); font: 800 24px/1 var(--fonte-titulo); }
+.camera {
+  position: absolute; right: -6px; bottom: -6px;
+  display: flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; padding: 0;
+  border: 2px solid #0b0f02; border-radius: 50%;
+  background: var(--c-primaria); color: var(--c-sobre-primaria); cursor: pointer;
+  .icone { font-size: 18px; }
+  /* Alvo de toque de 48 px sem mudar o desenho. */
+  &::after { content: ''; position: absolute; inset: -8px; }
+  &:disabled .icone { animation: girar 1s linear infinite; }
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+.identidade { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; p { margin: 0; } }
+.nome { margin: 0; font: 600 20px/28px var(--fonte-titulo); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.metricas { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; padding: 12px; border-radius: var(--r-sm); background: var(--c-sup-1); }
+.metrica { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.fogo { color: var(--c-secundaria-texto); }
+.congelada .fogo, .congelada .valor, .gelo { color: var(--c-gelo); }
+.congelamentos {
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  .valor { display: inline-flex; align-items: center; gap: 4px; .icone { font-size: 16px; } }
+}
+.metrica .rotulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+// "Congelamentos" quando cabe; senão "Congelamento", sem reticências (o "s" some pela largura do texto).
+.congelamentos .texto { flex: 1; container-type: inline-size; }
+@container (max-width: 109px) { .plural { display: none; } }
+.metrica.inteira { grid-column: 1 / -1; }
+.raio { color: var(--c-destaque); }
+.valor { font: 700 14px/20px var(--fonte-corpo); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xp { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px; }
+.xp-topo { display: flex; justify-content: space-between; gap: 8px; font: 600 11px/14px var(--fonte-corpo); letter-spacing: 0.05em; }
+.destaque { color: var(--c-destaque); }
+.barra { height: 6px; border-radius: 9999px; background: var(--c-sup-4); overflow: hidden; span { display: block; height: 100%; border-radius: inherit; background: var(--c-barra-xp, var(--c-primaria)); } }
+
+/* Preferências */
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.legenda { font: 600 12px/16px var(--fonte-corpo); color: var(--c-texto-2); }
+.legenda-forte { font: 700 14px/20px var(--fonte-corpo); }
+.entrada { position: relative; display: flex; align-items: center; .icone { position: absolute; right: 12px; color: var(--c-texto-2); font-size: 20px; pointer-events: none; } }
+input {
+  width: 100%;
+  height: 48px;
+  padding: 0 40px 0 14px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--c-sup-3);
+  color: var(--c-texto);
+  font: 400 16px/24px var(--fonte-corpo);
+  &:focus { outline: 2px solid var(--c-destaque); background: var(--c-sup-4); }
+}
+
+.tema { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--r-sm); background: var(--c-sup-3); }
+.opcao {
+  height: 40px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--c-texto-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 700 14px/20px var(--fonte-corpo);
+  .icone { font-size: 18px; }
+  &.sel { background: var(--c-primaria); color: var(--c-sobre-primaria); }
+  &:disabled { opacity: 0.5; cursor: default; }
+}
+.dica { margin: 0; font-size: 11px; line-height: 14px; }
+
+/* Conta */
+.email { overflow-wrap: anywhere; }
+.campos { display: flex; flex-direction: column; gap: 12px; }
+.com-olho { position: relative; display: flex; align-items: center; }
+.olho {
+  position: absolute;
+  right: 4px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--c-texto-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  .icone { font-size: 20px; }
+  &:active { background: var(--c-sup-4); }
+}
+.nao-confere { margin: 0; display: flex; align-items: center; gap: 4px; color: var(--c-secundaria-texto); font: 600 12px/16px var(--fonte-corpo); .icone { font-size: 16px; } }
+.linha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.acao.perigo .legenda-forte { color: var(--c-perigo); }
+.exclusao { padding: 12px; border-radius: var(--r-sm); background: var(--c-sup-1); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-perigo) 40%, transparent); display: flex; flex-direction: column; gap: 12px; }
+.exclusao-titulo { margin: 0; font: 700 14px/20px var(--fonte-corpo); color: var(--c-perigo); }
+.btn-excluir { background: var(--c-perigo-fundo); color: var(--c-sobre-perigo); &:hover:not(:disabled) { background: var(--c-perigo-fundo-hover); } }
+
+/* Linhas de ação (Configurações, Rever tutorial, Conta) */
+.acao {
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--c-sup-3);
+  color: var(--c-texto);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  .texto { flex: 1; }
+  .caixa { width: 32px; height: 32px; background: var(--c-sup-2); }
+  .suave { font-size: 11px; line-height: 14px; }
+  &:disabled { cursor: default; }
+}
+
+/* Conquistas: dropdown */
+.conquistas-card { gap: 12px; }
+.conquistas-topo {
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  .titulo { flex: 1; }
+}
+.contagem { padding: 2px 10px; border-radius: 9999px; background: var(--c-sup-4); color: var(--c-destaque); font: 700 12px/16px var(--fonte-corpo); }
+/* Uma linha por família (mock do Stitch aprovado): próxima faixa, bolinhas, barra com unidade, selo "Completa". */
+.familias { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.familia { display: flex; flex-direction: column; gap: 8px; padding: 14px 0; border-top: 1px solid var(--c-sup-4); }
+.familia:first-child { border-top: 0; padding-top: 4px; }
+.familia-topo { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; font: inherit; }
+.familia-texto { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.familia-nome { font: 600 11px/14px var(--fonte-corpo); letter-spacing: 0.05em; text-transform: uppercase; color: var(--c-texto-2); }
+.nome-conquista { font-weight: 600; }
+.bolinhas { display: flex; gap: 6px; padding-top: 4px; flex-shrink: 0; }
+.bolinha { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--c-sup-4); box-sizing: border-box; }
+.bolinha.cheia { background: var(--c-primaria); border-color: var(--c-primaria); }
+.selo-completa { flex-shrink: 0; padding: 2px 10px; border-radius: 9999px; border: 1px solid var(--c-secundaria); background: color-mix(in srgb, var(--c-secundaria) 15%, transparent); color: var(--c-secundaria-texto); font: 700 10px/16px var(--fonte-corpo); letter-spacing: 0.05em; text-transform: uppercase; }
+.icone.unica { font-size: 22px; color: var(--c-texto-2); flex-shrink: 0; }
+.icone.unica.ganha { color: var(--c-secundaria); }
+.barra-familia { height: 4px; border-radius: 9999px; background: var(--c-sup-4); overflow: hidden; span { display: block; height: 100%; background: var(--c-primaria); } }
+.progresso-familia { align-self: flex-end; font-size: 12px; }
+.faixas { list-style: none; margin: 4px 0 0; padding: 8px 12px; border-radius: var(--r-md); background: var(--c-sup-3); display: flex; flex-direction: column; gap: 10px;
+  li { display: flex; align-items: center; gap: 10px; opacity: 0.6; }
+  li.ganha { opacity: 1; .icone { color: var(--c-destaque); } }
+  .texto { display: flex; flex-direction: column; gap: 2px; }
+}
+
+/* Notificações: cada interruptor num bloco, com as opções logo abaixo quando ligado. */
+.notificacao { display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: var(--r-sm); background: var(--c-sup-1); }
+.frequencias { grid-template-columns: repeat(3, 1fr); }
+
+// Desafios da semana: mesma lista das conquistas; o cumprido fica aceso.
+.desafios-card { gap: 12px; }
+.desafios { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;
+  li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--c-sup-3); }
+  li.cumprido .icone { color: var(--c-destaque); }
+  .texto { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .dificuldade { flex-shrink: 0; font-size: 14px; }
+  .nome-desafio { font-weight: 600; }
+}
+
+// Tema: o em uso abre a tela de temas; embaixo, o próximo a liberar com a barra do XP desde o último liberado.
+.tema-atual .amostra { flex-shrink: 0; width: 64px; }
+.proximo-tema { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: var(--r-sm); border: 1px dashed var(--c-borda); font-size: 13px; line-height: 18px; }
+.proximo-topo { display: flex; align-items: center; gap: 10px; }
+.amostra.pequena { flex-shrink: 0; width: 44px; }
+.barra-tema { height: 6px; border-radius: 6px; overflow: hidden; background: var(--c-sup-3); i { display: block; height: 100%; border-radius: 6px; background: var(--c-primaria); } }
+
+.dica-modelo { display: block; margin-top: 4px; font-size: 12px; }

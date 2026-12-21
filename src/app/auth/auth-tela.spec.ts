@@ -4,12 +4,12 @@ import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angul
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { HttpErrorResponse } from '@angular/common/http';
-import { AuthApi } from '../core/api';
-import { AuthStore } from '../core/auth';
+import { AuthApi } from '../core/api/api';
+import { AuthStore } from '../core/auth/auth-store';
 import { AuthTela } from './auth-tela';
-import { GoogleNativo } from '../core/google';
-import { CofreRefresh } from '../core/cofre';
-import { TreinoStore } from '../core/treino-store';
+import { GoogleNativo } from '../core/auth/google-nativo';
+import { CofreRefresh } from '../core/auth/cofre-refresh';
+import { TreinoStore } from '../core/dominio/treino-store';
 
 describe('AuthTela', () => {
   const api = {
@@ -193,7 +193,7 @@ describe('AuthTela', () => {
     expect(tela.querySelector('.ja-tem-conta a')!.getAttribute('href')).toBe('/entrar');
   });
 
-  it('entrar: conta com e-mail não confirmado oferece reenviar o link (web#71)', () => {
+  it('entrar: conta com e-mail não confirmado oferece reenviar o link', () => {
     auth.entrar.mockReturnValueOnce(throwError(() => new HttpErrorResponse({
       status: 403, error: { detail: 'Confirme seu e-mail pelo link que enviamos.', codigo: 'EMAIL_NAO_CONFIRMADO' },
     })) as never);
@@ -222,7 +222,7 @@ describe('AuthTela', () => {
     expect(tela.textContent).not.toContain('Reenviar link');
   });
 
-  it('cadastrar: e-mail inválido ganha o aviso embaixo do campo ao sair dele, sem repetir no fim (web#68)', () => {
+  it('cadastrar: e-mail inválido ganha o aviso embaixo do campo ao sair dele, sem repetir no fim', () => {
     const { fixture, tela, digitar, enviar } = abrir('cadastrar');
     const campo = tela.querySelector<HTMLInputElement>('#campo-email')!;
     digitar('E-mail', 'emailinvalido');
@@ -316,7 +316,7 @@ describe('AuthTela', () => {
     expect(botao.compareDocumentPosition(tela.querySelector('form')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('o e-mail digitado vai do login para "Esqueci a senha" e volta (web#78)', () => {
+  it('o e-mail digitado vai do login para "Esqueci a senha" e volta', () => {
     const entrar = abrir('entrar');
     entrar.digitar('E-mail', 'ana@teste.com');
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);

@@ -94,7 +94,7 @@ form { display: flex; flex-direction: column; gap: 16px; }
 .campo { display: flex; flex-direction: column; gap: 6px; }
 .legenda-linha { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .legenda { font: 600 12px/16px var(--fonte-corpo); letter-spacing: 0.05em; text-transform: uppercase; color: var(--c-texto-2); }
-/* Área de toque de 48 px (web#76): o padding cresce e a margem negativa devolve o espaço, sem mudar o visual. */
+/* Área de toque de 48 px: o padding cresce e a margem negativa devolve o espaço, sem mudar o visual. */
 .esqueceu { padding: 16px 0; margin: -16px 0; font: 600 12px/16px var(--fonte-corpo); color: var(--c-destaque); text-decoration: none; &:hover { text-decoration: underline; } }
 .dica { font-size: 11px; line-height: 14px; }
 

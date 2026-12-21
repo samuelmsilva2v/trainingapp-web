@@ -1,5 +1,5 @@
 import { Component, ElementRef, computed, inject, input, output, signal } from '@angular/core';
-import { fecharNoVoltar } from '../core/voltar';
+import { fecharAoVoltar } from '../core/android/voltar';
 
 export interface OpcaoLista<T extends string> {
   valor: T;
@@ -126,7 +126,7 @@ export class ListaSuspensa<T extends string> {
   });
 
   constructor() {
-    fecharNoVoltar(() => this.aberto() && (this.aberto.set(false), true));
+    fecharAoVoltar(() => this.aberto() && (this.aberto.set(false), true));
   }
 
   /** Abre para o lado com mais espaço na tela, com a altura que couber (até 320px). */

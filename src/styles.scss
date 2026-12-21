@@ -93,7 +93,7 @@ html {
   --c-forca-media: light-dark(#c77700, #ffdbcc);
   /* Sombras: preto no escuro, grafite mais leve no claro (usar com color-mix). */
   --c-sombra: light-dark(rgb(20 23 26 / 0.4), #000000);
-  // Mapa do corpo (web#84): faixas a partir do destaque do tema (lima no escuro, oliva no claro, onde o lima some no
+  // Mapa do corpo: faixas a partir do destaque do tema (lima no escuro, oliva no claro, onde o lima some no
   // fundo claro); sem azul, que é do congelamento da sequência. Maestria: 4 tons do "nunca" ao destaque, misturados em
   // oklab para os degraus parecerem iguais. Partes sem grupo (cabeça, mãos, pés) ficam só em contorno no mapa.
   --c-corpo-nunca: light-dark(#d4d8ce, #34373a);
@@ -112,7 +112,7 @@ html {
   --fonte-botao: var(--fonte-corpo);
 }
 
-// Fonte própria em todos os elementos dos temas Commando, Cyberpunk e Japan (prévia aprovada em 2026-11-21).
+// Fonte própria em todos os elementos dos temas Commando, Cyberpunk e Japan.
 // Commando: estêncil nos títulos, números grandes e botões, condensada no resto. As @font-face só baixam
 // o arquivo quando o tema está ativo.
 html[data-tema^='commando'] {
@@ -1231,7 +1231,7 @@ body.com-abas .mat-mdc-snack-bar-container { margin-bottom: calc(72px + var(--sa
 .cdk-drag-animating { transition: transform 200ms cubic-bezier(0, 0, 0.2, 1); }
 .exercicios.cdk-drop-list-dragging .exercicio:not(.cdk-drag-placeholder) { transition: transform 200ms cubic-bezier(0, 0, 0.2, 1); }
 
-// Carregamento (#18): esqueleto no formato do conteúdo, com brilho que fica parado com prefers-reduced-motion.
+// Carregamento: esqueleto no formato do conteúdo, com brilho que fica parado com prefers-reduced-motion.
 .esqueleto {
   display: block;
   height: 14px;
@@ -1271,7 +1271,7 @@ body.com-abas .mat-mdc-snack-bar-container { margin-bottom: calc(72px + var(--sa
 }
 @media (prefers-reduced-motion: reduce) { .chama-viva { animation: none; } }
 
-// Barra de descanso por tema (prévias aprovadas em 2026-11-21): a mesma barra fina em todos, só muda o acabamento.
+// Barra de descanso por tema: a mesma barra fina em todos, só muda o acabamento.
 // Os seletores com .descanso vencem as regras da barra de XP (.barra), que também a alcançariam.
 @property --decorrido { syntax: '<number>'; initial-value: 0; inherits: true; }
 @keyframes descanso-metal { from { background-position: 130% 0; } to { background-position: -130% 0; } }
@@ -1320,7 +1320,7 @@ html[data-tema='japao-sumie'] .descanso {
   html[data-tema='japao-sumie'] .descanso { transition: none; }
 }
 
-// Série atual por tema (prévias aprovadas em 2026-11-21): a forma e o lugar do card, dos steppers e do check não mudam.
+// Série atual por tema: a forma e o lugar do card, dos steppers e do check não mudam.
 @property --serie-ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
 @keyframes serie-respira { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-destaque) 28%, transparent); } 55%, 100% { box-shadow: 0 0 0 6px transparent; } }
 @keyframes serie-gira { to { --serie-ang: 360deg; } }
@@ -1383,7 +1383,7 @@ html[data-tema='japao-sumie'] .linha-atual {
   html[data-tema] .linha-atual { animation: none !important; }
 }
 
-// Barra de abas (prévias aprovadas em 2026-11-21): o desenho fica igual; muda só o detalhe.
+// Barra de abas: o desenho fica igual; muda só o detalhe.
 // Cyberpunk: linhas de varredura no fundo e o ícone ativo com o contorno rosa e ciano.
 html[data-tema='cyberpunk'] .abas { background: linear-gradient(transparent 50%, #ffffff0a 50%) 0 0 / 100% 3px, color-mix(in srgb, var(--c-sup-0) 90%, transparent); }
 html[data-tema='cyberpunk'] .aba.ativa .icone { text-shadow: 2px 0 #ff2e63, -2px 0 #08d9d6; }
@@ -1392,7 +1392,7 @@ html[data-tema='cyberpunk'] .aba.ativa .icone { text-shadow: 2px 0 #ff2e63, -2px
 html[data-tema='electric'] .aba.ativa .icone { text-shadow: 0 0 6px var(--c-destaque), 0 0 14px var(--c-primaria); animation: aba-zumbido 3s steps(1) infinite; }
 @media (prefers-reduced-motion: reduce) { html[data-tema='electric'] .aba.ativa .icone { animation: none; } }
 
-// Folhas e avisos (prévias aprovadas em 2026-11-21). Commando: dossiê com o canto chanfrado e a faixa no topo.
+// Folhas e avisos. Commando: dossiê com o canto chanfrado e a faixa no topo.
 html[data-tema^='commando'] :is(.dialogo-folha .mat-mdc-dialog-surface, .folha, .menu-exercicio.mat-mdc-menu-panel) {
   border-radius: 4px !important;
   clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
@@ -1413,7 +1413,7 @@ html[data-tema='cyberpunk'] {
 }
 @media (prefers-reduced-motion: reduce) { html[data-tema='cyberpunk'] .mat-mdc-snack-bar-label::after { animation: none; } }
 
-// Fundo da tela (prévias aprovadas em 2026-11-21): ladrilho quase imperceptível atrás de tudo.
+// Fundo da tela: ladrilho quase imperceptível atrás de tudo.
 html[data-tema='chrome'] body {
   background-image: radial-gradient(#ffffff0c 1px, transparent 1px), radial-gradient(#0000002a 1px, transparent 1px);
   background-size: 3px 3px, 4px 4px;
@@ -1429,7 +1429,7 @@ html[data-tema^='commando'] body {
 html[data-tema='japao-hokusai'] body { background-image: repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 4px), radial-gradient(circle at 30% 20%, #ffffff0a, transparent 60%); }
 html[data-tema='japao-sumie'] body { background-image: repeating-linear-gradient(23deg, #8a7d6214 0 1px, transparent 1px 9px), repeating-linear-gradient(-37deg, #8a7d6210 0 1px, transparent 1px 13px); }
 
-// Chips (prévias aprovadas em 2026-11-21); a badge de XP (.chip.xp) já tem o desenho de cada tema.
+// Chips; a badge de XP (.chip.xp) já tem o desenho de cada tema.
 html[data-tema='electric'] {
   .chip:not(.xp) { background: transparent; box-shadow: inset 0 0 0 1px currentColor, 0 0 8px color-mix(in srgb, var(--c-primaria) 45%, transparent); }
   .chip.objetivo { color: var(--c-destaque); }

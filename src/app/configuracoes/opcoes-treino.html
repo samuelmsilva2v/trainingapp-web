@@ -17,7 +17,7 @@
 
   <div class="bloco">
     <label class="alternar">
-      <input type="checkbox" role="switch" [checked]="salvarNoPlano()" (change)="alternarSalvarNoPlano()" />
+      <input type="checkbox" role="switch" [checked]="preferenciaPlano()" (change)="alternarPreferenciaPlano()" />
       <span class="trilho" aria-hidden="true"></span>
       <span class="legenda">Salvar mudanças do treino no plano</span>
     </label>
@@ -65,7 +65,7 @@
             </span>
           </label>
           <div class="tema dias" role="group" aria-label="Dias da semana">
-            @for (dia of diasDaSemana; track dia.valor) {
+            @for (dia of diasSemana; track dia.valor) {
               <button type="button" class="opcao" [class.sel]="lembrete().dias.includes(dia.valor)"
                       [attr.aria-pressed]="lembrete().dias.includes(dia.valor)" [attr.aria-label]="dia.nome"
                       (click)="alternarDia(dia.valor)">{{ dia.letra }}</button>

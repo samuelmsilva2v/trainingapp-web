@@ -1,4 +1,4 @@
-import { Equipamento, GrupoMuscular, Objetivo } from './modelos';
+import { Equipamento, GrupoMuscular, Objetivo } from './api/modelos';
 
 export const OBJETIVOS: { valor: Objetivo; rotulo: string; icone: string }[] = [
   { valor: 'HIPERTROFIA', rotulo: 'Hipertrofia', icone: 'fitness_center' },

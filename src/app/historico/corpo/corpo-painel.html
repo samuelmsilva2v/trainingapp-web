@@ -1,0 +1,99 @@
+@if (erro(); as falha) {
+  <app-estado-erro [falha]="falha" (tentar)="carregar()" />
+} @else if (dados(); as m) {
+  <div class="periodo" role="group" aria-label="Período das séries e cargas" data-tour="corpo-periodo">
+    @if (modo() === 'frequencia') {
+      <button type="button" class="opcao" [class.sel]="filtro().tipo === 'tudo'" [attr.aria-pressed]="filtro().tipo === 'tudo'"
+              (click)="escolher({ tipo: 'tudo' })">Tudo</button>
+    }
+    @for (n of [7, 30]; track n) {
+      <button type="button" class="opcao" [class.sel]="diasEscolhidos() === n" [attr.aria-pressed]="diasEscolhidos() === n"
+              (click)="escolher({ tipo: 'dias', dias: n })">{{ n }} dias</button>
+    }
+    <button type="button" class="opcao" [class.sel]="filtro().tipo === 'intervalo'" [attr.aria-pressed]="filtro().tipo === 'intervalo'"
+            (click)="escolherIntervalo()"><span class="icone" aria-hidden="true">calendar_today</span> Intervalo</button>
+  </div>
+  @if (filtro(); as f) {
+    @if (f.tipo === 'intervalo') {
+      <div class="intervalo">
+        <label class="campo"><span class="suave">De</span>
+          <input type="date" [max]="f.ate" [value]="f.de" (change)="mudarIntervalo('de', $any($event.target).value)" /></label>
+        <label class="campo"><span class="suave">Até</span>
+          <input type="date" [min]="f.de" [max]="hoje" [value]="f.ate" (change)="mudarIntervalo('ate', $any($event.target).value)" /></label>
+      </div>
+    }
+  }
+  <div class="controles" data-tour="corpo-modos">
+    <div class="modos" role="group" aria-label="Cor do mapa">
+      <button type="button" class="modo" [class.sel]="modo() === 'frequencia'" [attr.aria-pressed]="modo() === 'frequencia'"
+              (click)="mudarModo('frequencia')">Frequência</button>
+      <button type="button" class="modo" [class.sel]="modo() === 'volume'" [attr.aria-pressed]="modo() === 'volume'"
+              (click)="mudarModo('volume')">Volume</button>
+    </div>
+    <button type="button" class="btn btn-secundario virar" (click)="lado.set(lado() === 'frente' ? 'costas' : 'frente')">
+      <span class="icone" aria-hidden="true">sync_alt</span> {{ lado() === 'frente' ? 'Ver costas' : 'Ver frente' }}
+    </button>
+  </div>
+
+  <app-mapa-corpo class="mapa" data-tour="corpo-mapa" [grupos]="m.grupos" [lado]="lado()" [modo]="modo()" [volume]="volume()" [tocavel]="true" [modelo]="modeloCorpo()" (tocar)="abrir($event)" />
+
+  <ul class="legenda" [attr.aria-label]="modo() === 'frequencia' ? 'Legenda: dias sem treinar' : 'Legenda: séries por semana'">
+    <!-- Nome do estado e o intervalo como detalhe: "Sem treinar: até 4 dias" exigia inverter o sentido do lima. -->
+    @if (modo() === 'frequencia') {
+      <li><span class="ponto f-em-dia" aria-hidden="true"></span><b>Em dia</b> · até 4 dias</li>
+      <li><span class="ponto f-minimo" aria-hidden="true"></span><b>No mínimo</b> · 5 a 7 dias</li>
+      <li><span class="ponto f-parado" aria-hidden="true"></span><b>Parado</b> · 8 dias ou mais</li>
+      <li><span class="ponto f-nunca" aria-hidden="true"></span><b>Nunca treinado</b></li>
+    } @else {
+      <!-- Séries por semana (Schoenfeld 2017); 10 a 20 é a faixa usual para hipertrofia. -->
+      <li><span class="ponto v-1" aria-hidden="true"></span><b>Pouco</b> · menos de 5</li>
+      <li><span class="ponto v-2" aria-hidden="true"></span><b>Moderado</b> · 5 a 9</li>
+      <li><span class="ponto v-3" aria-hidden="true"></span><b>Na faixa</b> · 10 a 20</li>
+      <li><span class="ponto v-4" aria-hidden="true"></span><b>Alto</b> · mais de 20</li>
+    }
+  </ul>
+
+  <div class="explica">
+    <button type="button" class="btn-explica" data-tour="corpo-explica" (click)="comoContamos()">
+      <span class="icone" aria-hidden="true">info</span> Como os grupos são contados
+    </button>
+  </div>
+
+  @if (treinados().length) {
+    <section class="grupos" aria-labelledby="titulo-grupos">
+      <div class="titulo-lista" data-tour="corpo-grupos">
+        <h2 id="titulo-grupos" class="titulo-sm">{{ tituloLista() }}</h2>
+        <button type="button" class="btn-icone" aria-label="Inverter a ordem da lista" (click)="invertida.set(!invertida())">
+          <span class="icone" aria-hidden="true">swap_vert</span>
+        </button>
+      </div>
+      <ul class="lista">
+        @for (g of treinados(); track g.grupo) {
+          <li>
+            <button type="button" class="linha" (click)="abrir(g.grupo)">
+              <span class="ponto" [class]="modo() === 'volume' ? 'v-' + faixaVolume(volume().get(g.grupo) ?? 0) : 'f-' + frequencia(g.diasSemTreino)" aria-hidden="true"></span>
+              <span class="nome">{{ rotuloGrupo(g.grupo) }}</span>
+              <span class="detalhe suave num">
+                {{ detalhe(g) }}
+              </span>
+              <span class="icone" aria-hidden="true">chevron_right</span>
+            </button>
+          </li>
+        }
+      </ul>
+      @if (semTreino()) {
+        <p class="suave nunca">{{ modo() === 'volume' ? 'Sem séries no período' : 'Sem treino' }}: {{ semTreino() }}.</p>
+      }
+    </section>
+  } @else {
+    <div class="vazio">
+      <p class="suave">Conclua um treino para acender o mapa.</p>
+      <a class="btn btn-primario" routerLink="/hoje"><span class="icone" aria-hidden="true">play_arrow</span> Ir para Hoje</a>
+    </div>
+  }
+} @else {
+  <div class="esqueleto-cartao" role="status" aria-busy="true" aria-label="Carregando o mapa do corpo">
+    <span class="esqueleto" style="width: 60%"></span>
+    <span class="esqueleto e-mapa"></span>
+  </div>
+}

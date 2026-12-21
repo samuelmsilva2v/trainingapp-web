@@ -1,0 +1,183 @@
+<header class="topo">
+  <button type="button" class="btn-icone" aria-label="Voltar" (click)="voltar()">
+    <span class="icone" aria-hidden="true">arrow_back</span>
+  </button>
+  <h1 class="titulo-sm">{{ id ? 'Editar plano' : 'Novo plano' }}</h1>
+</header>
+
+@if (carregando()) {
+  <div class="estado"><app-carregando /></div>
+} @else if (erroCarga(); as falha) {
+  <app-estado-erro [falha]="falha" (tentar)="carregar(id!)" />
+} @else {
+  <div class="pagina">
+    <section class="bloco" data-tour="editor-nome">
+      <label class="rotulo suave" for="nome-plano">Nome do plano</label>
+      <input id="nome-plano" class="campo-nome" type="text" maxlength="100"
+             placeholder="Ex.: Hipertrofia ABC" autocomplete="off"
+             [value]="nome()" (input)="nome.set($any($event.target).value)" />
+
+      <span class="rotulo suave">Objetivo principal (opcional)</span>
+      <!-- Opcional: tocar no marcado desmarca (por isso botões de alternar, não radio). -->
+      <div class="objetivos" role="group" aria-label="Objetivo principal, opcional">
+        @for (o of objetivos; track o.valor) {
+          <button type="button" class="pilula" [class.sel]="objetivo() === o.valor"
+                  [attr.aria-pressed]="objetivo() === o.valor" (click)="objetivo.set(objetivo() === o.valor ? null : o.valor)">
+            <span class="icone" aria-hidden="true">{{ o.icone }}</span>
+            {{ o.rotulo }}
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="dias" role="tablist" aria-label="Dias de treino" data-tour="editor-dias"
+             cdkDropList cdkDropListOrientation="horizontal" (cdkDropListDropped)="reordenarDias($event)">
+      @for (d of dias(); track $index) {
+        <button type="button" role="tab" class="dia" cdkDrag [cdkDragStartDelay]="atrasoArrasto"
+                [class.sel]="$index === diaAtivo()"
+                [attr.aria-selected]="$index === diaAtivo()" (click)="diaAtivo.set($index)">
+          @if (dias().length > 1) { <span class="icone arrastar" aria-hidden="true">drag_indicator</span> }
+          <span class="nome-aba">{{ d.nome || 'Sem nome' }}</span>
+        </button>
+      }
+      <button type="button" class="dia novo-dia" (click)="adicionarDia()">
+        <span class="icone" aria-hidden="true">add</span> Dia
+      </button>
+    </section>
+
+    @if (dia(); as d) {
+      <section class="bloco">
+        <div class="nome-dia">
+          <input class="campo-dia" type="text" maxlength="100" aria-label="Nome do dia"
+                 [value]="d.nome" (input)="renomearDia($event)" />
+          @if (dias().length > 1) {
+            <button type="button" class="btn-icone" aria-label="Remover dia" (click)="removerDia()">
+              <span class="icone" aria-hidden="true">delete</span>
+            </button>
+          }
+        </div>
+
+        <div class="titulo-lista">
+          <span class="rotulo suave">Exercícios programados</span>
+          <span class="chip contagem num">{{ d.exercicios.length }}</span>
+        </div>
+
+        <div class="exercicios" cdkDropList (cdkDropListDropped)="reordenar($event)">
+          @for (item of d.exercicios; track $index; let i = $index) {
+            <!-- Peso corporal: sem carga alvo e sem drop-set; ao salvar, os dois vão vazios. -->
+            @let pc = pesoCorporal(item);
+            <article class="exercicio" cdkDrag cdkDragLockAxis="y" [attr.data-tour]="i === 0 ? 'editor-exercicio' : null">
+              <header class="ex-topo">
+                <button type="button" class="btn-icone alca" cdkDragHandle [attr.data-tour]="i === 0 ? 'editor-alca' : null" [attr.aria-label]="'Mover ' + item.exercicioNome">
+                  <span class="icone" aria-hidden="true">drag_indicator</span>
+                </button>
+                <div class="ex-nome">
+                  <h3 class="titulo-sm">{{ item.exercicioNome }}</h3>
+                  <span class="tags">
+                    <app-tags-grupos [grupo]="item.grupoMuscular" [secundarios]="item.secundarios" />
+                    <span class="tag">{{ rotuloEquipamento(item.equipamento) }}</span>
+                  </span>
+                </div>
+                <button type="button" class="btn-icone" [attr.aria-label]="'Remover ' + item.exercicioNome" (click)="remover(i)">
+                  <span class="icone" aria-hidden="true">close</span>
+                </button>
+              </header>
+
+              <div class="stepper" [class.inteira]="pc">
+                <span class="rotulo suave">Séries</span>
+                <div class="controle">
+                  <button type="button" aria-label="Menos séries" (click)="ajustar(i, 'series', -1)"><span class="icone" aria-hidden="true">remove</span></button>
+                  <input class="valor num" inputmode="numeric" aria-label="Séries" [value]="item.series" (change)="digitar(i, 'series', $event)" />
+                  <button type="button" aria-label="Mais séries" (click)="ajustar(i, 'series', 1)"><span class="icone" aria-hidden="true">add</span></button>
+                </div>
+              </div>
+
+              @if (!pc) {
+              <div class="stepper">
+                <span class="rotulo suave">Carga alvo (kg)</span>
+                <div class="controle">
+                  <button type="button" aria-label="Menos carga" (click)="ajustar(i, 'cargaAlvo', -1)"><span class="icone" aria-hidden="true">remove</span></button>
+                  <input class="valor num carga" inputmode="decimal" placeholder="—" aria-label="Carga alvo em quilos" [value]="texto(item.cargaAlvo)"
+                         [class.longa]="texto(item.cargaAlvo).length > 3" (change)="digitar(i, 'cargaAlvo', $event)" />
+                  <button type="button" aria-label="Mais carga" (click)="ajustar(i, 'cargaAlvo', 1)"><span class="icone" aria-hidden="true">add</span></button>
+                </div>
+              </div>
+              }
+
+              <div class="stepper largo">
+                @if ((item.drops ?? 0) > 0 && !pc) {
+                  <!-- Drop-set: só as reps da primeira etapa; os drops sobem de 2 em 2. -->
+                  <span class="rotulo suave">Repetições</span>
+                  <div class="reps unica">
+                    <div class="controle">
+                      <button type="button" aria-label="Menos repetições" (click)="ajustar(i, 'reps', -1)"><span class="icone" aria-hidden="true">remove</span></button>
+                      <span class="faixa"><small>1ª etapa</small><input class="valor num" inputmode="numeric" aria-label="Repetições da primeira etapa" [value]="item.repsMin" (change)="digitar(i, 'reps', $event)" /></span>
+                      <button type="button" aria-label="Mais repetições" (click)="ajustar(i, 'reps', 1)"><span class="icone" aria-hidden="true">add</span></button>
+                    </div>
+                  </div>
+                  <small class="suave dica-drops">Etapas: {{ repsEtapas(item) }} reps</small>
+                } @else {
+                <span class="rotulo suave">Repetições</span>
+                <div class="reps">
+                  <div class="controle">
+                    <button type="button" aria-label="Menos reps mínimas" (click)="ajustar(i, 'repsMin', -1)"><span class="icone" aria-hidden="true">remove</span></button>
+                    <span class="faixa"><small>mín</small><input class="valor num" inputmode="numeric" aria-label="Repetições mínimas" [value]="item.repsMin" (change)="digitar(i, 'repsMin', $event)" /></span>
+                    <button type="button" aria-label="Mais reps mínimas" (click)="ajustar(i, 'repsMin', 1)"><span class="icone" aria-hidden="true">add</span></button>
+                  </div>
+                  <div class="controle">
+                    <button type="button" aria-label="Menos reps máximas" (click)="ajustar(i, 'repsMax', -1)"><span class="icone" aria-hidden="true">remove</span></button>
+                    <span class="faixa"><small>máx</small><input class="valor num" inputmode="numeric" aria-label="Repetições máximas" [value]="item.repsMax" (change)="digitar(i, 'repsMax', $event)" /></span>
+                    <button type="button" aria-label="Mais reps máximas" (click)="ajustar(i, 'repsMax', 1)"><span class="icone" aria-hidden="true">add</span></button>
+                  </div>
+                </div>
+                }
+              </div>
+
+              <div class="stepper descanso">
+                <span class="rotulo suave">Descanso (s)</span>
+                <div class="controle">
+                  <button type="button" aria-label="Menos descanso" (click)="ajustar(i, 'descansoSegundos', -1)"><span class="icone" aria-hidden="true">remove</span></button>
+                  <input class="valor num" inputmode="numeric" placeholder="—" aria-label="Descanso em segundos" [value]="texto(item.descansoSegundos)" (change)="digitar(i, 'descansoSegundos', $event)" />
+                  <button type="button" aria-label="Mais descanso" (click)="ajustar(i, 'descansoSegundos', 1)"><span class="icone" aria-hidden="true">add</span></button>
+                </div>
+              </div>
+
+              <!-- Normal por padrão; ligado, cada série vira drop-set com 2 a 4 etapas (a primeira e 1 a 3 drops). -->
+              @if (!pc) {
+              <div class="stepper drops" [attr.data-tour]="i === 0 ? 'editor-dropset' : null">
+                <label class="alternar">
+                  <input type="checkbox" role="switch" [checked]="(item.drops ?? 0) > 0" (change)="alternarDropSet(i)" />
+                  <span class="trilho" aria-hidden="true"></span>
+                  <span class="legenda">DROP-SET</span>
+                </label>
+                @if ((item.drops ?? 0) > 0) {
+                  <div class="controle">
+                    <button type="button" aria-label="Menos etapas" (click)="ajustar(i, 'etapas', -1)"><span class="icone" aria-hidden="true">remove</span></button>
+                    <span class="faixa"><small>etapas</small><input class="valor num" inputmode="numeric" aria-label="Etapas do drop-set, contando a primeira" [value]="(item.drops ?? 0) + 1" (change)="digitar(i, 'etapas', $event)" /></span>
+                    <button type="button" aria-label="Mais etapas" (click)="ajustar(i, 'etapas', 1)"><span class="icone" aria-hidden="true">add</span></button>
+                  </div>
+                }
+              </div>
+              }
+            </article>
+          } @empty {
+            <p class="vazio suave">Nenhum exercício neste dia ainda.</p>
+          }
+        </div>
+
+        <button type="button" class="btn btn-secundario adicionar" data-tour="editor-adicionar" (click)="escolherExercicio()">
+          <span class="icone" aria-hidden="true">add</span> Adicionar exercício
+        </button>
+        <button type="button" class="btn criar" (click)="criarExercicio()">
+          <span class="icone" aria-hidden="true">add</span> Criar exercício próprio
+        </button>
+      </section>
+    }
+  </div>
+
+  <footer class="rodape" data-tour="editor-salvar">
+    <button type="button" class="btn btn-primario" [disabled]="!podeSalvar() || salvando()" (click)="salvar()">
+      <span class="icone" aria-hidden="true">check</span> {{ salvando() ? 'Salvando…' : 'Salvar plano' }}
+    </button>
+  </footer>
+}

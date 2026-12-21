@@ -1,11 +1,11 @@
 import { Component, input, signal } from '@angular/core';
-import { NO_APP } from '../core/cofre';
-import { PASSOS_CARGA, PassoCarga, lerPassoCarga, salvarPassoCarga } from '../core/carga';
+import { NO_APP } from '../core/auth/cofre-refresh';
+import { PASSOS_CARGA, PassoCarga, lerPassoCarga, salvarPassoCarga } from '../core/dominio/carga';
 import { kg } from '../core/formatos';
-import { salvarNoPlanoLigado, salvarSalvarNoPlano } from '../core/plano-da-sessao';
-import { ConfigLembrete, lerLembrete, salvarLembrete } from '../core/lembrete';
-import { avisoDescansoLigado, salvarAvisoDescanso } from '../core/android';
-import { notificacaoTreinoLigada, salvarNotificacaoTreino } from '../core/notificacao-treino';
+import { preferenciaPlanoLigada, salvarPreferenciaPlano } from '../core/dominio/plano-sessao';
+import { ConfigLembrete, lerLembrete, salvarLembrete } from '../core/android/lembrete';
+import { avisoDescansoLigado, salvarAvisoDescanso } from '../core/android/integracao-android';
+import { notificacaoTreinoLigada, salvarNotificacaoTreino } from '../core/android/notificacao-treino';
 
 /** Opções de treino, todas guardadas no aparelho (sem API): na tela de Configurações e na folha do treino em andamento. */
 @Component({
@@ -20,11 +20,11 @@ export class OpcoesTreino {
   protected readonly kg = kg;
   protected readonly passos = PASSOS_CARGA;
   protected readonly passo = signal<PassoCarga>(lerPassoCarga());
-  protected readonly salvarNoPlano = signal(salvarNoPlanoLigado());
+  protected readonly preferenciaPlano = signal(preferenciaPlanoLigada());
   protected readonly lembrete = signal<ConfigLembrete>(lerLembrete());
   protected readonly avisoDescanso = signal(avisoDescansoLigado());
   protected readonly notificacaoTreino = notificacaoTreinoLigada;
-  protected readonly diasDaSemana = [
+  protected readonly diasSemana = [
     { valor: 0, letra: 'D', nome: 'Domingo' },
     { valor: 1, letra: 'S', nome: 'Segunda' },
     { valor: 2, letra: 'T', nome: 'Terça' },
@@ -39,9 +39,9 @@ export class OpcoesTreino {
     salvarPassoCarga(passo);
   }
 
-  protected alternarSalvarNoPlano(): void {
-    this.salvarNoPlano.update(ligado => !ligado);
-    salvarSalvarNoPlano(this.salvarNoPlano());
+  protected alternarPreferenciaPlano(): void {
+    this.preferenciaPlano.update(ligado => !ligado);
+    salvarPreferenciaPlano(this.preferenciaPlano());
   }
 
   /** Aviso de fim do descanso: desligar cancela o aviso já agendado. */
@@ -55,7 +55,6 @@ export class OpcoesTreino {
     salvarNotificacaoTreino(!this.notificacaoTreino());
   }
 
-  /** Lembrete de treino: reagendado a cada mudança. */
   protected alterarLembrete(mudanca: Partial<ConfigLembrete>): void {
     this.lembrete.update(atual => ({ ...atual, ...mudanca }));
     void salvarLembrete(this.lembrete());

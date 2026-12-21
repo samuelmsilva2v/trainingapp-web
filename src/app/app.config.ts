@@ -3,10 +3,10 @@ import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalE
 import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
-import { IntegracaoAndroid } from './core/android';
-import { AuthStore } from './core/auth';
-import { autenticacaoInterceptor } from './core/auth.interceptor';
-import { NO_APP } from './core/cofre';
+import { IntegracaoAndroid } from './core/android/integracao-android';
+import { AuthStore } from './core/auth/auth-store';
+import { autenticacaoInterceptor } from './core/auth/auth.interceptor';
+import { NO_APP } from './core/auth/cofre-refresh';
 import { iniciarTema } from './core/tema';
 
 export const appConfig: ApplicationConfig = {

@@ -1,0 +1,59 @@
+<section class="folha">
+  <header class="cabecalho">
+    <div>
+      @if (dados.adicionar) {
+        <p class="rotulo suave">Adicionar ao treino</p>
+        <h2 class="titulo-sm">{{ dados.exercicio.nome }}</h2>
+        <p class="suave nota">Entra depois de {{ dados.original }}, com 3 séries de 8 a 12 e 90 s de descanso. Vale neste treino; ao concluir, dá para levar para o plano.</p>
+      } @else {
+        <p class="rotulo suave">Trocar {{ dados.original }} por</p>
+        <h2 class="titulo-sm">{{ dados.exercicio.nome }}</h2>
+        <p class="suave nota">Vale neste treino. Ao concluir, dá para levar a troca para o plano.</p>
+      }
+    </div>
+    <button type="button" class="btn-icone" aria-label="Fechar" (click)="fechar()">
+      <span class="icone" aria-hidden="true">close</span>
+    </button>
+  </header>
+
+  <!-- Peso corporal não tem drop-set. -->
+  @if (!pesoCorporal) {
+  <div class="opcao">
+    <label class="alternar">
+      <input type="checkbox" role="switch" [checked]="dropSet()" (change)="dropSet.set(!dropSet())" />
+      <span class="trilho" aria-hidden="true"></span>
+      <span class="legenda">DROP-SET</span>
+    </label>
+    @if (dropSet()) {
+      <div class="controle">
+        <button type="button" aria-label="Menos etapas" (click)="ajustarEtapas(-1)"><span class="icone" aria-hidden="true">remove</span></button>
+        <span class="faixa"><small>etapas</small><span class="valor num">{{ etapas() }}</span></span>
+        <button type="button" aria-label="Mais etapas" (click)="ajustarEtapas(1)"><span class="icone" aria-hidden="true">add</span></button>
+      </div>
+    }
+  </div>
+  }
+
+  @if (dropSet()) {
+    <div class="opcao coluna">
+      <span class="rotulo suave">Repetições</span>
+      <div class="controle largo">
+        <button type="button" aria-label="Menos repetições" (click)="ajustarReps(-1)"><span class="icone" aria-hidden="true">remove</span></button>
+        <span class="faixa"><small>1ª etapa</small><span class="valor num">{{ reps() }}</span></span>
+        <button type="button" aria-label="Mais repetições" (click)="ajustarReps(1)"><span class="icone" aria-hidden="true">add</span></button>
+      </div>
+      <small class="suave">Etapas: {{ sequencia() }} reps</small>
+    </div>
+  }
+
+  <div class="acoes">
+    <button type="button" class="btn btn-secundario" (click)="fechar()">Cancelar</button>
+    <button type="button" class="btn btn-primario" (click)="confirmar()">
+      @if (dados.adicionar) {
+        <span class="icone" aria-hidden="true">add</span> Adicionar
+      } @else {
+        <span class="icone" aria-hidden="true">swap_horiz</span> Trocar
+      }
+    </button>
+  </div>
+</section>

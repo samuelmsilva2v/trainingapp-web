@@ -9,7 +9,7 @@
   @if (carregando()) {
     <app-carregando />
   } @else if (erro(); as falha) {
-    <app-tela-erro [falha]="falha" (tentar)="carregar()" />
+    <app-estado-erro [falha]="falha" (tentar)="carregar()" />
   } @else if (ultimo(); as u) {
     <div class="resumo">
       <div class="atual">

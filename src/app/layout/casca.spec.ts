@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
 import { throwError } from 'rxjs';
-import { PerfilApi } from '../core/api';
-import { GamificacaoStore } from '../core/gamificacao-store';
+import { PerfilApi } from '../core/api/api';
+import { GamificacaoStore } from '../core/dominio/gamificacao-store';
 import { Casca } from './casca';
 
 describe('Casca', () => {

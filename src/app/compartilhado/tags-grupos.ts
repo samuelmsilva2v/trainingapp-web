@@ -1,9 +1,9 @@
 import { Component, computed, input } from '@angular/core';
-import { GrupoMuscular, Secundario } from '../core/modelos';
+import { GrupoMuscular, Secundario } from '../core/api/modelos';
 import { rotuloGrupo } from '../core/rotulos';
 
 /**
- * Grupos do exercício (api#53): o alvo em tag cheia e os auxiliares (sinergistas) com borda, do que mais trabalha ao
+ * Grupos do exercício: o alvo em tag cheia e os auxiliares (sinergistas) com borda, do que mais trabalha ao
  * que menos. O peso fica na explicação e na folha do grupo; aqui ele só decide a ordem.
  */
 @Component({

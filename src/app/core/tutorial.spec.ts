@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { definirConta } from './conta';
+import { definirConta } from './auth/conta';
 import { TUTORIAIS, marcarVisto, passosVisiveis, reverTutoriais, tutoriaisVistos, tutorialPendente } from './tutorial';
 
 const na = (...alvos: string[]) => (a: string) => alvos.includes(a);

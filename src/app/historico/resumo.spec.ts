@@ -1,5 +1,5 @@
-import { SessaoResumo } from '../core/modelos';
-import { inicioDaCobertura, limitesDoPeriodo, partesDoTempo, resumirPeriodo, rotuloDoPeriodo } from './resumo';
+import { SessaoResumo } from '../core/api/modelos';
+import { inicioCobertura, limitesPeriodo, partesTempo, resumirPeriodo, rotuloPeriodo } from './resumo';
 
 // Mês de referência: outubro de 2026. 10/out é sábado; a semana é seg 5 a dom 11.
 const dia = (d: number, h = 12, mes = 9) => new Date(2026, mes, d, h);
@@ -21,24 +21,24 @@ function sessao(inicio: Date, minutos: number, extra: Partial<SessaoResumo> = {}
   };
 }
 
-describe('limitesDoPeriodo', () => {
+describe('limitesPeriodo', () => {
   it('a semana vai de segunda a domingo, e o domingo ainda é da semana que acaba nele', () => {
     for (const d of [5, 8, 10, 11]) {
-      const { inicio, fim } = limitesDoPeriodo('SEMANA', dia(d));
+      const { inicio, fim } = limitesPeriodo('SEMANA', dia(d));
       expect(inicio).toEqual(dia(5, 0));
       expect(fim).toEqual(dia(12, 0));
     }
-    expect(limitesDoPeriodo('SEMANA', dia(12)).inicio).toEqual(dia(12, 0));
+    expect(limitesPeriodo('SEMANA', dia(12)).inicio).toEqual(dia(12, 0));
   });
 
   it('o mês é o mês civil e a semana pode atravessar a virada', () => {
-    expect(limitesDoPeriodo('MES', dia(10))).toEqual({ inicio: dia(1, 0), fim: new Date(2026, 10, 1) });
-    expect(limitesDoPeriodo('SEMANA', dia(1)).inicio).toEqual(new Date(2026, 8, 28)); // 1/out (qui) -> seg 28/set
+    expect(limitesPeriodo('MES', dia(10))).toEqual({ inicio: dia(1, 0), fim: new Date(2026, 10, 1) });
+    expect(limitesPeriodo('SEMANA', dia(1)).inicio).toEqual(new Date(2026, 8, 28)); // 1/out (qui) -> seg 28/set
   });
 
   it('a cobertura começa na mais antiga entre a semana e o mês', () => {
-    expect(inicioDaCobertura(dia(1))).toEqual(new Date(2026, 8, 28));
-    expect(inicioDaCobertura(dia(20))).toEqual(dia(1, 0));
+    expect(inicioCobertura(dia(1))).toEqual(new Date(2026, 8, 28));
+    expect(inicioCobertura(dia(20))).toEqual(dia(1, 0));
   });
 });
 
@@ -64,20 +64,20 @@ describe('resumirPeriodo', () => {
   });
 });
 
-describe('rotuloDoPeriodo', () => {
+describe('rotuloPeriodo', () => {
   it('semana dentro do mês, atravessando a virada, e mês', () => {
-    expect(rotuloDoPeriodo('SEMANA', dia(10))).toBe('5 a 11 out');
-    expect(rotuloDoPeriodo('SEMANA', dia(1))).toBe('28 set a 4 out');
-    expect(rotuloDoPeriodo('MES', dia(10))).toBe('outubro de 2026');
+    expect(rotuloPeriodo('SEMANA', dia(10))).toBe('5 a 11 out');
+    expect(rotuloPeriodo('SEMANA', dia(1))).toBe('28 set a 4 out');
+    expect(rotuloPeriodo('MES', dia(10))).toBe('outubro de 2026');
   });
 });
 
-describe('partesDoTempo', () => {
+describe('partesTempo', () => {
   it('minutos até uma hora; depois horas e minutos, sem unidade', () => {
-    expect(partesDoTempo(0)).toEqual({ valor: '0', unidade: 'min' });
-    expect(partesDoTempo(45)).toEqual({ valor: '45', unidade: 'min' });
-    expect(partesDoTempo(60)).toEqual({ valor: '1h00', unidade: '' });
-    expect(partesDoTempo(130)).toEqual({ valor: '2h10', unidade: '' });
+    expect(partesTempo(0)).toEqual({ valor: '0', unidade: 'min' });
+    expect(partesTempo(45)).toEqual({ valor: '45', unidade: 'min' });
+    expect(partesTempo(60)).toEqual({ valor: '1h00', unidade: '' });
+    expect(partesTempo(130)).toEqual({ valor: '2h10', unidade: '' });
   });
 });
 

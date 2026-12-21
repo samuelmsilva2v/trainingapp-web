@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 
-export interface ConfirmarDados {
+export interface DadosConfirmar {
   titulo: string;
   mensagem: string;
   confirmar: string;
@@ -30,6 +30,6 @@ export interface ConfirmarDados {
   `,
 })
 export class ConfirmarDialogo {
-  protected readonly dados = inject<ConfirmarDados>(MAT_DIALOG_DATA);
+  protected readonly dados = inject<DadosConfirmar>(MAT_DIALOG_DATA);
   protected readonly ref = inject(MatDialogRef<ConfirmarDialogo, boolean>);
 }

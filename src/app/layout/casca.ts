@@ -1,10 +1,10 @@
 import { Component, DestroyRef, OnInit, effect, inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { TreinoStore } from '../core/treino-store';
-import { PerfilApi } from '../core/api';
-import { GamificacaoStore } from '../core/gamificacao-store';
-import { aplicarTemaDaConta } from '../core/tema';
+import { TreinoStore } from '../core/dominio/treino-store';
+import { PerfilApi } from '../core/api/api';
+import { GamificacaoStore } from '../core/dominio/gamificacao-store';
+import { aplicarTemaConta } from '../core/tema';
 import { formatarKg } from '../core/formatos';
 
 @Component({
@@ -52,6 +52,6 @@ export class Casca implements OnInit {
   ngOnInit(): void {
     this.gamificacao.atualizar();
     // Sem rede ou com erro, fica o tema do aparelho.
-    this.perfil.obter().subscribe({ next: p => aplicarTemaDaConta(p.tema), error: () => undefined });
+    this.perfil.obter().subscribe({ next: p => aplicarTemaConta(p.tema), error: () => undefined });
   }
 }

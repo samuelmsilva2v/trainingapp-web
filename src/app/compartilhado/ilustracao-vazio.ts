@@ -1,15 +1,15 @@
 import { Component } from '@angular/core';
 
 type Arte = 'commando' | 'cyberpunk' | 'electric' | 'ignite' | 'hokusai' | 'sumie';
-const ARTE_DO_TEMA: Record<string, Arte> = {
+const ARTE_TEMA: Record<string, Arte> = {
   'commando-deserto': 'commando', 'commando-mata': 'commando', cyberpunk: 'cyberpunk', electric: 'electric', ignite: 'ignite',
   'japao-hokusai': 'hokusai', 'japao-sumie': 'sumie',
 };
 const tema = () => document.documentElement.dataset['tema'] ?? '';
 
-/** Título e texto do histórico vazio nos temas que têm o seu (prévia aprovada em 2026-11-21); null usa o padrão. */
-export function textoVazioDoTema(): { titulo: string; texto: string } | null {
-  switch (ARTE_DO_TEMA[tema()]) {
+/** Título e texto do histórico vazio nos temas que têm o seu; null usa o padrão. */
+export function textoVazioTema(): { titulo: string; texto: string } | null {
+  switch (ARTE_TEMA[tema()]) {
     case 'commando': return { titulo: 'SEM ORDENS NO MOMENTO', texto: 'Monte um plano para receber a primeira missão.' };
     case 'cyberpunk': return { titulo: 'NENHUM REGISTRO ENCONTRADO', texto: 'Inicie o primeiro treino para gravar dados.' };
     case 'electric': return { titulo: 'Nenhum treino ainda', texto: 'Sem carga por aqui. Ligue o primeiro treino.' };
@@ -21,7 +21,7 @@ export function textoVazioDoTema(): { titulo: string; texto: string } | null {
 }
 
 /**
- * Ilustração dos estados vazios: o desenho do tema quando ele tem um (prévias aprovadas em 2026-11-21),
+ * Ilustração dos estados vazios: o desenho do tema quando ele tem um,
  * senão o conteúdo projetado (o ícone padrão da tela). Só decoração: tudo fica fora do leitor de tela.
  */
 @Component({
@@ -81,5 +81,5 @@ export function textoVazioDoTema(): { titulo: string; texto: string } | null {
   `,
 })
 export class IlustracaoVazio {
-  protected readonly arte: Arte | null = ARTE_DO_TEMA[tema()] ?? null;
+  protected readonly arte: Arte | null = ARTE_TEMA[tema()] ?? null;
 }

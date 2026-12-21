@@ -1,7 +1,6 @@
 import { Component, input } from '@angular/core';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
-/** Indicador de carregamento das telas menores (editor, seletor, peso) e do que abre dentro de um cartão. */
 @Component({
   selector: 'app-carregando',
   imports: [MatProgressSpinner],
