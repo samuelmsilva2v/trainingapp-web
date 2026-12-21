@@ -125,7 +125,7 @@ export class ResultadoTreino implements OnInit {
 
   private fracao(g: Gamificacao | null): number {
     if (!g) return 0;
-    const faixa = g.xpProximoNivel - g.xpInicioDoNivel;
-    return faixa > 0 ? Math.min(1, Math.max(0, (g.xpTotal - g.xpInicioDoNivel) / faixa)) : 0;
+    const faixa = g.xpProximoNivel - g.xpInicioNivel;
+    return faixa > 0 ? Math.min(1, Math.max(0, (g.xpTotal - g.xpInicioNivel) / faixa)) : 0;
   }
 }

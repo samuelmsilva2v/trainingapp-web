@@ -8,7 +8,7 @@ const exercicio = (series: SerieLocal[], extra: Partial<ExercicioLocal> = {}): E
   metaSeries: 3, metaRepsMin: 8, metaRepsMax: 12, metaCarga: 60, metaDescansoSegundos: null, series, ...extra,
 });
 const anteriores = (series: { reps: number; carga: number | null }[], exercicioId = 'supino'): Map<string, Anterior> =>
-  new Map([[exercicioId, { exercicioId, sessaoId: 's', iniciadaEm: '', series: series.map((s, ordem) => ({ ordem, ...s })) }]]);
+  new Map([[exercicioId, { exercicioId, sessaoId: 's', iniciadoEm: '', series: series.map((s, ordem) => ({ ordem, ...s })) }]]);
 
 describe('xp ao vivo (espelho de Regras/Blocos da API)', () => {
   it('progresso: mais carga com reps iguais ou mais, ou mesma carga com mais reps; peso corporal só reps', () => {

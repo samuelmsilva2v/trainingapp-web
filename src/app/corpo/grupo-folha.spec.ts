@@ -56,9 +56,9 @@ describe('GrupoFolha', () => {
       periodo: 'Todo o histórico',
       exercicios: [
         { ...ex('Tríceps pulley', 18, 18), grupo: 'TRICEPS' },
-        { ...ex('Supino reto', 30, 30), secundarios: [{ grupo: 'OMBROS', peso: 0.5 }, { grupo: 'TRICEPS', peso: 0.5 }] },
+        { ...ex('Supino reto', 30, 30), secundarios: [{ grupo: 'OMBROS', fator: 0.5 }, { grupo: 'TRICEPS', fator: 0.5 }] },
         {
-          ...ex('Mergulho', 7, 7), grupo: 'PEITO', secundarios: [{ grupo: 'TRICEPS', peso: 0.5 }],
+          ...ex('Mergulho', 7, 7), grupo: 'PEITO', secundarios: [{ grupo: 'TRICEPS', fator: 0.5 }],
           periodo: { series: 7, cargaMaxima: null, ultimaCarga: null, repsMaximas: 15, ultimasReps: 12, ultimoTreino: '2026-11-20', pesoCorporal: true },
         },
       ],

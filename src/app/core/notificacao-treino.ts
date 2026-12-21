@@ -43,7 +43,7 @@ export function conteudoDaNotificacao(sessao: SessaoLocal | null, tela: TelaTrei
   const conteudo: ConteudoNotificacao = {
     titulo: completo ? 'Treino completo · toque para finalizar' : 'Treino em andamento',
     texto: sessao.diaNome,
-    inicio: Date.parse(sessao.iniciadaEm),
+    inicio: Date.parse(sessao.iniciadoEm),
   };
   if (tela?.descanso && tela.descanso.fim > agora) {
     conteudo.fimDescanso = tela.descanso.fim;

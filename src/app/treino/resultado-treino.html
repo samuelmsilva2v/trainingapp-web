@@ -95,7 +95,7 @@
         <span>Nível {{ g.nivel }}</span>
         <span class="suave">faltam {{ faltam }} XP para o nível {{ g.nivel + 1 }}</span>
       </div>
-      <div class="barra" role="progressbar" [attr.aria-valuenow]="g.xpTotal" [attr.aria-valuemin]="g.xpInicioDoNivel" [attr.aria-valuemax]="g.xpProximoNivel">
+      <div class="barra" role="progressbar" [attr.aria-valuenow]="g.xpTotal" [attr.aria-valuemin]="g.xpInicioNivel" [attr.aria-valuemax]="g.xpProximoNivel">
         <div class="preenchida" [style.width.%]="largura() * 100"></div>
       </div>
       <p class="suave num sequencia">

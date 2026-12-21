@@ -72,11 +72,11 @@ export class PerfilTela implements OnInit, OnDestroy {
   protected readonly versaoApp = signal<string | null>(null);
 
   // Foto do perfil (web#60): só aparece neste card.
-  protected readonly fotoTipo = computed(() => this.salvo()?.fotoTipo ?? 'PADRAO');
+  protected readonly tipoFoto = computed(() => this.salvo()?.tipoFoto ?? 'PADRAO');
   /** URL local (blob) da foto própria, buscada com o token. */
   private readonly fotoPropria = signal<string | null>(null);
   protected readonly fotoUrl = computed(() => {
-    const tipo = this.fotoTipo();
+    const tipo = this.tipoFoto();
     return tipo === 'PROPRIA' ? this.fotoPropria() : tipo === 'GOOGLE' ? this.salvo()?.fotoGoogleUrl || null : null;
   });
   /** A URL não carregou (Google fora do ar, link vencido): ficam as iniciais. */
@@ -170,8 +170,8 @@ export class PerfilTela implements OnInit, OnDestroy {
     this.salvo.set(perfil);
     this.nome.set(perfil.nome);
     this.tema.set(aplicarTemaDaConta(perfil.tema));
-    if (perfil.fotoTipo === 'PROPRIA' && !this.fotoPropria()) this.carregarFotoPropria();
-    if (perfil.fotoTipo !== 'PROPRIA') this.trocarFotoPropria(null);
+    if (perfil.tipoFoto === 'PROPRIA' && !this.fotoPropria()) this.carregarFotoPropria();
+    if (perfil.tipoFoto !== 'PROPRIA') this.trocarFotoPropria(null);
   }
 
   ngOnDestroy(): void {
@@ -202,7 +202,7 @@ export class PerfilTela implements OnInit, OnDestroy {
         position: { bottom: '0' },
         width: '512px',
         maxWidth: '100vw',
-        data: { url: this.fotoQuebrada() ? null : this.fotoUrl(), iniciais: this.iniciais(), tipo: this.fotoTipo() },
+        data: { url: this.fotoQuebrada() ? null : this.fotoUrl(), iniciais: this.iniciais(), tipo: this.tipoFoto() },
       })
       .afterClosed()
       .subscribe(escolha => {
@@ -238,7 +238,7 @@ export class PerfilTela implements OnInit, OnDestroy {
   }
 
   private confirmarRemocaoDaFoto(): void {
-    const doGoogle = this.fotoTipo() === 'GOOGLE';
+    const doGoogle = this.tipoFoto() === 'GOOGLE';
     this.dialogo
       .open(ConfirmarDialogo, {
         panelClass: 'dialogo-confirmar',

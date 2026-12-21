@@ -48,7 +48,7 @@ interface CartaoTreino {
   andamento: boolean;
   titulo: string;
   ordem: number;
-  iniciadaEm: string | null;
+  iniciadoEm: string | null;
   feitas: number;
   totalSeries: number;
   itens: ItemCartao[];
@@ -116,7 +116,7 @@ export class HojeTela implements OnInit {
         feitas: seriesFeitas(e), total: totalSeries(e),
       }));
       return {
-        andamento: true, titulo: s.diaNome, ordem: s.diaOrdem, iniciadaEm: s.iniciadaEm, itens,
+        andamento: true, titulo: s.diaNome, ordem: s.diaOrdem, iniciadoEm: s.iniciadoEm, itens,
         atual: itens.findIndex(e => e.feitas < e.total),
         feitas: itens.reduce((n, e) => n + e.feitas, 0), totalSeries: itens.reduce((n, e) => n + e.total, 0),
       };
@@ -124,7 +124,7 @@ export class HojeTela implements OnInit {
     const dia = h.proximoDia;
     if (!dia) return null;
     return {
-      andamento: false, titulo: dia.nome, ordem: dia.ordem, iniciadaEm: null, feitas: 0, totalSeries: 0, atual: 0,
+      andamento: false, titulo: dia.nome, ordem: dia.ordem, iniciadoEm: null, feitas: 0, totalSeries: 0, atual: 0,
       itens: dia.exercicios.map(e => ({
         id: e.id, nome: e.exercicioNome, series: e.series, repsMin: e.repsMin, repsMax: e.repsMax,
         carga: ehPesoCorporal(e) ? null : e.cargaAlvo, drops: e.drops ?? 0, descanso: e.descansoSegundos, feitas: 0, total: e.series,

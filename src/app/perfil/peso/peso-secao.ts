@@ -73,7 +73,7 @@ export class PesoSecao implements OnInit {
   protected readonly tendenciaAtual = computed(() => (this.comTendencia() ? (this.tendencias().at(-1) ?? null) : null));
   protected readonly variacao = computed(() => {
     const p = this.pesos();
-    return p.length < 2 ? null : { kg: p[p.length - 1].kg - p[p.length - 2].kg, desde: p[p.length - 2].data };
+    return p.length < 2 ? null : { kg: p[p.length - 1].pesoKg - p[p.length - 2].pesoKg, desde: p[p.length - 2].data };
   });
 
   /** Pesagens do período, com a tendência calculada sobre todas (a do início do período já vem do histórico). */
@@ -94,7 +94,7 @@ export class PesoSecao implements OnInit {
     const dias = diasEntre(inicio, fim);
 
     const comTendencia = this.comTendencia();
-    const valores = pontos.flatMap(p => (comTendencia ? [p.kg, p.tendencia] : [p.kg]));
+    const valores = pontos.flatMap(p => (comTendencia ? [p.pesoKg, p.tendencia] : [p.pesoKg]));
     // Eixo em kg inteiros (os rótulos batem com a grade) e com pelo menos 2 kg de faixa, para não exagerar a oscilação.
     let min = Math.floor(Math.min(...valores));
     let max = Math.ceil(Math.max(...valores));
@@ -108,8 +108,8 @@ export class PesoSecao implements OnInit {
     const y = (kg: number) => TOPO + ((max - kg) / (max - min)) * altura;
 
     return {
-      pontos: pontos.map(p => ({ x: x(p.data), y: y(p.kg), titulo: `${formatarDia(p.data)}: ${KG.format(p.kg)} kg` })),
-      linhaPesos: pontos.map(p => `${x(p.data).toFixed(1)},${y(p.kg).toFixed(1)}`).join(' '),
+      pontos: pontos.map(p => ({ x: x(p.data), y: y(p.pesoKg), titulo: `${formatarDia(p.data)}: ${KG.format(p.pesoKg)} kg` })),
+      linhaPesos: pontos.map(p => `${x(p.data).toFixed(1)},${y(p.pesoKg).toFixed(1)}`).join(' '),
       linhaTendencia: comTendencia ? pontos.map(p => `${x(p.data).toFixed(1)},${y(p.tendencia).toFixed(1)}`).join(' ') : null,
       grade: [max, (max + min) / 2, min].map(kg => ({ y: y(kg), rotulo: KG.format(kg) })),
       datas: [
@@ -125,8 +125,8 @@ export class PesoSecao implements OnInit {
     const v = this.visiveis();
     if (!v.length) return '';
     const tendencia = this.tendenciaAtual();
-    return `Gráfico com ${v.length} ${v.length === 1 ? 'pesagem' : 'pesagens'}, de ${KG.format(Math.min(...v.map(p => p.kg)))} a ` +
-      `${KG.format(Math.max(...v.map(p => p.kg)))} kg` + (tendencia === null ? '.' : `; tendência atual de ${KG_1.format(tendencia)} kg.`);
+    return `Gráfico com ${v.length} ${v.length === 1 ? 'pesagem' : 'pesagens'}, de ${KG.format(Math.min(...v.map(p => p.pesoKg)))} a ` +
+      `${KG.format(Math.max(...v.map(p => p.pesoKg)))} kg` + (tendencia === null ? '.' : `; tendência atual de ${KG_1.format(tendencia)} kg.`);
   });
 
   /** Lista da mais recente para a mais antiga. */
@@ -177,7 +177,7 @@ export class PesoSecao implements OnInit {
     this.dialogo
       .open(ConfirmarDialogo, {
         panelClass: 'dialogo-confirmar',
-        data: { titulo: 'Excluir pesagem', mensagem: `${KG.format(peso.kg)} kg em ${formatarDia(peso.data)} será removida.`, confirmar: 'Excluir' },
+        data: { titulo: 'Excluir pesagem', mensagem: `${KG.format(peso.pesoKg)} kg em ${formatarDia(peso.data)} será removida.`, confirmar: 'Excluir' },
       })
       .afterClosed()
       .subscribe(confirmou => {

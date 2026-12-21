@@ -11,7 +11,8 @@ export type StatusSincronia = 'salvo' | 'salvando' | 'offline' | 'erro';
 
 const ATRASO_SALVAR_MS = 400;
 const ATRASO_REENVIO_MS = 5000;
-const CHAVE_LOCAL = 'trainingapp.treino';
+// v2: o reset de 2027 mudou os nomes dos campos; um treino guardado pela versão antiga é ignorado.
+const CHAVE_LOCAL = 'trainingapp.treino.v2';
 
 export function novoId(): string {
   return crypto.randomUUID();
@@ -182,8 +183,8 @@ export class TreinoStore {
       diaNome: dia.nome,
       diaOrdem: dia.ordem,
       estado: 'EM_ANDAMENTO',
-      iniciadaEm: agora,
-      finalizadaEm: null,
+      iniciadoEm: agora,
+      finalizadoEm: null,
       atualizadoEm: agora,
       exercicios: dia.exercicios.map((item, posicao) => ({
         id: novoId(),
@@ -324,7 +325,7 @@ export class TreinoStore {
     while (this.enviando) await new Promise(r => setTimeout(r, 50));
     const atual = this.sessao();
     if (!atual) return null;
-    const final: SessaoLocal = { ...atual, estado, finalizadaEm: agora, atualizadoEm: agora };
+    const final: SessaoLocal = { ...atual, estado, finalizadoEm: agora, atualizadoEm: agora };
     this.status.set('salvando');
     let resposta: SessaoLocal;
     try {

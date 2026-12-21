@@ -88,7 +88,7 @@ export function volumePorGrupo(exercicios: MaestriaExercicio[]): Map<GrupoMuscul
   for (const e of exercicios) {
     const n = e.periodo?.series ?? 0;
     if (!n) continue;
-    for (const p of [{ grupo: e.grupo, peso: 1 }, ...(e.secundarios ?? [])]) volume.set(p.grupo, (volume.get(p.grupo) ?? 0) + n * p.peso);
+    for (const p of [{ grupo: e.grupo, fator: 1 }, ...(e.secundarios ?? [])]) volume.set(p.grupo, (volume.get(p.grupo) ?? 0) + n * p.fator);
   }
   return volume;
 }
@@ -145,7 +145,7 @@ export function gruposTreinados(sessao: SessaoLocal): GrupoMuscular[] {
   const treinados = new Set<GrupoMuscular>();
   for (const e of sessao.exercicios) {
     if (!seriesFeitas(e)) continue;
-    for (const p of [{ grupo: e.grupoMuscular, peso: 1 }, ...(e.secundarios ?? [])]) if (p.peso >= PESO_FREQUENCIA) treinados.add(p.grupo);
+    for (const p of [{ grupo: e.grupoMuscular, fator: 1 }, ...(e.secundarios ?? [])]) if (p.fator >= PESO_FREQUENCIA) treinados.add(p.grupo);
   }
   return [...treinados];
 }

@@ -24,8 +24,8 @@ const sessao: SessaoLocal = {
   diaNome: 'A',
   diaOrdem: 0,
   estado: 'EM_ANDAMENTO',
-  iniciadaEm: '2026-01-01T10:00:00Z',
-  finalizadaEm: null,
+  iniciadoEm: '2026-01-01T10:00:00Z',
+  finalizadoEm: null,
   atualizadoEm: '2026-01-01T10:00:00Z',
   exercicios: [
     {
@@ -82,8 +82,8 @@ describe('TreinoStore', () => {
     const serie = (reps: number, carga: number, tipo: 'NORMAL' | 'DROP' = 'NORMAL') => ({ ordem: 0, reps, carga, tipo });
     const anteriores = vi.fn((_ids: string[], _planoId?: string | null) => of([
       // aquecimento na 1ª série e uma série a menos que o plano
-      { exercicioId: 'x1', sessaoId: 's0', iniciadaEm: '', series: [serie(12, 10), serie(8, 40), serie(9, 42.5)] },
-      { exercicioId: 'x2', sessaoId: 's0', iniciadaEm: '', series: [serie(10, 30), serie(12, 20, 'DROP'), serie(10, 30)] },
+      { exercicioId: 'x1', sessaoId: 's0', iniciadoEm: '', series: [serie(12, 10), serie(8, 40), serie(9, 42.5)] },
+      { exercicioId: 'x2', sessaoId: 's0', iniciadoEm: '', series: [serie(10, 30), serie(12, 20, 'DROP'), serie(10, 30)] },
     ]));
     TestBed.inject(SessoesApi).anteriores = anteriores;
     const item = { grupoMuscular: 'PEITO', equipamento: 'BARRA', repsMin: 8, repsMax: 10, cargaAlvo: 40, descansoSegundos: 90 };
@@ -107,8 +107,8 @@ describe('TreinoStore', () => {
   it('iniciar recomeça no alvo novo com o mínimo de reps quando o último treino subiu o alvo', async () => {
     const serie = (reps: number, carga: number) => ({ ordem: 0, reps, carga, tipo: 'NORMAL' as const });
     TestBed.inject(SessoesApi).anteriores = () => of([
-      { exercicioId: 'x1', sessaoId: 's0', iniciadaEm: '', series: [serie(12, 20), serie(12, 20)] }, // 20 → 25
-      { exercicioId: 'x2', sessaoId: 's0', iniciadaEm: '', series: [serie(11, 20), serie(12, 20)] }, // não subiu
+      { exercicioId: 'x1', sessaoId: 's0', iniciadoEm: '', series: [serie(12, 20), serie(12, 20)] }, // 20 → 25
+      { exercicioId: 'x2', sessaoId: 's0', iniciadoEm: '', series: [serie(11, 20), serie(12, 20)] }, // não subiu
     ]);
     const item = { grupoMuscular: 'PEITO', equipamento: 'BARRA', series: 2, repsMin: 8, repsMax: 12, descansoSegundos: 90, drops: 0 };
     await store.iniciar('p1', 'Plano', { id: 'd1', nome: 'A', ordem: 0, exercicios: [
@@ -219,7 +219,7 @@ describe('TreinoStore', () => {
   });
 
   const semRede = () => throwError(() => new HttpErrorResponse({ status: 0 }));
-  const guardado = () => JSON.parse(localStorage.getItem('trainingapp.treino')!) as { sessao: SessaoLocal; enviado: boolean };
+  const guardado = () => JSON.parse(localStorage.getItem('trainingapp.treino.v2')!) as { sessao: SessaoLocal; enviado: boolean };
 
   it('sem rede fica offline com a mudança no aparelho e a envia quando a rede volta', async () => {
     salvar.mockImplementationOnce(semRede);
@@ -267,13 +267,13 @@ describe('TreinoStore', () => {
   });
 
   it('409 com o treino já encerrado em outro aparelho: larga o treino e avisa', async () => {
-    const encerrado = { ...sessao, estado: 'CONCLUIDA' as const, finalizadaEm: '2026-01-01T11:00:00Z' };
+    const encerrado = { ...sessao, estado: 'CONCLUIDA' as const, finalizadoEm: '2026-01-01T11:00:00Z' };
     salvar.mockImplementationOnce(() => throwError(() => new HttpErrorResponse({ status: 409, error: encerrado })));
     marcarReps(9);
     await vi.advanceTimersByTimeAsync(500);
 
     expect(store.sessao()).toBeNull();
-    expect(localStorage.getItem('trainingapp.treino')).toBeNull();
+    expect(localStorage.getItem('trainingapp.treino.v2')).toBeNull();
     expect(store.avisoConflito()).toContain('encerrado em outro aparelho');
   });
 
@@ -291,7 +291,7 @@ describe('TreinoStore', () => {
     resposta.next(guardado().sessao);
     resposta.complete();
     await vi.advanceTimersByTimeAsync(10);
-    expect(localStorage.getItem('trainingapp.treino')).toBeNull();
+    expect(localStorage.getItem('trainingapp.treino.v2')).toBeNull();
   });
 
   it('encerrar sem rede guarda o treino no aparelho e o envia quando a rede volta', async () => {
@@ -304,7 +304,7 @@ describe('TreinoStore', () => {
     await vi.advanceTimersByTimeAsync(10);
 
     expect(salvar.mock.calls.at(-1)![0].estado).toBe('CONCLUIDA');
-    expect(localStorage.getItem('trainingapp.treino')).toBeNull();
+    expect(localStorage.getItem('trainingapp.treino.v2')).toBeNull();
     expect(store.pendenteEnviado()).toBe(1); // a Hoje recarrega (web#61)
   });
 
@@ -332,7 +332,7 @@ describe('TreinoStore', () => {
     await redeVolta();
     await vi.advanceTimersByTimeAsync(10);
     expect(salvar.mock.calls.at(-1)![0].estado).toBe('CONCLUIDA');
-    expect(localStorage.getItem('trainingapp.treino')).toBeNull();
+    expect(localStorage.getItem('trainingapp.treino.v2')).toBeNull();
   });
 
   it('treino encerrado sem rede e recusado pela API (422) sai do aparelho e avisa o motivo', async () => {
@@ -344,7 +344,7 @@ describe('TreinoStore', () => {
     salvar.mockImplementationOnce(() => throwError(() => new HttpErrorResponse({ status: 422, error: { detail } })));
     await redeVolta();
     await vi.advanceTimersByTimeAsync(10);
-    expect(localStorage.getItem('trainingapp.treino')).toBeNull();
+    expect(localStorage.getItem('trainingapp.treino.v2')).toBeNull();
     expect(store.temTreinoNaoEnviado()).toBe(false);
     expect(store.treinoRecusado()).toBe(`Um treino feito sem internet não foi salvo: ${detail}`);
   });
@@ -377,7 +377,7 @@ describe('TreinoStore', () => {
 
   it('compara atualizadoEm como data: "…:00Z" da API é mais antigo que "…:00.500Z" do aparelho', () => {
     const local = { ...sessao, atualizadoEm: '2026-01-01T12:00:00.500Z', exercicios: [{ ...sessao.exercicios[0], metaSeries: 9 }] };
-    localStorage.setItem('trainingapp.treino', JSON.stringify({ sessao: local, enviado: false }));
+    localStorage.setItem('trainingapp.treino.v2', JSON.stringify({ sessao: local, enviado: false }));
 
     store.retomar({ ...sessao, atualizadoEm: '2026-01-01T12:00:00Z' });
 

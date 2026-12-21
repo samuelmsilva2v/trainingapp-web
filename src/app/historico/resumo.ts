@@ -31,10 +31,10 @@ export function resumirPeriodo(sessoes: SessaoResumo[], periodo: Periodo, data: 
   const { inicio, fim } = limitesDoPeriodo(periodo, data);
   const resumo: Resumo = { treinos: 0, minutos: 0, series: 0, xp: 0, repsPesoCorporal: 0 };
   for (const s of sessoes) {
-    const quando = new Date(s.iniciadaEm).getTime();
+    const quando = new Date(s.iniciadoEm).getTime();
     if (s.estado !== 'CONCLUIDA' || quando < inicio.getTime() || quando >= fim.getTime()) continue;
     resumo.treinos++;
-    resumo.minutos += duracaoMinutos(s.iniciadaEm, s.finalizadaEm);
+    resumo.minutos += duracaoMinutos(s.iniciadoEm, s.finalizadoEm);
     resumo.series += s.seriesConcluidas;
     resumo.xp += s.xpGanho;
     resumo.repsPesoCorporal += s.repsPesoCorporal ?? 0;

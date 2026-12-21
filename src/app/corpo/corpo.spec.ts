@@ -112,7 +112,7 @@ describe('CorpoPainel', () => {
   it('a folha do grupo recebe também os exercícios em que ele é auxiliar', () => {
     const comAuxiliar: Maestria = {
       grupos: [...maestria.grupos, { grupo: 'TRICEPS', series: 15, diasSemTreino: 2 }],
-      exercicios: [{ ...maestria.exercicios[0], secundarios: [{ grupo: 'TRICEPS', peso: 0.5 }] }],
+      exercicios: [{ ...maestria.exercicios[0], secundarios: [{ grupo: 'TRICEPS', fator: 0.5 }] }],
     };
     const el = abrir(comAuxiliar).nativeElement as HTMLElement;
     [...el.querySelectorAll<HTMLButtonElement>('.linha')].find(b => b.textContent!.includes('Tríceps'))!.click();

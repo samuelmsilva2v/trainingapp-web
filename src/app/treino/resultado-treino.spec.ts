@@ -8,7 +8,7 @@ import { Gamificacao, SessaoLocal } from '../core/modelos';
 import { ResultadoDados, ResultadoTreino } from './resultado-treino';
 
 const gamificacao = (over: Partial<Gamificacao>): Gamificacao => ({
-  xpTotal: 250, nivel: 1, xpInicioDoNivel: 0, xpProximoNivel: 283, streakAtual: 2, melhorStreak: 2,
+  xpTotal: 250, nivel: 1, xpInicioNivel: 0, xpProximoNivel: 283, streakAtual: 2, melhorStreak: 2,
   treinos: 2, recordes: 0, treinouHoje: true,
   conquistas: [{ codigo: 'PRIMEIRO_TREINO', nome: 'Primeiro treino', descricao: '', conquistada: true, familia: 'Constância', faixa: 1, progresso: 1, meta: 1 }],
   ...over,
@@ -16,7 +16,7 @@ const gamificacao = (over: Partial<Gamificacao>): Gamificacao => ({
 
 const sessao = (over: Partial<SessaoLocal>): SessaoLocal => ({
   id: 's', planoId: null, planoNome: 'ABC', diaNome: 'Push', diaOrdem: 0, estado: 'CONCLUIDA',
-  iniciadaEm: '', finalizadaEm: '', atualizadoEm: '',
+  iniciadoEm: '', finalizadoEm: '', atualizadoEm: '',
   exercicios: [{
     id: 'e', exercicioId: 'x1', nome: 'Supino reto', grupoMuscular: 'PEITO', equipamento: 'BARRA',
     metaSeries: 3, metaRepsMin: 8, metaRepsMax: 12, metaCarga: 60, metaDescansoSegundos: null,
@@ -58,7 +58,7 @@ describe('ResultadoTreino', () => {
       }), 65),
       antes: gamificacao({ xpTotal: 250, nivel: 1 }),
       depois: gamificacao({
-        xpTotal: 340, nivel: 2, xpInicioDoNivel: 283, xpProximoNivel: 520,
+        xpTotal: 340, nivel: 2, xpInicioNivel: 283, xpProximoNivel: 520,
         conquistas: [
           { codigo: 'PRIMEIRO_TREINO', nome: 'Primeiro treino', descricao: '', conquistada: true, familia: 'Constância', faixa: 1, progresso: 1, meta: 1 },
           { codigo: 'PRIMEIRO_RECORDE', nome: 'Primeiro recorde', descricao: '', conquistada: true, familia: 'Constância', faixa: 1, progresso: 1, meta: 1 },

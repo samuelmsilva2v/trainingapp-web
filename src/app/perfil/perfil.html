@@ -75,7 +75,7 @@
               <span class="num destaque">{{ formatar(g.xpTotal) }} / {{ formatar(g.xpProximoNivel) }} XP</span>
             </div>
             <div class="barra" role="progressbar" [attr.aria-valuenow]="g.xpTotal"
-                 [attr.aria-valuemin]="g.xpInicioDoNivel" [attr.aria-valuemax]="g.xpProximoNivel">
+                 [attr.aria-valuemin]="g.xpInicioNivel" [attr.aria-valuemax]="g.xpProximoNivel">
               <span [style.width.%]="gamificacao.progresso() * 100"></span>
             </div>
           </div>

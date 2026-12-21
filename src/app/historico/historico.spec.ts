@@ -15,8 +15,8 @@ function sessao(id: string, extra: Partial<SessaoResumo> = {}): SessaoResumo {
     planoNome: 'Plano ABC',
     diaNome: `Treino ${id}`,
     estado: 'CONCLUIDA',
-    iniciadaEm: '2025-03-10T10:00:00',
-    finalizadaEm: '2025-03-10T11:00:00',
+    iniciadoEm: '2025-03-10T10:00:00',
+    finalizadoEm: '2025-03-10T11:00:00',
     exercicios: 1,
     seriesConcluidas: 3,
     volumeKg: 0,
@@ -80,7 +80,7 @@ describe('Historico', () => {
       paginas: [[
         sessao('1', { recordes: 2, xpGanho: 40, volumeKg: 1500 }),
         sessao('2', { estado: 'ABANDONADA' }),
-        sessao('3', { iniciadaEm: '2025-02-01T10:00:00', finalizadaEm: '2025-02-01T10:30:00' }),
+        sessao('3', { iniciadoEm: '2025-02-01T10:00:00', finalizadoEm: '2025-02-01T10:30:00' }),
       ]],
     });
     const meses = el.querySelectorAll('.mes');

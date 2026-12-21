@@ -20,8 +20,8 @@ const sessao = (imagens?: string[]): SessaoLocal => ({
   diaNome: 'A',
   diaOrdem: 0,
   estado: 'EM_ANDAMENTO',
-  iniciadaEm: new Date().toISOString(),
-  finalizadaEm: null,
+  iniciadoEm: new Date().toISOString(),
+  finalizadoEm: null,
   atualizadoEm: new Date().toISOString(),
   exercicios: [
     {
@@ -279,7 +279,7 @@ describe('Treino: XP ao vivo', () => {
   /** 3★ (12 XP por série, +6 de progresso), contra um último treino de 8 × 60 kg. */
   function abrir(opcoes: { xpTotal?: number; series?: SerieLocal[]; metaDrops?: number; anterior?: boolean } = {}) {
     const anteriores: Anterior[] = opcoes.anterior === false ? [] : [
-      { exercicioId: 'x1', sessaoId: 'antiga', iniciadaEm: '', series: [{ ordem: 0, reps: 8, carga: 60 }, { ordem: 1, reps: 8, carga: 60 }] },
+      { exercicioId: 'x1', sessaoId: 'antiga', iniciadoEm: '', series: [{ ordem: 0, reps: 8, carga: 60 }, { ordem: 1, reps: 8, carga: 60 }] },
     ];
     TestBed.configureTestingModule({
       providers: [

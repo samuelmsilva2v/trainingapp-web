@@ -59,7 +59,7 @@
             <p class="andamento-sub">
               <span class="pulso" aria-hidden="true"></span>
               <span class="em-andamento">Em andamento</span>
-              <span class="suave num">· há {{ duracaoMinutos(c.iniciadaEm!, null) }} min · {{ c.feitas }}/{{ c.totalSeries }} séries</span>
+              <span class="suave num">· há {{ duracaoMinutos(c.iniciadoEm!, null) }} min · {{ c.feitas }}/{{ c.totalSeries }} séries</span>
             </p>
           }
         </div>
@@ -150,10 +150,10 @@
       </header>
       <p class="ultimo-titulo">
         <span class="icone" aria-hidden="true">fitness_center</span>
-        {{ formatarDataRelativa(u.iniciadaEm) }} · {{ u.diaNome }}
+        {{ formatarDataRelativa(u.iniciadoEm) }} · {{ u.diaNome }}
       </p>
       <dl class="totais">
-        <div><span class="icone" aria-hidden="true">timer</span><dd class="num">{{ duracaoMinutos(u.iniciadaEm, u.finalizadaEm) }}</dd><dt>minutos</dt></div>
+        <div><span class="icone" aria-hidden="true">timer</span><dd class="num">{{ duracaoMinutos(u.iniciadoEm, u.finalizadoEm) }}</dd><dt>minutos</dt></div>
         <div><span class="icone" aria-hidden="true">format_list_numbered</span><dd class="num">{{ u.seriesConcluidas }}</dd><dt>séries</dt></div>
         @if (u.volumeKg === 0 && (u.repsPesoCorporal ?? 0) > 0) {
           <div><span class="icone" aria-hidden="true">accessibility_new</span><dd class="num">{{ u.repsPesoCorporal }}</dd><dt>reps<span class="so-leitor"> de peso corporal</span></dt></div>

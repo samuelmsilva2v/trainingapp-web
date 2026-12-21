@@ -9,7 +9,7 @@ const exercicio = (nome: string, feitas: boolean[]): ExercicioLocal => ({
 
 const sessao = (exercicios: ExercicioLocal[], estado: SessaoLocal['estado'] = 'EM_ANDAMENTO'): SessaoLocal => ({
   id: 's', planoId: null, planoNome: 'Plano', diaNome: 'A - Peito', diaOrdem: 0, estado,
-  iniciadaEm: '2026-11-28T18:00:00.000Z', finalizadaEm: null, atualizadoEm: '2026-11-28T18:00:00.000Z', exercicios,
+  iniciadoEm: '2026-11-28T18:00:00.000Z', finalizadoEm: null, atualizadoEm: '2026-11-28T18:00:00.000Z', exercicios,
 });
 
 describe('conteudoDaNotificacao', () => {

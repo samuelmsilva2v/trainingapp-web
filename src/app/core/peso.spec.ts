@@ -3,14 +3,14 @@ import { diasEntre, hojeIso, pesagemPendente, tendencia } from './peso';
 describe('peso', () => {
   it('tendência de série vazia é vazia e a de um ponto é o próprio peso', () => {
     expect(tendencia([])).toEqual([]);
-    expect(tendencia([{ data: '2026-10-01', kg: 80 }])).toEqual([80]);
+    expect(tendencia([{ data: '2026-10-01', pesoKg: 80 }])).toEqual([80]);
   });
 
   it('em dias seguidos, cada pesagem puxa 10% da diferença', () => {
     const t = tendencia([
-      { data: '2026-10-01', kg: 80 },
-      { data: '2026-10-02', kg: 90 },
-      { data: '2026-10-03', kg: 90 },
+      { data: '2026-10-01', pesoKg: 80 },
+      { data: '2026-10-02', pesoKg: 90 },
+      { data: '2026-10-03', pesoKg: 90 },
     ]);
     expect(t[1]).toBeCloseTo(81);
     expect(t[2]).toBeCloseTo(81.9);
@@ -18,8 +18,8 @@ describe('peso', () => {
 
   it('com intervalo irregular, a suavização vale pelos dias sem pesar', () => {
     const t = tendencia([
-      { data: '2026-10-01', kg: 80 },
-      { data: '2026-10-11', kg: 90 },
+      { data: '2026-10-01', pesoKg: 80 },
+      { data: '2026-10-11', pesoKg: 90 },
     ]);
     // 10 dias: 1 − 0,9¹⁰ ≈ 0,651
     expect(t[1]).toBeCloseTo(80 + 10 * (1 - 0.9 ** 10));
@@ -36,7 +36,7 @@ describe('peso', () => {
 });
 
 describe('pesagemPendente', () => {
-  const pesagem = (data: string) => ({ data, kg: 80 });
+  const pesagem = (data: string) => ({ data, pesoKg: 80 });
 
   it('lembrete desligado nunca lembra', () => {
     expect(pesagemPendente([], null, '2026-10-31', null)).toBe(false);

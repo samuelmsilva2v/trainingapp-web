@@ -31,7 +31,7 @@ const plano: Plano = {
 
 const sessao = (exercicios: ExercicioLocal[], extra: Partial<SessaoLocal> = {}): SessaoLocal => ({
   id: 'x', planoId: 'p1', planoNome: 'ABC', diaNome: 'Treino B', diaOrdem: 1, estado: 'CONCLUIDA',
-  iniciadaEm: '', finalizadaEm: '', atualizadoEm: '', exercicios, ...extra,
+  iniciadoEm: '', finalizadoEm: '', atualizadoEm: '', exercicios, ...extra,
 });
 const igual = () => [linha(supino, normais(3)), linha(crucifixo, comDrops(2, 2, 2))];
 

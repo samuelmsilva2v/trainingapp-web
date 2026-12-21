@@ -89,7 +89,7 @@ export class RegistrarPeso {
 
   protected readonly hoje = hojeIso();
   protected readonly data = signal(this.hoje);
-  protected readonly texto = signal(this.dados.pesos.at(-1)?.kg.toLocaleString('pt-BR') ?? '');
+  protected readonly texto = signal(this.dados.pesos.at(-1)?.pesoKg.toLocaleString('pt-BR') ?? '');
   protected readonly salvando = signal(false);
   protected readonly erro = signal<string | null>(null);
   /** Saiu do campo do peso ou tentou salvar: a partir daí o peso inválido ganha o aviso embaixo do campo (web#68). */

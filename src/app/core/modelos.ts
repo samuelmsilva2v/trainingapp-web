@@ -14,7 +14,7 @@ export type Equipamento =
 /** Grupo que o exercício também trabalha (sinergista): a série vale o peso (0,5 ou 0,25) para ele na maestria. */
 export interface Secundario {
   grupo: GrupoMuscular;
-  peso: number;
+  fator: number;
 }
 
 export interface Exercicio {
@@ -174,8 +174,8 @@ export interface SessaoLocal {
   diaNome: string;
   diaOrdem: number;
   estado: EstadoSessao;
-  iniciadaEm: string;
-  finalizadaEm: string | null;
+  iniciadoEm: string;
+  finalizadoEm: string | null;
   atualizadoEm: string;
   exercicios: ExercicioLocal[];
   /** Só a API preenche, depois de concluir a sessão. */
@@ -199,7 +199,7 @@ export interface SessaoLocal {
 export interface Anterior {
   exercicioId: string;
   sessaoId: string;
-  iniciadaEm: string;
+  iniciadoEm: string;
   series: { ordem: number; reps: number | null; carga: number | null; tipo?: TipoSerie }[];
 }
 
@@ -208,8 +208,8 @@ export interface SessaoResumo {
   planoNome: string;
   diaNome: string;
   estado: EstadoSessao;
-  iniciadaEm: string;
-  finalizadaEm: string | null;
+  iniciadoEm: string;
+  finalizadoEm: string | null;
   exercicios: number;
   seriesConcluidas: number;
   volumeKg: number;
@@ -235,7 +235,7 @@ export interface Perfil {
   /** Falso quando a API não tem para onde mandar os relatos: o item "Reportar bug ou sugestão" some. */
   feedbackAtivo?: boolean;
   /** De onde vem a foto (web#60): PADRAO mostra as iniciais; PROPRIA vem de GET /perfil/foto. */
-  fotoTipo?: FotoTipo;
+  tipoFoto?: FotoTipo;
   /** Foto da conta Google (só vale com o tipo GOOGLE); pode faltar ou quebrar, e aí ficam as iniciais. */
   fotoGoogleUrl?: string | null;
   /** Tema escolhido pela conta (vale em qualquer aparelho); null = nunca escolheu, fica o do aparelho. */
@@ -314,7 +314,7 @@ export interface Gamificacao {
   nivel: number;
   /** Nome da faixa do nível (Iniciante, Dedicado, Atleta...); ausente em API antiga. */
   titulo?: string;
-  xpInicioDoNivel: number;
+  xpInicioNivel: number;
   xpProximoNivel: number;
   streakAtual: number;
   melhorStreak: number;
@@ -333,5 +333,5 @@ export interface Gamificacao {
 /** Uma pesagem por dia; `data` é o dia (AAAA-MM-DD). */
 export interface Peso {
   data: string;
-  kg: number;
+  pesoKg: number;
 }

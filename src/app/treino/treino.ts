@@ -214,7 +214,7 @@ export class Treino implements OnInit, OnDestroy {
   protected readonly completo = computed(() => this.store.totalSeries() > 0 && this.store.seriesConcluidas() === this.store.totalSeries());
   protected readonly decorrido = computed(() => {
     const s = this.sessao();
-    return s ? (this.agora() - new Date(s.iniciadaEm).getTime()) / 1000 : 0;
+    return s ? (this.agora() - new Date(s.iniciadoEm).getTime()) / 1000 : 0;
   });
   protected readonly descansoRestante = computed(() => {
     const fim = this.fimDescanso();

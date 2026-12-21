@@ -13,7 +13,7 @@
   } @else if (ultimo(); as u) {
     <div class="resumo">
       <div class="atual">
-        <span class="valor-grande num">{{ kg(u.kg) }} <small>kg</small></span>
+        <span class="valor-grande num">{{ kg(u.pesoKg) }} <small>kg</small></span>
         <span class="suave">{{ dia(u.data) }}</span>
       </div>
       <dl class="numeros">
@@ -78,7 +78,7 @@
         @for (p of listaVisivel(); track p.data) {
           <li>
             <span class="suave">{{ dia(p.data) }}</span>
-            <span class="num">{{ kg(p.kg) }} kg</span>
+            <span class="num">{{ kg(p.pesoKg) }} kg</span>
             <button type="button" class="btn-icone" [attr.aria-label]="'Excluir pesagem de ' + dia(p.data)" (click)="excluir(p)">
               <span class="icone" aria-hidden="true">delete</span>
             </button>

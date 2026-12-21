@@ -7,7 +7,7 @@ import { RegistrarPeso } from './registrar-peso';
 
 describe('RegistrarPeso', () => {
   function abrir() {
-    const api = { registrar: vi.fn(() => of({ data: '2026-12-16', kg: 80 })) };
+    const api = { registrar: vi.fn(() => of({ data: '2026-12-16', pesoKg: 80 })) };
     TestBed.configureTestingModule({
       providers: [
         { provide: PesoApi, useValue: api },

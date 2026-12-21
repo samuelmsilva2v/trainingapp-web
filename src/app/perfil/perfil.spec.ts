@@ -14,7 +14,7 @@ import { TEMAS_DESBLOQUEAVEIS, lerTema } from '../core/tema';
 import { TreinoStore } from '../core/treino-store';
 
 const gamificacao: Gamificacao = {
-  xpTotal: 182, nivel: 1, titulo: 'Iniciante', xpInicioDoNivel: 0, xpProximoNivel: 283, streakAtual: 2, melhorStreak: 2,
+  xpTotal: 182, nivel: 1, titulo: 'Iniciante', xpInicioNivel: 0, xpProximoNivel: 283, streakAtual: 2, melhorStreak: 2,
   treinos: 2, recordes: 0, treinouHoje: true,
   conquistas: [
     { codigo: 'A', nome: 'Primeiro treino', descricao: 'Conclua seu primeiro treino.', conquistada: true, familia: 'Constância', faixa: 1, progresso: 1, meta: 1 },
@@ -340,7 +340,7 @@ describe('PerfilTela: peso', () => {
   });
 
   it('mostra o último peso, a variação e o gráfico', () => {
-    const { tela } = abrir({}, [{ data: dia(3), kg: 81 }, { data: dia(0), kg: 80 }]);
+    const { tela } = abrir({}, [{ data: dia(3), pesoKg: 81 }, { data: dia(0), pesoKg: 80 }]);
     const secao = tela.querySelector('[aria-labelledby="titulo-peso"]')!;
     const texto = secao.textContent!;
 
@@ -352,7 +352,7 @@ describe('PerfilTela: peso', () => {
   });
 
   it('a linha principal passa pelos pontos; com menos de 5 pesagens não há tendência', () => {
-    const { tela } = abrir({}, [{ data: dia(9), kg: 77.4 }, { data: dia(5), kg: 78.4 }, { data: dia(0), kg: 80.2 }]);
+    const { tela } = abrir({}, [{ data: dia(9), pesoKg: 77.4 }, { data: dia(5), pesoKg: 78.4 }, { data: dia(0), pesoKg: 80.2 }]);
     const secao = tela.querySelector('[aria-labelledby="titulo-peso"]')!;
     const pontos = [...secao.querySelectorAll('svg circle')].map(c => `${Number(c.getAttribute('cx')).toFixed(1)},${Number(c.getAttribute('cy')).toFixed(1)}`);
 
@@ -364,7 +364,7 @@ describe('PerfilTela: peso', () => {
   });
 
   it('a lista mostra as 5 mais recentes e o "Mostrar mais" abre mais 5', () => {
-    const pesos = Array.from({ length: 12 }, (_, i) => ({ data: dia(11 - i), kg: 80 }));
+    const pesos = Array.from({ length: 12 }, (_, i) => ({ data: dia(11 - i), pesoKg: 80 }));
     const { fixture, tela } = abrir({}, pesos);
     tela.querySelector<HTMLButtonElement>('.lista-topo')!.click();
     fixture.detectChanges();
@@ -382,7 +382,7 @@ describe('PerfilTela: peso', () => {
   });
 
   it('com 5 pesagens ou mais, a tendência aparece tracejada e no resumo', () => {
-    const pesos = [9, 7, 5, 3, 0].map((atras, i) => ({ data: dia(atras), kg: 80 + i * 0.3 }));
+    const pesos = [9, 7, 5, 3, 0].map((atras, i) => ({ data: dia(atras), pesoKg: 80 + i * 0.3 }));
     const { tela } = abrir({}, pesos);
     const secao = tela.querySelector('[aria-labelledby="titulo-peso"]')!;
 
@@ -428,8 +428,8 @@ describe('PerfilTela: foto do perfil (web#60)', () => {
       obter: () => of({ ...base, ...perfil }),
       atualizar: vi.fn(),
       foto: vi.fn(() => of(new Blob(['png'], { type: 'image/png' }))),
-      enviarFoto: vi.fn(() => of({ ...base, fotoTipo: 'PROPRIA' })),
-      removerFoto: vi.fn(() => of({ ...base, fotoTipo: 'PADRAO' })),
+      enviarFoto: vi.fn(() => of({ ...base, tipoFoto: 'PROPRIA' })),
+      removerFoto: vi.fn(() => of({ ...base, tipoFoto: 'PADRAO' })),
     };
     const open = vi.fn((_tela: unknown, _config: unknown) => ({ afterClosed: () => of(respostas.shift()) }));
     TestBed.configureTestingModule({
@@ -451,12 +451,12 @@ describe('PerfilTela: foto do perfil (web#60)', () => {
   }
 
   it('sem foto mostra as iniciais; a do Google aparece e, se quebrar, voltam as iniciais', () => {
-    let { tela, fixture } = abrir({ fotoTipo: 'PADRAO' });
+    let { tela, fixture } = abrir({ tipoFoto: 'PADRAO' });
     expect(tela.querySelector('.avatar .iniciais')!.textContent).toBe('SM');
     expect(tela.querySelector('.avatar img')).toBeNull();
     TestBed.resetTestingModule();
 
-    ({ tela, fixture } = abrir({ fotoTipo: 'GOOGLE', fotoGoogleUrl: 'https://lh3/foto' }));
+    ({ tela, fixture } = abrir({ tipoFoto: 'GOOGLE', fotoGoogleUrl: 'https://lh3/foto' }));
     const img = tela.querySelector<HTMLImageElement>('.avatar img')!;
     expect(img.src).toBe('https://lh3/foto');
     img.dispatchEvent(new Event('error'));
@@ -466,14 +466,14 @@ describe('PerfilTela: foto do perfil (web#60)', () => {
   });
 
   it('a foto própria vem da API como blob', () => {
-    const { tela, api } = abrir({ fotoTipo: 'PROPRIA' });
+    const { tela, api } = abrir({ tipoFoto: 'PROPRIA' });
     expect(api.foto).toHaveBeenCalledTimes(1);
     expect(tela.querySelector<HTMLImageElement>('.avatar img')!.src).toBe('blob:foto');
   });
 
   it('enviar: reduz a foto escolhida, envia e mostra sem buscar de novo', async () => {
     const arquivo = new File(['x'], 'foto.heic', { type: 'image/jpeg' });
-    const { tela, fixture, api, open, camera } = abrir({ fotoTipo: 'PADRAO' }, [arquivo]);
+    const { tela, fixture, api, open, camera } = abrir({ tipoFoto: 'PADRAO' }, [arquivo]);
 
     camera().click();
     await fixture.whenStable();
@@ -487,7 +487,7 @@ describe('PerfilTela: foto do perfil (web#60)', () => {
   });
 
   it('remover a foto do Google pede confirmação avisando que ela não volta', () => {
-    const { tela, fixture, api, open, camera } = abrir({ fotoTipo: 'GOOGLE', fotoGoogleUrl: 'https://lh3/foto' }, ['remover', true]);
+    const { tela, fixture, api, open, camera } = abrir({ tipoFoto: 'GOOGLE', fotoGoogleUrl: 'https://lh3/foto' }, ['remover', true]);
 
     camera().click();
     fixture.detectChanges();
@@ -501,7 +501,7 @@ describe('PerfilTela: foto do perfil (web#60)', () => {
   });
 
   it('cancelar a confirmação não remove', () => {
-    const { fixture, api, camera } = abrir({ fotoTipo: 'PROPRIA' }, ['remover', false]);
+    const { fixture, api, camera } = abrir({ tipoFoto: 'PROPRIA' }, ['remover', false]);
     camera().click();
     fixture.detectChanges();
     expect(api.removerFoto).not.toHaveBeenCalled();

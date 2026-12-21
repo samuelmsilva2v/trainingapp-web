@@ -16,7 +16,7 @@ const exercicio = (exercicioId: string, g: GrupoMuscular, feitas: boolean[]): Ex
 
 const sessao = (exercicios: ExercicioLocal[]): SessaoLocal => ({
   id: 's', planoId: null, planoNome: 'Plano', diaNome: 'A', diaOrdem: 0, estado: 'CONCLUIDA',
-  iniciadaEm: '', finalizadaEm: '', atualizadoEm: '', exercicios,
+  iniciadoEm: '', finalizadoEm: '', atualizadoEm: '', exercicios,
 });
 
 describe('maestria', () => {
@@ -41,18 +41,18 @@ describe('maestria', () => {
   });
 
   it('grupos treinados: alvo e auxiliar de 0,5 com série feita, na ordem do treino', () => {
-    const supino = { ...exercicio('supino', 'PEITO', [true, true]), secundarios: [{ grupo: 'TRICEPS' as const, peso: 0.5 }] };
-    const rosca = { ...exercicio('rosca', 'BICEPS', [true]), secundarios: [{ grupo: 'ANTEBRACO' as const, peso: 0.25 }] };
+    const supino = { ...exercicio('supino', 'PEITO', [true, true]), secundarios: [{ grupo: 'TRICEPS' as const, fator: 0.5 }] };
+    const rosca = { ...exercicio('rosca', 'BICEPS', [true]), secundarios: [{ grupo: 'ANTEBRACO' as const, fator: 0.25 }] };
     const panturrilha = exercicio('panturrilha', 'PANTURRILHA', [false]);
     expect(gruposTreinados(sessao([supino, rosca, panturrilha]))).toEqual(['PEITO', 'TRICEPS', 'BICEPS']);
   });
 
   it('volume por grupo: séries do período, o auxiliar com o peso; exercício fora do período não conta', () => {
     const no = (series: number) => ({ series, cargaMaxima: 40, ultimaCarga: 40, repsMaximas: 10, ultimasReps: 10, ultimoTreino: '2026-12-14', pesoCorporal: false });
-    const ex = (exercicioId: string, g: GrupoMuscular, periodo: ReturnType<typeof no> | null, secundarios: { grupo: GrupoMuscular; peso: number }[] = []) =>
+    const ex = (exercicioId: string, g: GrupoMuscular, periodo: ReturnType<typeof no> | null, secundarios: { grupo: GrupoMuscular; fator: number }[] = []) =>
       ({ exercicioId, nome: exercicioId, grupo: g, secundarios, series: 99, periodo });
     const v = volumePorGrupo([
-      ex('supino', 'PEITO', no(8), [{ grupo: 'TRICEPS', peso: 0.5 }, { grupo: 'OMBROS', peso: 0.25 }]),
+      ex('supino', 'PEITO', no(8), [{ grupo: 'TRICEPS', fator: 0.5 }, { grupo: 'OMBROS', fator: 0.25 }]),
       ex('triceps', 'TRICEPS', no(3)),
       ex('crucifixo', 'PEITO', null),
     ]);

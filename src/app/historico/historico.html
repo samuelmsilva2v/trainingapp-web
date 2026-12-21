@@ -79,7 +79,7 @@
           <li class="cartao" [class.abandonada]="s.estado === 'ABANDONADA'">
             <header class="cartao-topo">
               <div>
-                <p class="rotulo suave">{{ formatarDataRelativa(s.iniciadaEm) }} · {{ diaSemana(s.iniciadaEm) }}</p>
+                <p class="rotulo suave">{{ formatarDataRelativa(s.iniciadoEm) }} · {{ diaSemana(s.iniciadoEm) }}</p>
                 <h3 class="titulo-sm">{{ s.diaNome }}</h3>
                 <p class="suave plano">{{ s.planoNome }}</p>
               </div>
@@ -106,7 +106,7 @@
             </header>
 
             <ul class="dados">
-              <li><span class="icone" aria-hidden="true">timer</span><span class="num">{{ duracaoMinutos(s.iniciadaEm, s.finalizadaEm) }} min</span></li>
+              <li><span class="icone" aria-hidden="true">timer</span><span class="num">{{ duracaoMinutos(s.iniciadoEm, s.finalizadoEm) }} min</span></li>
               <li><span class="icone" aria-hidden="true">format_list_numbered</span><span class="num">{{ s.seriesConcluidas }} {{ s.seriesConcluidas === 1 ? 'série' : 'séries' }}</span></li>
               @if (s.volumeKg > 0) {
                 <li><span class="icone" aria-hidden="true">fitness_center</span><span class="num">{{ formatarKg(s.volumeKg) }} kg<span class="so-leitor"> de carga</span></span></li>
@@ -118,7 +118,7 @@
 
             <button type="button" class="detalhes" [attr.aria-expanded]="abertas().has(s.id)" (click)="alternar(s)">
               <span class="icone" aria-hidden="true">read_more</span>
-              Detalhes dos exercícios<span class="so-leitor"> de {{ s.diaNome }}, {{ formatarDataRelativa(s.iniciadaEm) }}</span>
+              Detalhes dos exercícios<span class="so-leitor"> de {{ s.diaNome }}, {{ formatarDataRelativa(s.iniciadoEm) }}</span>
               <span class="icone chevron" aria-hidden="true">{{ abertas().has(s.id) ? 'expand_less' : 'expand_more' }}</span>
             </button>
 

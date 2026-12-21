@@ -181,8 +181,8 @@ export class PesoApi {
   }
 
   /** Grava ou substitui a pesagem do dia. */
-  registrar(data: string, kg: number): Observable<Peso> {
-    return this.http.put<Peso>(`${API_URL}/peso/${data}`, { kg });
+  registrar(data: string, pesoKg: number): Observable<Peso> {
+    return this.http.put<Peso>(`${API_URL}/peso/${data}`, { pesoKg });
   }
 
   excluir(data: string): Observable<void> {

@@ -23,12 +23,12 @@ export function tendencia(pesos: readonly Peso[]): number[] {
   const resultado: number[] = [];
   pesos.forEach((p, i) => {
     if (i === 0) {
-      resultado.push(p.kg);
+      resultado.push(p.pesoKg);
       return;
     }
     const anterior = resultado[i - 1];
     const peso = 1 - (1 - SUAVIZACAO) ** Math.max(1, diasEntre(pesos[i - 1].data, p.data));
-    resultado.push(anterior + peso * (p.kg - anterior));
+    resultado.push(anterior + peso * (p.pesoKg - anterior));
   });
   return resultado;
 }

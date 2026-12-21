@@ -5,7 +5,7 @@ describe('TagsGrupos', () => {
   it('mostra o alvo e os auxiliares na ordem e lê "Alvo" e "Auxiliares" para o leitor de tela', () => {
     const fixture = TestBed.createComponent(TagsGrupos);
     fixture.componentRef.setInput('grupo', 'PEITO');
-    fixture.componentRef.setInput('secundarios', [{ grupo: 'OMBROS', peso: 0.5 }, { grupo: 'TRICEPS', peso: 0.5 }]);
+    fixture.componentRef.setInput('secundarios', [{ grupo: 'OMBROS', fator: 0.5 }, { grupo: 'TRICEPS', fator: 0.5 }]);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
 

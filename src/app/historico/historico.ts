@@ -73,7 +73,7 @@ export class Historico implements OnInit {
   protected readonly meses = computed<Mes[]>(() => {
     const porMes = new Map<string, Mes>();
     for (const s of this.sessoes()) {
-      const data = new Date(s.iniciadaEm);
+      const data = new Date(s.iniciadoEm);
       const chave = `${data.getFullYear()}-${data.getMonth()}`;
       let mes = porMes.get(chave);
       if (!mes) {
@@ -109,7 +109,7 @@ export class Historico implements OnInit {
         this.carregandoMais.set(false);
         // Segue buscando enquanto a página mais antiga ainda cai dentro do período do resumo.
         const maisAntiga = lista.at(-1);
-        if (this.temMais() && maisAntiga && new Date(maisAntiga.iniciadaEm).getTime() >= this.cobertura) this.carregarPagina();
+        if (this.temMais() && maisAntiga && new Date(maisAntiga.iniciadoEm).getTime() >= this.cobertura) this.carregarPagina();
       },
       error: e => {
         this.erro.set(falhaDe(e));
