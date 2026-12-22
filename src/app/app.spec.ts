@@ -75,6 +75,7 @@ describe('App', () => {
     const fixture = await abrir();
     const folha = document.querySelector('app-novidades-dialogo')!;
     expect(folha.textContent).toContain('Uma novidade');
+    expect(folha.textContent).toContain('Atualizado para 0.30.0');
     folha.querySelector('button')!.click();
     await vi.waitFor(() => {
       fixture.detectChanges();

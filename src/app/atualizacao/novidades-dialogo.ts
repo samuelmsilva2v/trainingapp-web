@@ -20,8 +20,8 @@ export function abrirNovidades(dialogo: MatDialog, release: Release): MatDialogR
   imports: [ListaNovidades],
   template: `
     <section class="folha">
-      <span class="chip versao">Versão {{ release.versao }}</span>
-      <h2 id="titulo-novidades" class="titulo-sm">Novidades desta versão</h2>
+      <span class="chip versao">Atualizado para {{ release.versao }}</span>
+      <h2 id="titulo-novidades" class="titulo-sm">O que há de novo</h2>
       <app-lista-novidades [nota]="release.nota" />
       <button type="button" class="btn btn-primario" (click)="ref.close()">Entendi</button>
     </section>
