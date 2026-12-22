@@ -49,10 +49,11 @@ Cada tela tem a própria pasta em `src/app` (`hoje`, `planos`, `treino`, `histor
 ## Nova versão
 
 ```bash
-git tag vX.Y.Z && git push --tags
+git tag -a vX.Y.Z -m "- Primeira novidade" -m "- Segunda novidade"
+git push origin vX.Y.Z
 ```
 
-A esteira testa, assina o APK e publica o release; o app avisa quem já o tem instalado.
+A esteira testa, assina o APK e publica o release. A mensagem da tag é obrigatória: é a nota que o app mostra depois de atualizar. Quem já tem o app precisa atualizar para continuar usando.
 
 ## Mais detalhes
 
@@ -115,10 +116,11 @@ Each screen has its own folder in `src/app` (`hoje`, `planos`, `treino`, `histor
 ## New version
 
 ```bash
-git tag vX.Y.Z && git push --tags
+git tag -a vX.Y.Z -m "- First change" -m "- Second change"
+git push origin vX.Y.Z
 ```
 
-The pipeline runs the tests, signs the APK and publishes the release; the app notifies people who already have it installed.
+The pipeline runs the tests, signs the APK and publishes the release. The tag message is required: it is the release note the app shows after updating (write it in Portuguese). People who already have the app must update to keep using it.
 
 ## More details (in Portuguese)
 

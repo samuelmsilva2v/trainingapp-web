@@ -1,15 +1,16 @@
-import { Injectable, Injector, inject } from '@angular/core';
+import { Injectable, Injector, inject, signal } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { NavigationEnd, Router } from '@angular/router';
-import { filter, take } from 'rxjs';
+import { filter, firstValueFrom, take } from 'rxjs';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 import { App } from '@capacitor/app';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Share } from '@capacitor/share';
 import { alarmeExato, conferirAlarmeExato } from './alarme-exato';
-import { baixarAtualizacao, buscarAtualizacao } from './atualizacao';
+import { Release, buscarRelease, versaoMaior } from './atualizacao';
 import { NO_APP } from '../auth/cofre-refresh';
 import { guardar, lerArmazenado } from '../armazenamento';
 import { CANAL_LEMBRETE, reagendarLembretes } from './lembrete';
@@ -24,6 +25,9 @@ const ABAS = ['/planos', '/historico', '/perfil'];
 /** Telas abertas a partir de outra: o voltar sobe um nível, como a seta do topo. */
 const ACIMA: Record<string, string> = { '/configuracoes': '/perfil', '/configuracoes/conta': '/configuracoes', '/feedback': '/configuracoes' };
 
+/** Última versão cuja nota já foi lida (ou a da instalação, que não tem novidade a contar). */
+const CHAVE_NOVIDADES = 'trainingapp.novidadesVistas';
+
 /** Integração com o Android que não é de uma tela só. Liga apenas no app (Capacitor). */
 @Injectable({ providedIn: 'root' })
 export class IntegracaoAndroid {
@@ -32,6 +36,11 @@ export class IntegracaoAndroid {
   private readonly aviso = inject(MatSnackBar);
   private readonly injector = inject(Injector);
   private readonly auth = inject(AuthStore);
+
+  /** Versão mais nova que a instalada: com ela, o App troca o app inteiro pela tela de atualização. */
+  readonly atualizacao = signal<Release | null>(null);
+  /** A versão instalada, enquanto a nota dela não foi lida. */
+  readonly novidades = signal<Release | null>(null);
 
   iniciar(): void {
     void App.addListener('backButton', ({ canGoBack }) => this.voltar(canGoBack));
@@ -61,27 +70,52 @@ export class IntegracaoAndroid {
         this.aberto = true;
         if (this.linkPendente) this.abrirLink(this.linkPendente);
       });
-    void this.avisarAtualizacao();
+    void this.verificarAtualizacao();
   }
 
   /**
-   * Se há APK mais novo no GitHub Release, oferece baixar e instalar pelo app (o Android pede para confirmar). Roda uma vez
-   * por abertura, em silêncio; no botão do Perfil (`manual`) também avisa quando já está na última ou sem rede.
+   * APK mais novo no GitHub Release bloqueia o app até atualizar; já na última, mostra a nota dela uma vez. Roda uma vez
+   * por abertura e, sem rede, deixa usar o app; no botão das Configurações (`manual`) avisa quando já está na última ou sem rede.
    */
-  async avisarAtualizacao(manual = false): Promise<void> {
-    let nova;
+  async verificarAtualizacao(manual = false): Promise<void> {
+    const instalada = await this.versaoInstalada();
+    // Antes da busca: a instalação nova precisa ficar registrada mesmo sem rede.
+    const vista = this.novidadesVistas(instalada);
+    let release;
     try {
-      nova = await buscarAtualizacao((await App.getInfo()).version);
+      release = await buscarRelease(instalada);
     } catch {
       if (manual) this.aviso.open('Não foi possível buscar atualizações. Confira a internet.', 'OK', { duration: 5000 });
       return;
     }
-    if (!nova) {
-      if (manual) this.aviso.open('Você já está na versão mais recente.', 'OK', { duration: 4000 });
+    if (release && versaoMaior(release.versao, instalada)) {
+      this.atualizacao.set(release);
+      this.dialogo.closeAll();
       return;
     }
-    this.aviso.open(`Nova versão ${nova.versao} disponível`, 'Baixar', { duration: 15000 })
-      .onAction().subscribe(() => void baixarAtualizacao(nova, this.aviso));
+    if (manual) this.aviso.open('Você já está na versão mais recente.', 'OK', { duration: 4000 });
+    else if (release?.versao === instalada && release.nota.length && !(await vista)) this.novidades.set(release);
+  }
+
+  /** À parte para os testes trocarem, como o fecharApp. */
+  async versaoInstalada(): Promise<string> {
+    return (await App.getInfo()).version;
+  }
+
+  marcarNovidadesVistas(versao: string): void {
+    guardar(CHAVE_NOVIDADES, versao);
+    this.novidades.set(null);
+  }
+
+  /** Sem registro e sem login é instalação nova: registra a versão e não mostra nada. Logado, veio de uma versão antiga. */
+  private async novidadesVistas(instalada: string): Promise<boolean> {
+    await firstValueFrom(toObservable(this.auth.iniciado, { injector: this.injector }).pipe(filter(Boolean)));
+    const vista = lerArmazenado(CHAVE_NOVIDADES);
+    if (vista === null && !this.auth.logado()) {
+      guardar(CHAVE_NOVIDADES, instalada);
+      return true;
+    }
+    return vista === instalada;
   }
 
   private aberto = false;
@@ -106,6 +140,10 @@ export class IntegracaoAndroid {
 
   /** Fecha o diálogo aberto; senão volta uma tela; só nas telas iniciais fecha o app. */
   voltar(podeVoltar: boolean): void {
+    if (this.atualizacao()) {
+      this.fecharApp();
+      return;
+    }
     // Menu do Material (ex.: o ⋮ do card no treino): fecha como o Esc faria.
     const menu = document.querySelector<HTMLElement>('.mat-mdc-menu-panel');
     if (menu) {

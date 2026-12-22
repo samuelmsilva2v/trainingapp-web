@@ -5,6 +5,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { TreinoStore } from '../core/dominio/treino-store';
+import { IntegracaoAndroid } from '../core/android/integracao-android';
 import { mensagemErro } from '../core/api/api';
 import { Genero, Perfil } from '../core/api/modelos';
 import { GamificacaoStore } from '../core/dominio/gamificacao-store';
@@ -22,6 +23,7 @@ export class Casca implements OnInit {
   protected readonly gamificacao = inject(GamificacaoStore);
   protected readonly perfil = inject(PerfilStore);
   private readonly dialogo = inject(MatDialog);
+  private readonly android = inject(IntegracaoAndroid);
   private readonly aviso = inject(MatSnackBar);
   private readonly roteador = inject(Router);
   /** Sem rede ou com erro: o topo mostra um ícone no lugar da foto. */
@@ -83,6 +85,7 @@ export class Casca implements OnInit {
       })
       .afterClosed()
       .subscribe(genero => {
+        if (this.android.atualizacao()) return; // fechada pela atualização obrigatória, não pela pessoa
         if (!genero) return marcarGeneroPerguntado();
         this.perfil.informarGenero(genero).subscribe({
           next: () => marcarGeneroPerguntado(),

@@ -28,8 +28,13 @@ Os dois scripts (`scripts/android.mjs`) geram o front, rodam `cap sync` e `cap r
 Uma tag `v*` dispara `.github/workflows/release.yml`: testes, front de produção (`production,android`), `cap sync`, APK assinado e um GitHub Release com o arquivo. A versão sai da tag (`v1.2.3` vira `versionName` 1.2.3 e `versionCode` 10203).
 
 ```bash
-git tag vX.Y.Z && git push --tags
+git tag -a vX.Y.Z -m "- Primeira novidade" -m "- Segunda novidade"
+git push origin vX.Y.Z
 ```
+
+A mensagem da tag é a **nota da versão**, obrigatória: vira o texto do Release e o app a mostra uma vez depois de atualizar ("Novidades desta versão"). Escreva para quem usa o app, com uma frase curta por linha, de 1 a 5. Tag sem mensagem (`git tag vX.Y.Z`) faz a esteira falhar antes de gerar o APK. Para corrigir o texto, edite o Release no GitHub.
+
+**Atualização obrigatória** (`core/android/integracao-android.ts`, `verificarAtualizacao`): ao abrir, o app consulta o último Release; se for mais novo que o instalado, uma tela cheia bloqueia o uso até atualizar, inclusive com treino em andamento (que fica salvo no aparelho). Sem internet ou sem resposta do GitHub, o app abre normalmente. Build de dev (`0.0.0-dev`) não consulta: para testar, gere o APK com `-PversionName` menor que o último Release (bloqueio) ou igual a ele (nota).
 
 No celular, baixe o `.apk` do Release e instale (permita "instalar apps desconhecidos" para o navegador). Uma versão nova instala por cima e mantém o login.
 

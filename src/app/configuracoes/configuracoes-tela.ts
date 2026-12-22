@@ -89,6 +89,6 @@ export class ConfiguracoesTela implements OnInit {
   }
 
   protected buscarAtualizacao(): void {
-    void this.android.avisarAtualizacao(true);
+    void this.android.verificarAtualizacao(true);
   }
 }

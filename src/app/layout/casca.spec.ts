@@ -3,6 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { Router, provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
 import { of, throwError } from 'rxjs';
+import { IntegracaoAndroid } from '../core/android/integracao-android';
 import { PerfilApi } from '../core/api/api';
 import { Perfil } from '../core/api/modelos';
 import { GamificacaoStore } from '../core/dominio/gamificacao-store';
@@ -56,7 +57,7 @@ describe('Casca', () => {
 describe('Casca: foto, engrenagem e pergunta do gênero', () => {
   const base: Perfil = { nome: 'Ana Souza', email: 'a@t.com', temSenha: true, lembretePesoDias: null };
 
-  async function abrir(perfil: Partial<Perfil> | null, resposta?: string, rota = '/hoje') {
+  async function abrir(perfil: Partial<Perfil> | null, resposta?: string, rota = '/hoje', bloqueado = false) {
     const open = vi.fn(() => ({ afterClosed: () => of(resposta) }));
     const informarGenero = vi.fn((genero: string) => of({ ...base, genero } as Perfil));
     TestBed.resetTestingModule();
@@ -68,6 +69,7 @@ describe('Casca: foto, engrenagem e pergunta do gênero', () => {
         { provide: MatDialog, useValue: { open } },
       ],
     });
+    if (bloqueado) TestBed.inject(IntegracaoAndroid).atualizacao.set({ versao: '9.0.0', url: 'u', nota: [] });
     await TestBed.inject(Router).navigateByUrl(rota);
     const fixture = TestBed.createComponent(Casca);
     fixture.detectChanges();
@@ -106,6 +108,11 @@ describe('Casca: foto, engrenagem e pergunta do gênero', () => {
     const { informarGenero } = await abrir({ genero: null });
     expect(informarGenero).not.toHaveBeenCalled();
     expect((await abrir({ genero: null })).open).not.toHaveBeenCalled();
+  });
+
+  it('fechada pela atualização obrigatória, pergunta de novo depois', async () => {
+    await abrir({ genero: null }, undefined, '/hoje', true);
+    expect((await abrir({ genero: null })).open).toHaveBeenCalledTimes(1);
   });
 
   it('não pergunta a quem já respondeu, com API antiga nem sem rede', async () => {
