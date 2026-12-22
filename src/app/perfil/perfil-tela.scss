@@ -1,4 +1,6 @@
 :host { display: block; }
+/* Só na tela: a seção de peso reaproveita este arquivo e o :host valeria para ela também. */
+:host(app-perfil-tela) { padding-top: 16px; }
 
 .estado { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 48px 16px; text-align: center; }
 .erro { color: var(--c-erro); }
