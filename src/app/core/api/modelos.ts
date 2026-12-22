@@ -246,17 +246,18 @@ export interface Perfil {
 
 export type TipoFoto = 'PADRAO' | 'GOOGLE' | 'PROPRIA';
 
-export type CategoriaFeedback = 'BUG' | 'MELHORIA' | 'FUNCIONALIDADE' | 'OUTRO';
+export type CategoriaFeedback = 'BUG' | 'SUGESTAO' | 'EXERCICIO' | 'OUTRO';
 
 /** Relato de bug ou sugestão; o contexto (plataforma em diante) vai sem a pessoa digitar. */
 export interface FeedbackRequest {
-  nome: string;
   categoria: CategoriaFeedback;
   mensagem: string;
   plataforma: 'web' | 'android';
   versaoApp: string | null;
   tela: string | null;
   userAgent: string;
+  /** Até 2, em base64 sem o prefixo do data URL. */
+  imagens: string[];
 }
 
 export interface PerfilRequest {

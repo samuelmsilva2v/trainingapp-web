@@ -30,12 +30,6 @@
 }
 
 .campo { display: flex; flex-direction: column; gap: 6px; }
-.entrada {
-  position: relative;
-  display: flex;
-  align-items: center;
-  > .icone { position: absolute; left: 12px; color: var(--c-texto-2); font-size: 20px; pointer-events: none; }
-}
 .dropdown { position: relative; }
 .gatilho, .opcao {
   width: 100%;
@@ -79,7 +73,7 @@
   &.sel { color: var(--c-destaque); .icone { color: var(--c-destaque); } }
 }
 
-input, textarea {
+textarea {
   width: 100%;
   border: 0;
   border-radius: var(--r-sm);
@@ -88,7 +82,45 @@ input, textarea {
   font: 400 16px/24px var(--fonte-corpo);
   &:focus { outline: 2px solid var(--c-destaque); background: var(--c-sup-4); }
 }
-input { height: 48px; padding: 0 14px 0 44px; }
 .area { position: relative; display: block; }
 textarea { display: block; padding: 12px 14px 28px; resize: vertical; min-height: 144px; }
 .contador { position: absolute; right: 12px; bottom: 8px; font-size: 11px; line-height: 14px; pointer-events: none; }
+
+.imagens { display: flex; gap: 12px; }
+.imagem, .adicionar {
+  position: relative;
+  width: 96px;
+  height: 128px;
+  border-radius: var(--r-sm);
+  background: var(--c-sup-3);
+}
+.imagem img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+// O alvo de toque é maior que o círculo visível.
+.remover {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--alvo);
+  height: var(--alvo);
+  padding: 6px;
+  border: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  background: transparent;
+  color: var(--c-texto);
+  .icone { padding: 4px; border-radius: 50%; background: var(--c-sup-4); font-size: 18px; }
+  &:focus-visible { outline: 2px solid var(--c-destaque); }
+}
+.adicionar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--c-texto-2);
+  font: 600 13px/18px var(--fonte-corpo);
+  &:focus-within { outline: 2px solid var(--c-destaque); }
+}
+// Invisível por cima do cartão: o toque abre o seletor do sistema.
+.arquivo { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }

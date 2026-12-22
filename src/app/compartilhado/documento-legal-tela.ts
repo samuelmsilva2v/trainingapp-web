@@ -6,7 +6,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 export type TipoDocumento = 'termos' | 'privacidade';
 
 /** Data da versão em vigor; mudar o texto é mudar esta data (o aceite ainda não é gravado: ver CLAUDE.md, fase 5). */
-export const VERSAO_DOCUMENTOS = '21 de novembro de 2026';
+export const VERSAO_DOCUMENTOS = '22 de dezembro de 2026';
+
+/** Só para pedidos sobre dados e dúvidas dos termos: os relatos do app não têm resposta. */
+const EMAIL_CONTATO = 'trainingapp.developer@gmail.com';
 
 /** Abre por cima da tela atual: no cadastro, sair para outra rota perderia o que já foi digitado. */
 export function abrirDocumento(dialogo: MatDialog, tipo: TipoDocumento): void {
@@ -62,12 +65,12 @@ export function abrirDocumento(dialogo: MatDialog, tipo: TipoDocumento): void {
         <p>O app é oferecido como está. Dentro do que a lei permite, não respondemos por lesões, por perda de dados causada por falhas fora do nosso controle nem por decisões tomadas com base no que o app mostra.</p>
 
         <h2>8. Mudanças e contato</h2>
-        <p>Se estes termos mudarem, a data da versão no topo muda e avisaremos no app. Dúvidas: Perfil &gt; Reportar bug ou sugestão (a resposta chega no seu e-mail). Estes termos seguem a lei brasileira.</p>
+        <p>Se estes termos mudarem, a data da versão no topo muda e avisaremos no app. Dúvidas: <a href="mailto:{{ email }}">{{ email }}</a>. Estes termos seguem a lei brasileira.</p>
       } @else {
         <p>Esta política explica quais dados o TrainingApp guarda, para quê e o que você pode fazer com eles, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018). Ela vale junto com os <a href="/termos" (click)="trocar($event, 'termos')">Termos de Uso</a>.</p>
 
         <h2>1. Quem cuida dos dados</h2>
-        <p>O TrainingApp é mantido por um desenvolvedor independente, que é o responsável pelos dados. Para qualquer pedido sobre seus dados, use Perfil &gt; Reportar bug ou sugestão; a resposta chega no seu e-mail.</p>
+        <p>O TrainingApp é mantido por um desenvolvedor independente, que é o responsável pelos dados. Para qualquer pedido sobre seus dados, escreva para <a href="mailto:{{ email }}">{{ email }}</a>.</p>
 
         <h2>2. O que guardamos</h2>
         <ul>
@@ -77,19 +80,19 @@ export function abrirDocumento(dialogo: MatDialog, tipo: TipoDocumento): void {
           <li><strong>Peso corporal:</strong> as pesagens que você registrar.</li>
           <li><strong>Gamificação:</strong> XP, nível, conquistas, desafios e sequência de dias.</li>
           <li><strong>Preferências:</strong> tema e lembrete de pesagem.</li>
-          <li><strong>Relatos enviados:</strong> nome, categoria, mensagem, plataforma, versão do app, tela de onde você veio e o navegador ou aparelho.</li>
+          <li><strong>Relatos enviados:</strong> nome, categoria, mensagem, plataforma, versão do app, tela de onde você veio e o navegador ou aparelho. As imagens que você anexar vão por e-mail ao desenvolvedor e saem do servidor depois do envio (ou em até 8 dias, se ele falhar).</li>
         </ul>
 
         <h2>3. O que fica no seu aparelho</h2>
         <p>O app guarda no aparelho o tema, as opções do treino, os lembretes e o treino em andamento (para funcionar sem internet). Para manter você conectado, usa um cookie de sessão no navegador ou o armazenamento seguro do Android no app. Não usamos cookies de publicidade nem de análise.</p>
 
         <h2>4. Para que usamos</h2>
-        <p>Só para fazer o app funcionar: criar e proteger sua conta, salvar e mostrar seus treinos, calcular XP e conquistas, mandar os e-mails de confirmação de cadastro e de redefinição de senha e responder seus relatos. Não vendemos dados, não mostramos anúncios e não usamos seus dados para outros fins.</p>
+        <p>Só para fazer o app funcionar: criar e proteger sua conta, salvar e mostrar seus treinos, calcular XP e conquistas, mandar os e-mails de confirmação de cadastro e de redefinição de senha e corrigir e melhorar o app com base nos seus relatos. Não vendemos dados, não mostramos anúncios e não usamos seus dados para outros fins.</p>
 
         <h2>5. Com quem os dados passam</h2>
         <ul>
           <li><strong>Google:</strong> se você escolher entrar com o Google, para confirmar quem você é.</li>
-          <li><strong>Gmail:</strong> envia os e-mails do app (confirmação, redefinição de senha e respostas a relatos).</li>
+          <li><strong>Gmail:</strong> envia os e-mails do app (confirmação e redefinição de senha) e recebe os relatos, com as imagens anexadas.</li>
           <li><strong>Oracle Cloud:</strong> hospeda o servidor e o banco de dados, em São Paulo, Brasil.</li>
           <li><strong>jsDelivr:</strong> entrega as fotos dos exercícios; ao carregá-las, recebe o endereço IP do aparelho, como qualquer site.</li>
         </ul>
@@ -101,7 +104,7 @@ export function abrirDocumento(dialogo: MatDialog, tipo: TipoDocumento): void {
         <p>Enquanto a conta existir. Ao excluir a conta (Perfil &gt; Excluir conta e apagar dados), tudo é apagado na hora, inclusive XP e conquistas. Cópias de segurança diárias do banco são guardadas por até 7 dias e podem conter seus dados até serem substituídas.</p>
 
         <h2>8. Seus direitos</h2>
-        <p>Você pode pedir acesso aos seus dados, correção, exclusão e informações sobre como são tratados. O nome você muda no Perfil e a conta você exclui sozinho; os demais pedidos, pelo relato no Perfil.</p>
+        <p>Você pode pedir acesso aos seus dados, correção, exclusão e informações sobre como são tratados. O nome você muda no Perfil e a conta você exclui sozinho; os demais pedidos, pelo e-mail <a href="mailto:{{ email }}">{{ email }}</a>.</p>
 
         <h2>9. Segurança</h2>
         <p>A conexão é sempre por HTTPS, a senha fica só como hash e a sessão usa chaves que você pode revogar saindo do app.</p>
@@ -132,6 +135,7 @@ export class DocumentoLegalTela {
 
   protected tipo: TipoDocumento = this.dados ?? this.rota?.snapshot.data['tipo'] ?? 'termos';
   protected readonly versao = VERSAO_DOCUMENTOS;
+  protected readonly email = EMAIL_CONTATO;
 
   protected voltar(): void {
     if (this.ref) this.ref.close();

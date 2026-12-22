@@ -6,18 +6,9 @@
 </header>
 
 <div class="pagina">
-  <p class="suave apoio">Conte o que aconteceu ou o que podia ser melhor. Respondemos pelo seu e-mail.</p>
+  <p class="suave apoio">Conte o que aconteceu ou o que podia ser melhor. Lemos todos os relatos, mas não respondemos individualmente.</p>
 
   <form class="card" (submit)="$event.preventDefault(); enviar()">
-    <label class="campo">
-      <span class="rotulo suave">Nome</span>
-      <span class="entrada">
-        <span class="icone" aria-hidden="true">person</span>
-        <input type="text" name="nome" autocomplete="name" [attr.maxlength]="nomeMax"
-               [value]="nome()" (input)="nome.set($any($event.target).value)" />
-      </span>
-    </label>
-
     <div class="campo">
       <span class="rotulo suave" id="rotulo-categoria">Categoria</span>
       <!-- Dropdown próprio: o <select> nativo abre o diálogo padrão do Android, fora do visual do app. -->
@@ -58,11 +49,33 @@
       </span>
     </label>
 
+    <div class="campo" role="group" aria-labelledby="rotulo-imagens">
+      <span class="rotulo suave" id="rotulo-imagens">Imagens (opcional, até {{ imagensMax }})</span>
+      <div class="imagens">
+        @for (imagem of imagens(); track $index) {
+          <div class="imagem">
+            <img [src]="imagem" [alt]="'Imagem ' + ($index + 1)" />
+            <button type="button" class="remover" [attr.aria-label]="'Remover imagem ' + ($index + 1)" (click)="removerImagem($index)">
+              <span class="icone" aria-hidden="true">close</span>
+            </button>
+          </div>
+        }
+        @if (imagens().length < imagensMax) {
+          <label class="adicionar">
+            <span class="icone" aria-hidden="true">photo_library</span>
+            <span>{{ lendoImagem() ? 'Abrindo…' : 'Adicionar' }}</span>
+            <input type="file" class="arquivo" accept="image/jpeg,image/png,image/webp" aria-label="Adicionar imagem"
+                   [disabled]="lendoImagem()" (change)="anexar($event)" />
+          </label>
+        }
+      </div>
+    </div>
+
     @if (erro()) {
       <p class="erro" role="alert">{{ erro() }}</p>
     }
 
-    <button type="submit" class="btn btn-primario" [disabled]="enviando()">
+    <button type="submit" class="btn btn-primario" [disabled]="enviando() || lendoImagem()">
       {{ enviando() ? 'Enviando…' : 'Enviar' }}
       <span class="icone" aria-hidden="true">send</span>
     </button>

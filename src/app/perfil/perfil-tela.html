@@ -267,6 +267,20 @@
       </section>
     }
 
+    @if (feedbackAtivo()) {
+      <section class="card" aria-label="Ajuda">
+        <header class="card-topo">
+          <h2 class="titulo"><span class="icone" aria-hidden="true">chat</span> Ajuda</h2>
+        </header>
+        <button type="button" class="acao" (click)="abrirFeedback()">
+          <span class="texto">
+            <span class="legenda-forte">Reportar bug ou sugestão</span>
+            <span class="suave">Algo deu errado ou podia ser melhor? Conte para a gente.</span>
+          </span>
+        </button>
+      </section>
+    }
+
     <section class="card" aria-label="Conta">
       <header class="card-topo">
         <h2 class="titulo"><span class="icone" aria-hidden="true">lock</span> Conta</h2>
@@ -359,11 +373,6 @@
             <span class="legenda-forte">Buscar atualizações</span>
             <span class="suave">Versão {{ versao }} instalada</span>
           </span>
-        </button>
-      }
-      @if (feedbackAtivo()) {
-        <button type="button" class="acao" (click)="abrirFeedback()">
-          <span class="texto"><span class="legenda-forte">Reportar bug ou sugestão</span></span>
         </button>
       }
       @if (!excluindo()) {

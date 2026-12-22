@@ -178,14 +178,19 @@ describe('PerfilTela', () => {
     expect(botoes).toEqual(['Trocar senha', 'Excluir conta e apagar dados', 'Sair']);
   });
 
-  it('Reportar bug ou sugestão só aparece com o feedback ativo, antes do Excluir conta, e abre /feedback', () => {
+  it('Reportar bug ou sugestão fica no card Ajuda, acima do Conta, e abre /feedback', () => {
     const { tela } = abrir({ temSenha: true, feedbackAtivo: true });
-    const botoes = [...tela.querySelectorAll<HTMLButtonElement>('[aria-label="Conta"] button')];
-    expect(botoes.map(b => b.textContent!.trim())).toEqual(['Trocar senha', 'Reportar bug ou sugestão', 'Excluir conta e apagar dados', 'Sair']);
+    const cards = [...tela.querySelectorAll('section.card')].map(c => c.getAttribute('aria-label'));
+    expect(cards.slice(-2)).toEqual(['Ajuda', 'Conta']);
 
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    botoes[1].click();
+    tela.querySelector<HTMLButtonElement>('[aria-label="Ajuda"] button')!.click();
     expect(navigate).toHaveBeenCalledWith(['/feedback'], { state: { tela: null } });
+  });
+
+  it('sem o feedback ativo, o card Ajuda some', () => {
+    const { tela } = abrir({ temSenha: true });
+    expect(tela.querySelector('[aria-label="Ajuda"]')).toBeNull();
   });
 
   it('excluir com senha: pede confirmação com aviso, só habilita com a senha e manda a senha à API', () => {
