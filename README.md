@@ -57,6 +57,7 @@ A esteira testa, assina o APK e publica o release. A mensagem da tag é obrigat�
 
 ## Mais detalhes
 
+- [Guia de uso do app](docs/guia-de-uso.md)
 - [Android: permissões, offline, links, assinatura do APK, login e ícones](docs/android.md)
 
 ## Licença
@@ -124,6 +125,7 @@ The pipeline runs the tests, signs the APK and publishes the release. The tag me
 
 ## More details (in Portuguese)
 
+- [App user guide](docs/guia-de-uso.md)
 - [Android: permissions, offline, links, APK signing, login and icons](docs/android.md)
 
 ## License
