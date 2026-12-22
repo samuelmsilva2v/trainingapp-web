@@ -4,7 +4,7 @@
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 50;
-  height: 64px;
+  height: var(--altura-topo);
   padding: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) 12px 0 8px;
   display: flex;
   align-items: center;
@@ -17,7 +17,7 @@
 .estado { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 96px 16px; text-align: center; }
 .erro { color: var(--c-erro); }
 
-.pagina { max-width: 640px; margin: 0 auto; padding: 64px 12px 112px; display: flex; flex-direction: column; gap: 8px; }
+.pagina { max-width: 640px; margin: 0 auto; padding: var(--altura-topo) 12px 112px; display: flex; flex-direction: column; gap: 8px; }
 
 .bloco { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; }
 

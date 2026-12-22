@@ -4,7 +4,7 @@
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 50;
-  height: 64px;
+  height: var(--altura-topo);
   padding: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) 16px 0;
   display: flex;
   align-items: center;
@@ -47,7 +47,7 @@
 .conteudo {
   max-width: 640px;
   margin: 0 auto;
-  padding: 64px 12px 96px;
+  padding: var(--altura-topo) 12px 96px;
 }
 
 .abas {

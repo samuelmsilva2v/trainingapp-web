@@ -6,7 +6,7 @@
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 50;
-  height: 64px;
+  height: var(--altura-topo);
   padding: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) 12px 0 8px;
   display: flex;
   align-items: center;
@@ -27,7 +27,7 @@
 }
 .tentar { border: 0; background: transparent; color: inherit; display: inline-flex; align-items: center; gap: 4px; font: inherit; }
 
-.pagina { max-width: 640px; margin: 0 auto; padding: 72px 12px 200px; display: flex; flex-direction: column; gap: 12px; }
+.pagina { max-width: 640px; margin: 0 auto; padding: calc(var(--altura-topo) + 8px) 12px 200px; display: flex; flex-direction: column; gap: 12px; }
 
 .hud {
   display: flex;

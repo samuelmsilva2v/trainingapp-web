@@ -51,6 +51,8 @@ html {
 
 // light-dark(claro, escuro). No claro o lima é só preenchimento: texto e ícone de destaque usam --c-destaque (oliva).
 :root {
+  /* Barra superior: 48px livres abaixo da barra de status, que muda de altura entre celulares. */
+  --altura-topo: max(64px, calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 48px));
   --c-fundo: light-dark(#f4f5f2, #121416);
   --c-sup-0: light-dark(#eef0ea, #0c0e10);
   --c-sup-1: light-dark(#ffffff, #1a1c1e);
