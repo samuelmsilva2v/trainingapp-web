@@ -46,6 +46,7 @@ describe('App', () => {
     const fixture = await abrir();
     const tela = fixture.nativeElement as HTMLElement;
     expect(tela.textContent).toContain('A versão 0.31.0 está disponível');
+    expect(tela.textContent).toContain('Uma novidade');
     expect(tela.querySelector('router-outlet')).toBeNull();
     expect(android.novidades()).toBeNull();
 

@@ -1,14 +1,22 @@
 import { Component, input, signal } from '@angular/core';
 import { Release, instalarAtualizacao } from '../core/android/atualizacao';
+import { ListaNovidades } from './lista-novidades';
 
 /** Ocupa a tela inteira no lugar do app: sem atualizar, não há como seguir. */
 @Component({
   selector: 'app-atualizacao-obrigatoria',
+  imports: [ListaNovidades],
   template: `
     <main class="tela">
       <span class="icone" aria-hidden="true">download</span>
       <h1 class="titulo-md">Atualize para continuar</h1>
       <p class="suave">A versão {{ release().versao }} está disponível. Seus treinos continuam salvos.</p>
+      @if (release().nota.length) {
+        <section class="novidades" aria-labelledby="titulo-o-que-ha-de-novo">
+          <h2 id="titulo-o-que-ha-de-novo" class="titulo-sm">O que há de novo</h2>
+          <app-lista-novidades [nota]="release().nota" />
+        </section>
+      }
 
       <div class="acoes">
         <p class="estado" role="status" [class.erro]="estado() === 'falha' || estado() === 'sem-permissao'">
@@ -40,6 +48,18 @@ import { Release, instalarAtualizacao } from '../core/android/atualizacao';
       background: var(--c-fundo);
     }
     .icone { font-size: 32px; color: var(--c-destaque); }
+    /* Nota longa rola aqui dentro: o botão de atualizar nunca sai da tela. */
+    .novidades {
+      min-height: 0;
+      overflow-y: auto;
+      margin-top: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-radius: var(--r-lg);
+      background: var(--c-sup-2);
+    }
     .acoes { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
     .estado { min-height: 20px; margin-bottom: 4px; color: var(--c-texto-2); }
     .erro { color: var(--c-erro); }
