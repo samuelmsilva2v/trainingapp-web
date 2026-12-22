@@ -123,7 +123,7 @@ export class FeedbackTela {
     }).subscribe({
       next: () => {
         this.aviso.open('Obrigado! Recebemos sua mensagem.', undefined, { duration: 3000 });
-        void this.roteador.navigate(['/perfil']);
+        void this.roteador.navigate(['/configuracoes']);
       },
       error: e => {
         this.erro.set(mensagemFalha(e));
@@ -133,6 +133,6 @@ export class FeedbackTela {
   }
 
   protected voltar(): void {
-    void this.roteador.navigate(['/perfil']);
+    void this.roteador.navigate(['/configuracoes']);
   }
 }

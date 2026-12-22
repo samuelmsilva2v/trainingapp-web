@@ -74,6 +74,14 @@ describe('voltar do Android', () => {
     expect(router.navigateByUrl).toHaveBeenCalledWith('/hoje');
   });
 
+  it('Conta, Configurações e Perfil: cada voltar sobe um nível, tenha vindo de onde for', () => {
+    for (const [de, para] of [['/configuracoes/conta', '/configuracoes'], ['/feedback', '/configuracoes'], ['/configuracoes', '/perfil']]) {
+      em(de);
+      integracao.voltar(true);
+      expect(router.navigateByUrl).toHaveBeenLastCalledWith(para);
+    }
+  });
+
   it('numa tela interna volta uma tela; sem histórico, vai para Hoje', () => {
     const voltar = vi.spyOn(history, 'back').mockImplementation(() => undefined);
     em('/treino');

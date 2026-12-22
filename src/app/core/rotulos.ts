@@ -1,4 +1,4 @@
-import { Equipamento, GrupoMuscular, Objetivo } from './api/modelos';
+import { Equipamento, Genero, GrupoMuscular, Objetivo } from './api/modelos';
 
 export const OBJETIVOS: { valor: Objetivo; rotulo: string; icone: string }[] = [
   { valor: 'HIPERTROFIA', rotulo: 'Hipertrofia', icone: 'fitness_center' },
@@ -6,6 +6,12 @@ export const OBJETIVOS: { valor: Objetivo; rotulo: string; icone: string }[] = [
   { valor: 'RESISTENCIA', rotulo: 'Resistência', icone: 'timer' },
   { valor: 'EMAGRECIMENTO', rotulo: 'Emagrecimento', icone: 'local_fire_department' },
   { valor: 'SAUDE_GERAL', rotulo: 'Saúde geral', icone: 'favorite' },
+];
+
+export const GENEROS: { valor: Genero; rotulo: string }[] = [
+  { valor: 'MASCULINO', rotulo: 'Masculino' },
+  { valor: 'FEMININO', rotulo: 'Feminino' },
+  { valor: 'OUTRO', rotulo: 'Outro' },
 ];
 
 export const GRUPOS: { valor: GrupoMuscular; rotulo: string }[] = [

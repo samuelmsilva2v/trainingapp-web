@@ -1,0 +1,115 @@
+<header class="topo">
+  <button type="button" class="btn-icone" aria-label="Voltar" (click)="voltar()">
+    <span class="icone" aria-hidden="true">arrow_back</span>
+  </button>
+  <h1 class="titulo-sm">Conta</h1>
+</header>
+
+<div class="pagina">
+  @if (erro(); as falha) {
+    <app-estado-erro [falha]="falha" (tentar)="carregar()" />
+  }
+
+  <section class="card" aria-label="Acesso">
+    <header class="card-topo">
+      <h2 class="titulo"><span class="icone" aria-hidden="true">lock</span> Acesso</h2>
+    </header>
+    @if (perfil.dados(); as p) {
+      <p class="suave email">{{ p.email }}</p>
+
+      @if (p.temSenha) {
+        @if (trocandoSenha()) {
+          <form class="campos" (submit)="$event.preventDefault(); trocarSenha()">
+            <div class="campo">
+              <label class="legenda" for="senha-atual">Senha atual</label>
+              <div class="com-olho">
+                <input id="senha-atual" [type]="mostrarSenhas() ? 'text' : 'password'" maxlength="72" autocomplete="current-password"
+                       [value]="senhaAtual()" (input)="senhaAtual.set($any($event.target).value)" />
+                <button type="button" class="olho" [attr.aria-label]="mostrarSenhas() ? 'Ocultar senhas' : 'Revelar senhas'"
+                        [attr.aria-pressed]="mostrarSenhas()" (click)="mostrarSenhas.set(!mostrarSenhas())">
+                  <span class="icone" aria-hidden="true">{{ mostrarSenhas() ? 'visibility_off' : 'visibility' }}</span>
+                </button>
+              </div>
+            </div>
+            <div class="campo">
+              <label class="legenda" for="senha-nova">Nova senha</label>
+              <div class="com-olho">
+                <input id="senha-nova" [type]="mostrarSenhas() ? 'text' : 'password'" maxlength="72" autocomplete="new-password"
+                       [value]="novaSenha()" (input)="novaSenha.set($any($event.target).value)" />
+                <button type="button" class="olho" [attr.aria-label]="mostrarSenhas() ? 'Ocultar senhas' : 'Revelar senhas'"
+                        [attr.aria-pressed]="mostrarSenhas()" (click)="mostrarSenhas.set(!mostrarSenhas())">
+                  <span class="icone" aria-hidden="true">{{ mostrarSenhas() ? 'visibility_off' : 'visibility' }}</span>
+                </button>
+              </div>
+              <app-forca-senha [senha]="novaSenha()" />
+            </div>
+            <div class="campo">
+              <label class="legenda" for="senha-confirmacao">Confirmar nova senha</label>
+              <div class="com-olho">
+                <input id="senha-confirmacao" [type]="mostrarSenhas() ? 'text' : 'password'" maxlength="72" autocomplete="new-password"
+                       [value]="confirmacaoSenha()" (input)="confirmacaoSenha.set($any($event.target).value)" />
+                <button type="button" class="olho" [attr.aria-label]="mostrarSenhas() ? 'Ocultar senhas' : 'Revelar senhas'"
+                        [attr.aria-pressed]="mostrarSenhas()" (click)="mostrarSenhas.set(!mostrarSenhas())">
+                  <span class="icone" aria-hidden="true">{{ mostrarSenhas() ? 'visibility_off' : 'visibility' }}</span>
+                </button>
+              </div>
+              @if (confirmacaoSenha() && confirmacaoSenha() !== novaSenha()) {
+                <p class="nao-confere" role="alert"><span class="icone" aria-hidden="true">warning</span> As senhas não conferem.</p>
+              }
+            </div>
+            <div class="linha">
+              <button type="button" class="btn btn-secundario" (click)="trocandoSenha.set(false)">Cancelar</button>
+              <button type="submit" class="btn btn-primario" [disabled]="!senhaValida() || salvando()">Salvar senha</button>
+            </div>
+          </form>
+        } @else {
+          <button type="button" class="acao" (click)="trocandoSenha.set(true)">
+            <span class="texto"><span class="legenda-forte">Trocar senha</span></span>
+          </button>
+        }
+      }
+    }
+    <button type="button" class="acao" (click)="sair()">
+      <span class="texto"><span class="legenda-forte">Sair</span></span>
+    </button>
+  </section>
+
+  @if (perfil.dados(); as p) {
+    <section class="card" aria-label="Excluir conta">
+      @if (excluindo()) {
+        <div class="exclusao" role="group" aria-labelledby="titulo-exclusao">
+          <p class="exclusao-titulo" id="titulo-exclusao">Excluir conta definitivamente?</p>
+          <p class="suave">Seus planos, treinos, histórico, XP e conquistas serão apagados para sempre. Não dá para desfazer.</p>
+          @if (p.temSenha) {
+            <form class="campos" (submit)="$event.preventDefault(); excluirComSenha()">
+              <label class="campo">
+                <span class="legenda">Digite sua senha para confirmar</span>
+                <input type="password" maxlength="72" autocomplete="current-password" [value]="senhaExclusao()"
+                       (input)="senhaExclusao.set($any($event.target).value)" />
+              </label>
+              <div class="linha">
+                <button type="button" class="btn btn-secundario" (click)="cancelarExclusao()">Cancelar</button>
+                <button type="submit" class="btn btn-excluir" [disabled]="!senhaExclusao() || salvando()">
+                  {{ salvando() ? 'Excluindo…' : 'Excluir minha conta' }}
+                </button>
+              </div>
+            </form>
+          } @else {
+            <p class="suave">Confirme com a sua conta do Google para continuar.</p>
+            <div class="linha">
+              <button type="button" class="btn btn-secundario" (click)="cancelarExclusao()">Cancelar</button>
+              <button type="button" class="btn btn-excluir" [disabled]="!googlePronto() || salvando()" (click)="confirmarComGoogle()">
+                {{ salvando() ? 'Excluindo…' : 'Confirmar com o Google' }}
+              </button>
+            </div>
+          }
+        </div>
+      } @else {
+        <button type="button" class="acao perigo" (click)="abrirExclusao()">
+          <span class="texto"><span class="legenda-forte">Excluir conta e apagar dados</span></span>
+        </button>
+        <p class="suave aviso-exclusao">Apaga treinos, planos, pesagens e conquistas para sempre. O app pede uma confirmação antes.</p>
+      }
+    </section>
+  }
+</div>

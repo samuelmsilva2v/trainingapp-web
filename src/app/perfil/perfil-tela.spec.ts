@@ -1,17 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
-import { Router } from '@angular/router';
-import { of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
-import { AuthApi, GamificacaoApi, PerfilApi, PesoApi } from '../core/api/api';
-import { AuthStore } from '../core/auth/auth-store';
+import { GamificacaoApi, PerfilApi, PesoApi } from '../core/api/api';
 import { Gamificacao, Perfil, Peso } from '../core/api/modelos';
 import { REDUZIR_FOTO } from './foto';
 import { PerfilTela } from './perfil-tela';
-import { GoogleNativo } from '../core/auth/google-nativo';
-import { CofreRefresh } from '../core/auth/cofre-refresh';
-import { lerTema } from '../core/tema';
-import { TreinoStore } from '../core/dominio/treino-store';
 
 const gamificacao: Gamificacao = {
   xpTotal: 182, nivel: 1, titulo: 'Iniciante', xpInicioNivel: 0, xpProximoNivel: 283, streakAtual: 2, melhorStreak: 2,
@@ -29,22 +23,15 @@ const gamificacao: Gamificacao = {
 };
 
 describe('PerfilTela', () => {
-  const excluirConta = vi.fn(() => of(undefined));
   const atualizar = vi.fn((p: Partial<Perfil>) => of({ nome: 'Samuel', email: 'samuel@teste.com', temSenha: false, lembretePesoDias: null, ...p }));
 
-  const google = { idToken: vi.fn(async () => 'id-token-novo' as string | null) };
-
-  function abrir(perfil: Partial<Perfil> = {}, config = { googleClientId: '' }, pesos: Peso[] = [], noApp = false) {
+  function abrir(perfil: Partial<Perfil> = {}, pesos: Peso[] = []) {
     atualizar.mockClear();
     TestBed.configureTestingModule({
       providers: [
-        { provide: GoogleNativo, useValue: google },
-        { provide: CofreRefresh, useValue: { noApp, valor: null } },
         { provide: PerfilApi, useValue: { obter: () => of({ nome: 'Samuel', email: 'samuel@teste.com', temSenha: false, ...perfil }), atualizar } },
         { provide: PesoApi, useValue: { listar: () => of(pesos) } },
         { provide: GamificacaoApi, useValue: { resumo: () => of(gamificacao) } },
-        { provide: AuthApi, useValue: { config: () => of(config) } },
-        { provide: AuthStore, useValue: { excluirConta, sair: () => of(undefined) } },
       ],
     });
     const fixture = TestBed.createComponent(PerfilTela);
@@ -117,16 +104,6 @@ describe('PerfilTela', () => {
     }
   });
 
-  it('o card da conta (com o Sair) fica por último, logo depois das conquistas, sem "sair de todos"', () => {
-    const { tela } = abrir();
-    const cards = [...tela.querySelectorAll('.card')];
-
-    expect(cards.at(-1)!.getAttribute('aria-label')).toBe('Conta');
-    expect(cards.at(-2)!.classList.contains('conquistas-card')).toBe(true);
-    expect([...cards.at(-1)!.querySelectorAll('button')].map(b => b.textContent!.trim())).toEqual(['Excluir conta e apagar dados', 'Sair']);
-    expect(tela.textContent).not.toContain('todos os aparelhos');
-  });
-
   it('conquistas ficam recolhidas e abrem no clique, uma linha por família', () => {
     const { fixture, tela } = abrir();
     // A oculta não feita (Madrugador) não aparece; a feita (Coruja) conta à parte, sem mudar o total.
@@ -171,83 +148,6 @@ describe('PerfilTela', () => {
     expect(faixas[0].classList).toContain('ganha');
   });
 
-  it('Excluir conta e apagar dados fica logo acima do Sair, depois de Trocar senha', () => {
-    const { tela } = abrir({ temSenha: true });
-    const botoes = [...tela.querySelectorAll('[aria-label="Conta"] button')].map(b => b.textContent!.trim());
-
-    expect(botoes).toEqual(['Trocar senha', 'Excluir conta e apagar dados', 'Sair']);
-  });
-
-  it('Reportar bug ou sugestão fica no card Ajuda, acima do Conta, e abre /feedback', () => {
-    const { tela } = abrir({ temSenha: true, feedbackAtivo: true });
-    const cards = [...tela.querySelectorAll('section.card')].map(c => c.getAttribute('aria-label'));
-    expect(cards.slice(-2)).toEqual(['Ajuda', 'Conta']);
-
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    tela.querySelector<HTMLButtonElement>('[aria-label="Ajuda"] button')!.click();
-    expect(navigate).toHaveBeenCalledWith(['/feedback'], { state: { tela: null } });
-  });
-
-  it('sem o feedback ativo, o card Ajuda some', () => {
-    const { tela } = abrir({ temSenha: true });
-    expect(tela.querySelector('[aria-label="Ajuda"]')).toBeNull();
-  });
-
-  it('excluir com senha: pede confirmação com aviso, só habilita com a senha e manda a senha à API', () => {
-    excluirConta.mockClear();
-    const { fixture, tela } = abrir({ temSenha: true });
-    tela.querySelector<HTMLButtonElement>('.acao.perigo')!.click();
-    fixture.detectChanges();
-
-    expect(tela.querySelector('.exclusao')!.textContent).toContain('Não dá para desfazer');
-    expect(tela.querySelector('.acao.perigo')).toBeNull(); // a confirmação ocupa o lugar do botão
-    const confirmar = tela.querySelector<HTMLButtonElement>('.btn-excluir')!;
-    expect(confirmar.disabled).toBe(true);
-
-    const campo = tela.querySelector<HTMLInputElement>('.exclusao input')!;
-    campo.value = 'minha-senha';
-    campo.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-    expect(confirmar.disabled).toBe(false);
-    tela.querySelector('.exclusao form')!.dispatchEvent(new Event('submit'));
-
-    expect(excluirConta).toHaveBeenCalledWith({ senha: 'minha-senha' });
-  });
-
-  it('cancelar a exclusão fecha a confirmação sem apagar nada', () => {
-    excluirConta.mockClear();
-    const { fixture, tela } = abrir({ temSenha: true });
-    tela.querySelector<HTMLButtonElement>('.acao.perigo')!.click();
-    fixture.detectChanges();
-
-    [...tela.querySelectorAll<HTMLButtonElement>('.exclusao button')].find(b => b.textContent!.includes('Cancelar'))!.click();
-    fixture.detectChanges();
-
-    expect(tela.querySelector('.exclusao')).toBeNull();
-    expect(tela.querySelector('.acao.perigo')).not.toBeNull();
-    expect(excluirConta).not.toHaveBeenCalled();
-  });
-
-  it('conta só do Google: no app confirma com um login novo pelo Credential Manager e manda o ID token', async () => {
-    excluirConta.mockClear();
-    const { fixture, tela } = abrir({ temSenha: false }, { googleClientId: 'cliente.apps.googleusercontent.com' }, [], true);
-    tela.querySelector<HTMLButtonElement>('.acao.perigo')!.click();
-    fixture.detectChanges();
-    expect(tela.querySelector('.exclusao input')).toBeNull(); // sem senha para digitar
-    const confirmar = tela.querySelector<HTMLButtonElement>('.btn-excluir')!;
-    expect(confirmar.disabled).toBe(false);
-
-    confirmar.click();
-    await vi.waitFor(() => expect(excluirConta).toHaveBeenCalledWith({ idToken: 'id-token-novo' }));
-    expect(google.idToken).toHaveBeenCalledWith('cliente.apps.googleusercontent.com');
-  });
-
-  it('conta só do Google no navegador (ng serve): sem Credential Manager, não dá para confirmar', () => {
-    const { fixture, tela } = abrir({ temSenha: false }, { googleClientId: 'cliente.apps.googleusercontent.com' });
-    tela.querySelector<HTMLButtonElement>('.acao.perigo')!.click();
-    fixture.detectChanges();
-    expect(tela.querySelector<HTMLButtonElement>('.btn-excluir')!.disabled).toBe(true);
-  });
 });
 
 describe('PerfilTela: peso', () => {
@@ -260,8 +160,6 @@ describe('PerfilTela: peso', () => {
         { provide: PerfilApi, useValue: { obter: () => of({ nome: 'Samuel', email: 's@t.com', temSenha: true, lembretePesoDias: null, ...perfil }), atualizar } },
         { provide: PesoApi, useValue: { listar: () => of(pesos) } },
         { provide: GamificacaoApi, useValue: { resumo: () => of(gamificacao) } },
-        { provide: AuthApi, useValue: { config: () => of({ googleClientId: '' }) } },
-        { provide: AuthStore, useValue: { excluirConta: () => of(undefined), sair: () => of(undefined) } },
       ],
     });
     const fixture = TestBed.createComponent(PerfilTela);
@@ -275,56 +173,17 @@ describe('PerfilTela: peso', () => {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   };
 
-  const preferencias = (tela: HTMLElement) => tela.querySelector('[aria-label="Preferências"]')!;
-  const interruptorPeso = (tela: HTMLElement) =>
-    [...preferencias(tela).querySelectorAll<HTMLLabelElement>('.alternar')].find(l => l.textContent!.includes('Lembrete de pesagem'))!
-      .querySelector<HTMLInputElement>('input')!;
-
-  it('Dados pessoais tem o nome e o peso; Preferências tem o tema e as notificações', () => {
-    const { tela } = abrir({}, []);
-    const dados = tela.querySelector('[aria-label="Dados pessoais"]')!;
-
-    expect(dados.querySelector('input[autocomplete="name"]')).not.toBeNull();
-    expect(dados.querySelector('[aria-labelledby="titulo-peso"]')!.textContent).toContain('Nenhuma pesagem ainda');
-    expect(dados.textContent).not.toContain('Lembrete');
-    expect(preferencias(tela).textContent).toContain('Tema do aplicativo');
-    expect(preferencias(tela).textContent).toContain('Notificações');
-    expect(preferencias(tela).querySelector('input[autocomplete="name"]')).toBeNull();
-  });
-
-  it('o tema tem os botões Escuro e Claro, que gravam na conta', () => {
-    localStorage.clear();
-    const escolherTema = vi.fn(() => of(undefined));
-    TestBed.overrideProvider(PerfilApi, { useValue: { obter: () => of({ nome: 'Samuel', email: 's@t.com', temSenha: true, lembretePesoDias: null }), atualizar, escolherTema } });
-    const { fixture, tela } = abrir({}, []);
-    const botoes = [...preferencias(tela).querySelectorAll<HTMLButtonElement>('.temas .opcao')];
-    expect(botoes.map(b => b.textContent!.trim())).toEqual(['dark_mode Escuro', 'light_mode Claro']);
-    expect(botoes[0].getAttribute('aria-pressed')).toBe('true');
-
-    botoes[1].click();
-    fixture.detectChanges();
-    expect(lerTema()).toBe('claro');
-    expect(escolherTema).toHaveBeenCalledWith('claro');
-    expect(botoes[1].getAttribute('aria-pressed')).toBe('true');
-  });
-
-  it('lembrete de pesagem desligado não mostra a frequência; ligar salva com 7 dias', () => {
-    const { fixture, tela } = abrir({}, []);
-    expect(interruptorPeso(tela).checked).toBe(false);
-    expect(preferencias(tela).querySelector('.frequencias')).toBeNull();
-
-    interruptorPeso(tela).click();
-    fixture.detectChanges();
-
-    expect(atualizar).toHaveBeenCalledWith({ nome: 'Samuel', lembretePesoDias: 7 });
-    expect(preferencias(tela).querySelector('.frequencias [aria-pressed="true"]')!.textContent!.trim()).toBe('7 dias');
-  });
-
-  it('desligar o lembrete de pesagem salva null', () => {
-    const { tela } = abrir({ lembretePesoDias: 15 }, []);
-    interruptorPeso(tela).click();
-
-    expect(atualizar).toHaveBeenCalledWith({ nome: 'Samuel', lembretePesoDias: null });
+  it('ordem dos cards: usuário, desafios, dados pessoais e conquistas; sem conta nem preferências', () => {
+    const g = gamificacao as { desafios?: unknown };
+    g.desafios = [{ codigo: 'X', nome: 'X', dificuldade: 1, progresso: 0, meta: 1, xp: 20, cumprido: false }];
+    try {
+      const { tela } = abrir({}, []);
+      expect([...tela.querySelectorAll('section.card')].map(c => c.getAttribute('aria-label')))
+        .toEqual(['Seus dados', 'Desafios da semana', 'Dados pessoais', 'Conquistas']);
+      expect(tela.querySelector('[aria-label="Dados pessoais"] [aria-labelledby="titulo-peso"]')!.textContent).toContain('Nenhuma pesagem ainda');
+    } finally {
+      delete g.desafios;
+    }
   });
 
   it('mostra o último peso, a variação e o gráfico', () => {
@@ -389,15 +248,6 @@ describe('PerfilTela: peso', () => {
     expect(atualizar).toHaveBeenCalledWith({ nome: 'Sam', lembretePesoDias: 15 });
   });
 
-  it('escolher a frequência do lembrete salva na hora', () => {
-    const { fixture, tela } = abrir({ lembretePesoDias: 7 }, []);
-    const opcoes = [...preferencias(tela).querySelectorAll<HTMLButtonElement>('.frequencias button')];
-    opcoes.find(b => b.textContent!.trim() === '15 dias')!.click();
-    fixture.detectChanges();
-
-    expect(atualizar).toHaveBeenCalledWith({ nome: 'Samuel', lembretePesoDias: 15 });
-    expect(opcoes.find(b => b.getAttribute('aria-pressed') === 'true')!.textContent!.trim()).toBe('15 dias');
-  });
 });
 
 describe('PerfilTela: foto do perfil', () => {
@@ -425,8 +275,6 @@ describe('PerfilTela: foto do perfil', () => {
         { provide: PerfilApi, useValue: api },
         { provide: PesoApi, useValue: { listar: () => of([]) } },
         { provide: GamificacaoApi, useValue: { resumo: () => of(gamificacao) } },
-        { provide: AuthApi, useValue: { config: () => of({ googleClientId: '' }) } },
-        { provide: AuthStore, useValue: { excluirConta: vi.fn(), sair: () => of(undefined) } },
         { provide: MatDialog, useValue: { open } },
         { provide: REDUZIR_FOTO, useValue: reduzirFoto },
       ],
@@ -496,43 +344,38 @@ describe('PerfilTela: foto do perfil', () => {
   });
 });
 
-describe('PerfilTela: Sair', () => {
-  function abrir(naoEnviado: boolean, resposta?: boolean) {
-    const sair = vi.fn(() => of(undefined));
-    const open = vi.fn(() => ({ afterClosed: () => of(resposta) }));
+describe('PerfilTela: gênero', () => {
+  function abrir(perfil: Partial<Perfil>, informarGenero: (g: string) => Observable<Perfil>) {
+    const base = { nome: 'Ana', email: 'a@t.com', temSenha: true, lembretePesoDias: null };
+    const informar = vi.fn(informarGenero);
     TestBed.configureTestingModule({
       providers: [
-        { provide: PerfilApi, useValue: { obter: () => of({ nome: 'Samuel', email: 'samuel@teste.com', temSenha: true }) } },
+        { provide: PerfilApi, useValue: { obter: () => of({ ...base, ...perfil }), informarGenero: informar } },
         { provide: PesoApi, useValue: { listar: () => of([]) } },
         { provide: GamificacaoApi, useValue: { resumo: () => of(gamificacao) } },
-        { provide: AuthApi, useValue: { config: () => of({ googleClientId: '' }) } },
-        { provide: AuthStore, useValue: { excluirConta: vi.fn(), sair } },
-        { provide: MatDialog, useValue: { open } },
-        { provide: TreinoStore, useValue: { temTreinoNaoEnviado: () => naoEnviado } },
       ],
     });
     const fixture = TestBed.createComponent(PerfilTela);
     fixture.detectChanges();
-    const botao = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find(b => b.textContent!.trim() === 'Sair')!;
-    botao.click();
-    return { sair, open };
+    const opcoes = () => [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.generos .opcao')];
+    const marcado = () => opcoes().filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.textContent!.trim());
+    return { fixture, informar, opcoes, marcado };
   }
 
-  afterEach(() => TestBed.resetTestingModule());
-
-  it('sem treino pendente sai direto', () => {
-    const { sair, open } = abrir(false);
-    expect(open).not.toHaveBeenCalled();
-    expect(sair).toHaveBeenCalledTimes(1);
+  it('sem resposta nada vem marcado; tocar grava na conta', () => {
+    const { fixture, informar, opcoes, marcado } = abrir({ genero: null }, g => of({ nome: 'Ana', email: 'a@t.com', temSenha: true, lembretePesoDias: null, genero: g } as Perfil));
+    expect(opcoes().map(b => b.textContent!.trim())).toEqual(['Masculino', 'Feminino', 'Outro']);
+    expect(marcado()).toEqual([]);
+    opcoes()[1].click();
+    fixture.detectChanges();
+    expect(informar).toHaveBeenCalledWith('FEMININO');
+    expect(marcado()).toEqual(['Feminino']);
   });
 
-  it('com treino não enviado pergunta antes e só sai se confirmar', () => {
-    let { sair, open } = abrir(true, false);
-    expect(open).toHaveBeenCalledTimes(1);
-    expect(sair).not.toHaveBeenCalled();
-    TestBed.resetTestingModule();
-
-    ({ sair } = abrir(true, true));
-    expect(sair).toHaveBeenCalledTimes(1);
+  it('se a API recusar, volta ao anterior', () => {
+    const { fixture, opcoes, marcado } = abrir({ genero: 'OUTRO' }, () => throwError(() => new Error()));
+    opcoes()[0].click();
+    fixture.detectChanges();
+    expect(marcado()).toEqual(['Outro']);
   });
 });

@@ -2,9 +2,89 @@
   <button type="button" class="btn-icone" aria-label="Voltar" (click)="voltar()">
     <span class="icone" aria-hidden="true">arrow_back</span>
   </button>
-  <h1 class="titulo-sm">Configurações de treino</h1>
+  <h1 class="titulo-sm">Configurações</h1>
 </header>
 
 <div class="pagina">
-  <app-opcoes-treino [comLembrete]="true" />
+  <section class="card" aria-label="Aparência">
+    <header class="card-topo">
+      <h2 class="titulo"><span class="icone" aria-hidden="true">tune</span> Aparência</h2>
+    </header>
+    <div class="campo">
+      <span class="legenda" id="rotulo-tema">Tema do aplicativo</span>
+      <div class="tema temas" role="group" aria-labelledby="rotulo-tema">
+        @for (t of temas; track t.valor) {
+          <button type="button" class="opcao" [class.sel]="tema() === t.valor" [attr.aria-pressed]="tema() === t.valor"
+                  (click)="escolherTema(t.valor)">
+            <span class="icone" aria-hidden="true">{{ t.icone }}</span> {{ t.rotulo }}
+          </button>
+        }
+      </div>
+    </div>
+  </section>
+
+  <app-opcoes-treino [comLembrete]="true">
+    @if (temPerfil()) {
+      <div class="bloco">
+        <label class="alternar">
+          <input type="checkbox" role="switch" [checked]="lembretePeso() !== null"
+                 (change)="mudarLembretePeso(lembretePeso() === null ? 7 : null)" />
+          <span class="trilho" aria-hidden="true"></span>
+          <span class="legenda">Lembrete de pesagem</span>
+        </label>
+        @if (lembretePeso() !== null) {
+          <div class="tema frequencias" role="group" aria-label="Frequência do lembrete de pesagem">
+            @for (dias of frequenciasPeso; track dias) {
+              <button type="button" class="opcao" [class.sel]="lembretePeso() === dias" [attr.aria-pressed]="lembretePeso() === dias"
+                      (click)="mudarLembretePeso(dias)">{{ dias }} dias</button>
+            }
+          </div>
+        }
+      </div>
+    }
+  </app-opcoes-treino>
+
+  <section class="card" aria-label="Conta">
+    <a class="acao" routerLink="/configuracoes/conta">
+      <span class="caixa"><span class="icone" aria-hidden="true">lock</span></span>
+      <span class="texto">
+        <span class="legenda-forte">Conta</span>
+        <span class="suave">E-mail, senha, sair e excluir</span>
+      </span>
+      <span class="icone" aria-hidden="true">chevron_right</span>
+    </a>
+  </section>
+
+  <section class="card ajuda" aria-label="Ajuda e sobre">
+    <header class="card-topo">
+      <h2 class="titulo"><span class="icone" aria-hidden="true">info</span> Ajuda e sobre</h2>
+    </header>
+    <button type="button" class="acao" (click)="reverTutorial()">
+      <span class="caixa"><span class="icone" aria-hidden="true">info</span></span>
+      <span class="texto">
+        <span class="legenda-forte">Rever tutorial</span>
+        <span class="suave">Mostra de novo as dicas de cada tela</span>
+      </span>
+      <span class="icone" aria-hidden="true">chevron_right</span>
+    </button>
+    @if (feedbackAtivo()) {
+      <button type="button" class="acao" (click)="abrirFeedback()">
+        <span class="caixa"><span class="icone" aria-hidden="true">chat</span></span>
+        <span class="texto">
+          <span class="legenda-forte">Reportar bug ou sugestão</span>
+          <span class="suave">Vai direto para quem faz o app</span>
+        </span>
+        <span class="icone" aria-hidden="true">chevron_right</span>
+      </button>
+    }
+    @if (versaoApp(); as versao) {
+      <button type="button" class="acao" (click)="buscarAtualizacao()">
+        <span class="caixa"><span class="icone" aria-hidden="true">sync</span></span>
+        <span class="texto">
+          <span class="legenda-forte">Buscar atualizações</span>
+          <span class="suave">Versão {{ versao }} instalada</span>
+        </span>
+      </button>
+    }
+  </section>
 </div>

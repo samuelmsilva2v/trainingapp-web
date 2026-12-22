@@ -5,7 +5,7 @@ import { environment } from '../../../environments/environment';
 import { CofreRefresh } from '../auth/cofre-refresh';
 import { Maestria } from '../dominio/maestria';
 import {
-  Acesso, Anterior, Exercicio, ExercicioRequest, FeedbackRequest, Gamificacao, GrupoMuscular, Hoje, ModeloCorpo, Perfil, PerfilRequest, Peso, Plano, PlanoCompartilhado, PlanoRequest, PlanoResumo,
+  Acesso, Anterior, Exercicio, ExercicioRequest, FeedbackRequest, Gamificacao, Genero, GrupoMuscular, Hoje, Perfil, PerfilRequest, Peso, Plano, PlanoCompartilhado, PlanoRequest, PlanoResumo,
   SessaoLocal, SessaoResumo,
 } from './modelos';
 
@@ -151,9 +151,9 @@ export class PerfilApi {
     return this.http.delete<Perfil>(`${API_URL}/perfil/foto`);
   }
 
-  /** Desenho do mapa do corpo; acompanha a conta, como o tema. */
-  escolherModeloCorpo(modeloCorpo: ModeloCorpo): Observable<Perfil> {
-    return this.http.put<Perfil>(`${API_URL}/perfil/modelo-corpo`, { modeloCorpo });
+  /** Muda a saudação e, junto, o desenho do mapa do corpo. */
+  informarGenero(genero: Genero): Observable<Perfil> {
+    return this.http.put<Perfil>(`${API_URL}/perfil/genero`, { genero });
   }
 
   /** O tema acompanha a conta. */

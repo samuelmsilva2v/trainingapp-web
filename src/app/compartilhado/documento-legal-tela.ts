@@ -59,7 +59,7 @@ export function abrirDocumento(dialogo: MatDialog, tipo: TipoDocumento): void {
         <p>Seus planos, treinos e registros são seus. Ao gerar um link de compartilhamento, você autoriza quem abrir o link (com uma conta no app) a ver e salvar uma cópia do plano. O catálogo de exercícios e as fotos vêm do projeto free-exercise-db, de domínio público.</p>
 
         <h2>6. Encerramento</h2>
-        <p>Você pode excluir a conta quando quiser, em Perfil &gt; Excluir conta e apagar dados. Isso apaga seus dados, como descrito na Política de Privacidade.</p>
+        <p>Você pode excluir a conta quando quiser, em Configurações &gt; Conta &gt; Excluir conta e apagar dados. Isso apaga seus dados, como descrito na Política de Privacidade.</p>
 
         <h2>7. Limites de responsabilidade</h2>
         <p>O app é oferecido como está. Dentro do que a lei permite, não respondemos por lesões, por perda de dados causada por falhas fora do nosso controle nem por decisões tomadas com base no que o app mostra.</p>
@@ -76,6 +76,7 @@ export function abrirDocumento(dialogo: MatDialog, tipo: TipoDocumento): void {
         <ul>
           <li><strong>Conta:</strong> nome de exibição, e-mail, a senha (só como hash, nunca o texto) e, se você entrar com o Google, o identificador da sua conta Google.</li>
           <li><strong>Foto do perfil:</strong> a da sua conta Google ou a que você enviar. Sem foto, o app mostra suas iniciais.</li>
+          <li><strong>Gênero:</strong> só se você informar (masculino, feminino ou outro). Serve para a saudação e para o desenho do corpo.</li>
           <li><strong>Treinos:</strong> planos, exercícios próprios, sessões com séries, repetições, cargas e horários.</li>
           <li><strong>Peso corporal:</strong> as pesagens que você registrar.</li>
           <li><strong>Gamificação:</strong> XP, nível, conquistas, desafios e sequência de dias.</li>
@@ -101,10 +102,10 @@ export function abrirDocumento(dialogo: MatDialog, tipo: TipoDocumento): void {
         <p>Quando você gera um link, uma cópia do plano (sem as cargas alvo) e o seu primeiro nome ficam visíveis para quem abrir o link com uma conta no app. O link não expira; excluir a conta apaga os links.</p>
 
         <h2>7. Por quanto tempo</h2>
-        <p>Enquanto a conta existir. Ao excluir a conta (Perfil &gt; Excluir conta e apagar dados), tudo é apagado na hora, inclusive XP e conquistas. Cópias de segurança diárias do banco são guardadas por até 7 dias e podem conter seus dados até serem substituídas.</p>
+        <p>Enquanto a conta existir. Ao excluir a conta (Configurações &gt; Conta &gt; Excluir conta e apagar dados), tudo é apagado na hora, inclusive XP e conquistas. Cópias de segurança diárias do banco são guardadas por até 7 dias e podem conter seus dados até serem substituídas.</p>
 
         <h2>8. Seus direitos</h2>
-        <p>Você pode pedir acesso aos seus dados, correção, exclusão e informações sobre como são tratados. O nome você muda no Perfil e a conta você exclui sozinho; os demais pedidos, pelo e-mail <a href="mailto:{{ email }}">{{ email }}</a>.</p>
+        <p>Você pode pedir acesso aos seus dados, correção, exclusão e informações sobre como são tratados. O nome e o gênero você muda no Perfil e a conta você exclui sozinho; os demais pedidos, pelo e-mail <a href="mailto:{{ email }}">{{ email }}</a>.</p>
 
         <h2>9. Segurança</h2>
         <p>A conexão é sempre por HTTPS, a senha fica só como hash e a sessão usa chaves que você pode revogar saindo do app.</p>

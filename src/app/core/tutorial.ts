@@ -26,7 +26,7 @@ export const TUTORIAIS: Tutorial[] = [
     gatilho: 'hoje-acao',
     passos: [
       {
-        titulo: 'Bem-vindo ao TrainingApp',
+        titulo: 'Conheça o TrainingApp',
         texto: 'Monte seus planos, registre cada série e ganhe XP a cada treino. Vamos dar uma volta rápida pelo app.',
       },
       {
@@ -42,7 +42,7 @@ export const TUTORIAIS: Tutorial[] = [
       {
         alvo: 'abas',
         titulo: 'Navegação',
-        texto: 'Planos para montar e trocar de plano, Histórico para ver seus treinos e o mapa do corpo, Perfil para conquistas e ajustes.',
+        texto: 'Planos para montar e trocar de plano, Histórico para ver seus treinos e o mapa do corpo, Perfil para seu progresso, desafios e conquistas.',
       },
     ],
   },
@@ -222,10 +222,18 @@ export const TUTORIAIS: Tutorial[] = [
         titulo: 'Conquistas',
         texto: 'Desbloqueie treinando: cada conquista credita XP uma vez.',
       },
+    ],
+  },
+  {
+    // Separado do Perfil para aparecer também a quem já viu o dele.
+    id: 'configuracoes',
+    rota: /^\/perfil/,
+    gatilho: 'perfil-config',
+    passos: [
       {
-        alvo: 'perfil-tutorial',
-        titulo: 'Rever o tutorial',
-        texto: 'Quer ver estas dicas de novo? É só tocar aqui.',
+        alvo: 'perfil-config',
+        titulo: 'Configurações',
+        texto: 'Tema, notificações, conta e tutorial agora ficam aqui.',
       },
     ],
   },
@@ -254,7 +262,7 @@ export function marcarVisto(id: string): void {
   guardar(chave(), JSON.stringify([...tutoriaisVistos(), id]));
 }
 
-/** "Rever tutorial" no Perfil: as dicas voltam na próxima visita a cada tela. */
+/** "Rever tutorial" nas Configurações: as dicas voltam na próxima visita a cada tela. */
 export function reverTutoriais(): void {
   guardar(chave(), JSON.stringify([]));
 }

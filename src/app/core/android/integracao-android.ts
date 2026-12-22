@@ -21,6 +21,8 @@ import { AuthStore } from '../auth/auth-store';
 const SAIDAS = ['/hoje', '/entrar'];
 /** As outras abas da barra de baixo: o voltar leva à tela Hoje, como nos apps Android. */
 const ABAS = ['/planos', '/historico', '/perfil'];
+/** Telas abertas a partir de outra: o voltar sobe um nível, como a seta do topo. */
+const ACIMA: Record<string, string> = { '/configuracoes': '/perfil', '/configuracoes/conta': '/configuracoes', '/feedback': '/configuracoes' };
 
 /** Integração com o Android que não é de uma tela só. Liga apenas no app (Capacitor). */
 @Injectable({ providedIn: 'root' })
@@ -125,6 +127,8 @@ export class IntegracaoAndroid {
       this.fecharApp();
     } else if (ABAS.includes(url) || !podeVoltar) {
       void this.router.navigateByUrl('/hoje');
+    } else if (ACIMA[url]) {
+      void this.router.navigateByUrl(ACIMA[url]);
     } else {
       history.back();
     }
@@ -153,7 +157,7 @@ const DESCANSO = 1;
 const CANAL_DESCANSO = 'descanso';
 const CHAVE_AVISO_DESCANSO = 'trainingapp.avisoDescanso';
 
-/** Preferência do aparelho (Perfil > Notificações): desligada, o fim do descanso fica só no cronômetro e na vibração da tela. */
+/** Preferência do aparelho (Configurações > Notificações): desligada, o fim do descanso fica só no cronômetro e na vibração da tela. */
 export function avisoDescansoLigado(): boolean {
   return lerArmazenado(CHAVE_AVISO_DESCANSO) !== 'desligado';
 }

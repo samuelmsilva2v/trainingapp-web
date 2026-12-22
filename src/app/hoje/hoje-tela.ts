@@ -2,12 +2,14 @@ import { Component, OnInit, computed, effect, inject, signal, untracked } from '
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
-import { MaestriaApi, PerfilApi, PesoApi, PlanosApi, SessoesApi, mensagemErro } from '../core/api/api';
+import { MaestriaApi, PesoApi, PlanosApi, SessoesApi, mensagemErro } from '../core/api/api';
 import { EscolherDiaDialogo, DadosEscolherDia } from './escolher-dia-dialogo';
 import { Maestria, maisEsquecido, textoCartao } from '../core/dominio/maestria';
 import { MapaCorpo } from '../compartilhado/mapa-corpo';
-import { Hoje, ModeloCorpo, Peso, SessaoResumo } from '../core/api/modelos';
+import { Hoje, Peso, SessaoResumo } from '../core/api/modelos';
 import { GamificacaoStore } from '../core/dominio/gamificacao-store';
+import { PerfilStore } from '../core/dominio/perfil-store';
+import { saudacao } from './saudacao';
 import { atualizarContextoLembrete } from '../core/android/lembrete';
 import { diasEntre, hojeIso, pesagemPendente } from '../core/dominio/peso';
 import { TreinoStore } from '../core/dominio/treino-store';
@@ -64,7 +66,7 @@ interface CartaoTreino {
 export class HojeTela implements OnInit {
   private readonly api = inject(SessoesApi);
   private readonly planosApi = inject(PlanosApi);
-  private readonly perfilApi = inject(PerfilApi);
+  private readonly perfil = inject(PerfilStore);
   private readonly pesoApi = inject(PesoApi);
   private readonly maestriaApi = inject(MaestriaApi);
   private readonly dialogo = inject(MatDialog);
@@ -87,7 +89,10 @@ export class HojeTela implements OnInit {
   private readonly roteador = inject(Router);
   private readonly aviso = inject(MatSnackBar);
 
-  protected readonly nome = signal<string | null>(null);
+  /** O perfil chegou ou falhou: a saudação já pode aparecer (sem nome, se falhou). */
+  protected readonly perfilRespondeu = signal(this.perfil.dados() !== null);
+  protected readonly nome = computed(() => this.perfil.dados()?.nome.trim().split(/\s+/)[0] || null);
+  protected readonly frase = computed(() => saudacao(this.perfil.dados()?.genero, this.gamificacao.dados()?.treinos));
   protected readonly hoje = signal<Hoje | null>(null);
   protected readonly ultimo = signal<SessaoResumo | null>(null);
   protected readonly formatarKg = formatarKg;
@@ -132,7 +137,7 @@ export class HojeTela implements OnInit {
   });
   /** Card do corpo: some sem histórico ou se a busca falhar. */
   protected readonly maestria = signal<Maestria | null>(null);
-  protected readonly modeloCorpo = signal<ModeloCorpo>('MASCULINO');
+  protected readonly modeloCorpo = computed(() => this.perfil.dados()?.modeloCorpo ?? 'MASCULINO');
   protected readonly esquecido = computed(() => maisEsquecido(this.maestria()?.grupos ?? []));
   protected readonly textoCartao = textoCartao;
   protected readonly formatarDataRelativa = formatarDataRelativa;
@@ -140,7 +145,7 @@ export class HojeTela implements OnInit {
 
   // Lembrete de pesagem: as pesagens só são buscadas com o lembrete ligado no perfil.
   private readonly pesos = signal<Peso[] | null>(null);
-  private readonly lembretePesoDias = signal<number | null>(null);
+  private readonly lembretePesoDias = computed(() => this.perfil.dados()?.lembretePesoDias ?? null);
   private readonly pesagemAdiadaEm = signal(lerAdiamento());
   protected readonly lembrarPesagem = computed(() => {
     const pesos = this.pesos();
@@ -193,15 +198,13 @@ export class HojeTela implements OnInit {
   private perfilCarregado = false;
 
   private carregarPerfil(): void {
-    this.perfilApi.obter().subscribe({
+    this.perfil.carregar().subscribe({
       next: perfil => {
         this.perfilCarregado = true;
-        this.nome.set(perfil.nome.trim().split(/\s+/)[0] || null);
-        this.lembretePesoDias.set(perfil.lembretePesoDias);
-        this.modeloCorpo.set(perfil.modeloCorpo ?? 'MASCULINO');
+        this.perfilRespondeu.set(true);
         if (perfil.lembretePesoDias) this.pesoApi.listar().subscribe({ next: pesos => this.pesos.set(pesos), error: () => {} });
       },
-      error: () => undefined,
+      error: () => this.perfilRespondeu.set(true),
     });
   }
 

@@ -34,6 +34,10 @@ export const routes: Routes = [
         loadComponent: () => import('./configuracoes/configuracoes-tela').then(m => m.ConfiguracoesTela),
       },
       {
+        path: 'configuracoes/conta',
+        loadComponent: () => import('./configuracoes/conta/conta-tela').then(m => m.ContaTela),
+      },
+      {
         path: 'compartilhado/:token',
         loadComponent: () => import('./planos/compartilhado/plano-compartilhado-tela').then(m => m.PlanoCompartilhadoTela),
       },

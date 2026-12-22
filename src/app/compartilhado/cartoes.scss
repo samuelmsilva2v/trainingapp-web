@@ -1,0 +1,70 @@
+/* Cards, campos e linhas de ação do Perfil, das Configurações e da Conta. */
+/* Cards do Stitch: surface-container, cantos de 12px e sombra suave. */
+.card {
+  position: relative;
+  overflow: hidden;
+  padding: 16px;
+  border-radius: var(--r-md);
+  background: var(--c-sup-2);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--c-sombra) 30%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.card-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.titulo { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 16px/24px var(--fonte-corpo); .icone { color: var(--c-destaque); font-size: 20px; } .icone.laranja { color: var(--c-secundaria); } }
+.texto { display: flex; flex-direction: column; min-width: 0; }
+.caixa { flex-shrink: 0; width: 36px; height: 36px; border-radius: var(--r-sm); background: var(--c-sup-3); display: flex; align-items: center; justify-content: center; .icone { font-size: 20px; } }
+
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.legenda { font: 600 12px/16px var(--fonte-corpo); color: var(--c-texto-2); }
+.legenda-forte { font: 700 14px/20px var(--fonte-corpo); }
+.entrada { position: relative; display: flex; align-items: center; .icone { position: absolute; right: 12px; color: var(--c-texto-2); font-size: 20px; pointer-events: none; } }
+input {
+  width: 100%;
+  height: 48px;
+  padding: 0 40px 0 14px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--c-sup-3);
+  color: var(--c-texto);
+  font: 400 16px/24px var(--fonte-corpo);
+  &:focus { outline: 2px solid var(--c-destaque); background: var(--c-sup-4); }
+}
+
+.tema { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--r-sm); background: var(--c-sup-3); }
+.opcao {
+  height: 40px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--c-texto-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 700 14px/20px var(--fonte-corpo);
+  .icone { font-size: 18px; }
+  &.sel { background: var(--c-primaria); color: var(--c-sobre-primaria); }
+  &:disabled { opacity: 0.5; cursor: default; }
+}
+.campos { display: flex; flex-direction: column; gap: 12px; }
+
+.acao {
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--c-sup-3);
+  color: var(--c-texto);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  text-decoration: none;
+  .texto { flex: 1; }
+  .caixa { width: 32px; height: 32px; background: var(--c-sup-2); }
+  .suave { font-size: 11px; line-height: 14px; }
+  &:disabled { cursor: default; }
+}

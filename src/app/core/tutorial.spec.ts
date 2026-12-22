@@ -15,6 +15,12 @@ describe('tutorialPendente', () => {
     expect(tutorialPendente('/historico?visao=corpo', new Set(), na('historico-visoes'))?.id).toBe('historico');
   });
 
+  it('a dica da engrenagem aparece também a quem já viu o tutorial do Perfil', () => {
+    const perfil = na('perfil-usuario', 'perfil-config');
+    expect(tutorialPendente('/perfil', new Set(), perfil)?.id).toBe('perfil');
+    expect(tutorialPendente('/perfil', new Set(['perfil']), perfil)?.id).toBe('configuracoes');
+  });
+
   it('separa a lista de planos do editor e mostra o do exercício depois', () => {
     expect(tutorialPendente('/planos', new Set(), na('planos-cartao', 'editor-nome'))?.id).toBe('planos');
     const editor = na('editor-nome', 'editor-exercicio');

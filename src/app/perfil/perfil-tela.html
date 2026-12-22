@@ -22,10 +22,10 @@
       <div class="topo-usuario">
         <div class="avatar">
           <span class="circulo">
-            @if (fotoUrl() && !fotoQuebrada()) {
-              <img [src]="fotoUrl()" alt="Sua foto" referrerpolicy="no-referrer" (error)="fotoQuebrada.set(true)" />
+            @if (perfil.fotoUrl(); as url) {
+              <img [src]="url" alt="Sua foto" referrerpolicy="no-referrer" (error)="perfil.fotoQuebrada.set(true)" />
             } @else {
-              <span class="iniciais" aria-hidden="true">{{ iniciais() }}</span>
+              <span class="iniciais" aria-hidden="true">{{ perfil.iniciais() }}</span>
             }
           </span>
           <button type="button" class="camera" aria-label="Trocar foto do perfil" [disabled]="enviandoFoto()" (click)="abrirFoto()">
@@ -83,99 +83,6 @@
       }
     </section>
 
-    <section class="card" aria-label="Dados pessoais">
-      <header class="card-topo">
-        <h2 class="titulo"><span class="icone" aria-hidden="true">person</span> Dados pessoais</h2>
-      </header>
-
-      <form class="campos" (submit)="$event.preventDefault(); salvar()">
-        <label class="campo">
-          <span class="legenda">Nome de exibição</span>
-          <span class="entrada">
-            <input type="text" maxlength="100" autocomplete="name" [value]="nome()" (input)="nome.set($any($event.target).value)" />
-            <span class="icone" aria-hidden="true">edit</span>
-          </span>
-        </label>
-        <!-- Só depois de editar: parado, era uma faixa cheia e apagada ocupando o card o tempo todo. -->
-        @if (alterado() || salvando()) {
-          <button type="submit" class="btn btn-primario" [disabled]="!valido() || salvando()">
-            <span class="icone" aria-hidden="true">check</span> {{ salvando() ? 'Salvando…' : 'Salvar nome' }}
-          </button>
-        }
-      </form>
-
-      <app-peso-secao />
-    </section>
-
-    <section class="card" aria-label="Preferências">
-      <header class="card-topo">
-        <h2 class="titulo"><span class="icone" aria-hidden="true">tune</span> Preferências</h2>
-        <span class="rotulo suave">Ajustes</span>
-      </header>
-
-      <div class="campo">
-        <span class="legenda" id="rotulo-tema">Tema do aplicativo</span>
-        <div class="tema temas" role="group" aria-labelledby="rotulo-tema">
-          @for (t of temas; track t.valor) {
-            <button type="button" class="opcao" [class.sel]="tema() === t.valor" [attr.aria-pressed]="tema() === t.valor"
-                    (click)="escolherTema(t.valor)">
-              <span class="icone" aria-hidden="true">{{ t.icone }}</span> {{ t.rotulo }}
-            </button>
-          }
-        </div>
-      </div>
-
-      <div class="campo">
-        <span class="legenda" id="rotulo-modelo-corpo">Modelo do corpo</span>
-        <div class="tema" role="group" aria-labelledby="rotulo-modelo-corpo">
-          @for (m of modelosCorpo; track m.valor) {
-            <button type="button" class="opcao" [class.sel]="modeloCorpo() === m.valor" [attr.aria-pressed]="modeloCorpo() === m.valor"
-                    (click)="escolherModeloCorpo(m.valor)">{{ m.rotulo }}</button>
-          }
-        </div>
-        <span class="suave dica-modelo">O desenho do mapa em Histórico › Corpo.</span>
-      </div>
-
-      <div class="campos" role="group" aria-labelledby="rotulo-notificacoes">
-        <span class="legenda" id="rotulo-notificacoes">Notificações</span>
-
-        <div class="notificacao">
-          <label class="alternar">
-            <input type="checkbox" role="switch" [checked]="lembretePeso() !== null"
-                   (change)="mudarLembretePeso(lembretePeso() === null ? 7 : null)" />
-            <span class="trilho" aria-hidden="true"></span>
-            <span class="legenda">Lembrete de pesagem</span>
-          </label>
-          @if (lembretePeso() !== null) {
-            <div class="tema frequencias" role="group" aria-label="Frequência do lembrete de pesagem">
-              @for (dias of frequenciasPeso; track dias) {
-                <button type="button" class="opcao" [class.sel]="lembretePeso() === dias" [attr.aria-pressed]="lembretePeso() === dias"
-                        (click)="mudarLembretePeso(dias)">{{ dias }} dias</button>
-              }
-            </div>
-          }
-        </div>
-      </div>
-
-      <button type="button" class="acao" (click)="abrirConfiguracoes()">
-        <span class="caixa"><span class="icone" aria-hidden="true">tune</span></span>
-        <span class="texto">
-          <span class="legenda-forte">Configurações de treino</span>
-          <span class="suave">Passo da carga, plano e notificações do treino</span>
-        </span>
-        <span class="icone" aria-hidden="true">chevron_right</span>
-      </button>
-
-      <button type="button" class="acao" data-tour="perfil-tutorial" (click)="reverTutorial()">
-        <span class="caixa"><span class="icone" aria-hidden="true">info</span></span>
-        <span class="texto">
-          <span class="legenda-forte">Rever tutorial</span>
-          <span class="suave">Mostra de novo as dicas de cada tela</span>
-        </span>
-        <span class="icone" aria-hidden="true">chevron_right</span>
-      </button>
-    </section>
-
     @if (gamificacao.dados()?.desafios?.length) {
       <section class="card desafios-card" aria-label="Desafios da semana" data-tour="perfil-desafios">
         <div class="card-topo">
@@ -197,6 +104,41 @@
         </ul>
       </section>
     }
+
+    <section class="card" aria-label="Dados pessoais">
+      <header class="card-topo">
+        <h2 class="titulo"><span class="icone" aria-hidden="true">person</span> Dados pessoais</h2>
+      </header>
+
+      <form class="campos" (submit)="$event.preventDefault(); salvar()">
+        <label class="campo">
+          <span class="legenda">Nome de exibição</span>
+          <span class="entrada">
+            <input type="text" maxlength="100" autocomplete="name" [value]="nome()" (input)="nome.set($any($event.target).value)" />
+            <span class="icone" aria-hidden="true">edit</span>
+          </span>
+        </label>
+        <!-- Só depois de editar: parado, era uma faixa cheia e apagada ocupando o card o tempo todo. -->
+        @if (alterado() || salvando()) {
+          <button type="submit" class="btn btn-primario" [disabled]="!valido() || salvando()">
+            <span class="icone" aria-hidden="true">check</span> {{ salvando() ? 'Salvando…' : 'Salvar nome' }}
+          </button>
+        }
+      </form>
+
+      <div class="campo">
+        <span class="legenda" id="rotulo-genero">Gênero</span>
+        <div class="tema generos" role="group" aria-labelledby="rotulo-genero">
+          @for (g of generos; track g.valor) {
+            <button type="button" class="opcao" [class.sel]="genero() === g.valor" [attr.aria-pressed]="genero() === g.valor"
+                    (click)="escolherGenero(g.valor)">{{ g.rotulo }}</button>
+          }
+        </div>
+        <span class="suave dica-genero">Muda a saudação da Hoje e o desenho do corpo no Histórico.</span>
+      </div>
+
+      <app-peso-secao />
+    </section>
 
     @if (gamificacao.dados(); as g) {
       <section class="card conquistas-card" aria-label="Conquistas" data-tour="perfil-conquistas">
@@ -266,123 +208,5 @@
         </ng-template>
       </section>
     }
-
-    @if (feedbackAtivo()) {
-      <section class="card" aria-label="Ajuda">
-        <header class="card-topo">
-          <h2 class="titulo"><span class="icone" aria-hidden="true">chat</span> Ajuda</h2>
-        </header>
-        <button type="button" class="acao" (click)="abrirFeedback()">
-          <span class="texto">
-            <span class="legenda-forte">Reportar bug ou sugestão</span>
-            <span class="suave">Algo deu errado ou podia ser melhor? Conte para a gente.</span>
-          </span>
-        </button>
-      </section>
-    }
-
-    <section class="card" aria-label="Conta">
-      <header class="card-topo">
-        <h2 class="titulo"><span class="icone" aria-hidden="true">lock</span> Conta</h2>
-      </header>
-      <p class="suave email">{{ email() }}</p>
-
-      @if (temSenha()) {
-        @if (trocandoSenha()) {
-          <form class="campos" (submit)="$event.preventDefault(); trocarSenha()">
-            <div class="campo">
-              <label class="legenda" for="senha-atual">Senha atual</label>
-              <div class="com-olho">
-                <input id="senha-atual" [type]="mostrarSenhas() ? 'text' : 'password'" maxlength="72" autocomplete="current-password"
-                       [value]="senhaAtual()" (input)="senhaAtual.set($any($event.target).value)" />
-                <button type="button" class="olho" [attr.aria-label]="mostrarSenhas() ? 'Ocultar senhas' : 'Revelar senhas'"
-                        [attr.aria-pressed]="mostrarSenhas()" (click)="mostrarSenhas.set(!mostrarSenhas())">
-                  <span class="icone" aria-hidden="true">{{ mostrarSenhas() ? 'visibility_off' : 'visibility' }}</span>
-                </button>
-              </div>
-            </div>
-            <div class="campo">
-              <label class="legenda" for="senha-nova">Nova senha</label>
-              <div class="com-olho">
-                <input id="senha-nova" [type]="mostrarSenhas() ? 'text' : 'password'" maxlength="72" autocomplete="new-password"
-                       [value]="novaSenha()" (input)="novaSenha.set($any($event.target).value)" />
-                <button type="button" class="olho" [attr.aria-label]="mostrarSenhas() ? 'Ocultar senhas' : 'Revelar senhas'"
-                        [attr.aria-pressed]="mostrarSenhas()" (click)="mostrarSenhas.set(!mostrarSenhas())">
-                  <span class="icone" aria-hidden="true">{{ mostrarSenhas() ? 'visibility_off' : 'visibility' }}</span>
-                </button>
-              </div>
-              <app-forca-senha [senha]="novaSenha()" />
-            </div>
-            <div class="campo">
-              <label class="legenda" for="senha-confirmacao">Confirmar nova senha</label>
-              <div class="com-olho">
-                <input id="senha-confirmacao" [type]="mostrarSenhas() ? 'text' : 'password'" maxlength="72" autocomplete="new-password"
-                       [value]="confirmacaoSenha()" (input)="confirmacaoSenha.set($any($event.target).value)" />
-                <button type="button" class="olho" [attr.aria-label]="mostrarSenhas() ? 'Ocultar senhas' : 'Revelar senhas'"
-                        [attr.aria-pressed]="mostrarSenhas()" (click)="mostrarSenhas.set(!mostrarSenhas())">
-                  <span class="icone" aria-hidden="true">{{ mostrarSenhas() ? 'visibility_off' : 'visibility' }}</span>
-                </button>
-              </div>
-              @if (confirmacaoSenha() && confirmacaoSenha() !== novaSenha()) {
-                <p class="nao-confere" role="alert"><span class="icone" aria-hidden="true">warning</span> As senhas não conferem.</p>
-              }
-            </div>
-            <div class="linha">
-              <button type="button" class="btn btn-secundario" (click)="trocandoSenha.set(false)">Cancelar</button>
-              <button type="submit" class="btn btn-primario" [disabled]="!senhaValida() || salvando()">Salvar senha</button>
-            </div>
-          </form>
-        } @else {
-          <button type="button" class="acao" (click)="trocandoSenha.set(true)">
-            <span class="texto"><span class="legenda-forte">Trocar senha</span></span>
-          </button>
-        }
-      }
-      @if (excluindo()) {
-        <div class="exclusao" role="group" aria-labelledby="titulo-exclusao">
-          <p class="exclusao-titulo" id="titulo-exclusao">Excluir conta definitivamente?</p>
-          <p class="suave">Seus planos, treinos, histórico, XP e conquistas serão apagados para sempre. Não dá para desfazer.</p>
-          @if (temSenha()) {
-            <form class="campos" (submit)="$event.preventDefault(); excluirComSenha()">
-              <label class="campo">
-                <span class="legenda">Digite sua senha para confirmar</span>
-                <input type="password" maxlength="72" autocomplete="current-password" [value]="senhaExclusao()"
-                       (input)="senhaExclusao.set($any($event.target).value)" />
-              </label>
-              <div class="linha">
-                <button type="button" class="btn btn-secundario" (click)="cancelarExclusao()">Cancelar</button>
-                <button type="submit" class="btn btn-excluir" [disabled]="!senhaExclusao() || salvando()">
-                  {{ salvando() ? 'Excluindo…' : 'Excluir minha conta' }}
-                </button>
-              </div>
-            </form>
-          } @else {
-            <p class="suave">Confirme com a sua conta do Google para continuar.</p>
-            <div class="linha">
-              <button type="button" class="btn btn-secundario" (click)="cancelarExclusao()">Cancelar</button>
-              <button type="button" class="btn btn-excluir" [disabled]="!googlePronto() || salvando()" (click)="confirmarComGoogle()">
-                {{ salvando() ? 'Excluindo…' : 'Confirmar com o Google' }}
-              </button>
-            </div>
-          }
-        </div>
-      }
-      @if (versaoApp(); as versao) {
-        <button type="button" class="acao" (click)="buscarAtualizacao()">
-          <span class="texto">
-            <span class="legenda-forte">Buscar atualizações</span>
-            <span class="suave">Versão {{ versao }} instalada</span>
-          </span>
-        </button>
-      }
-      @if (!excluindo()) {
-        <button type="button" class="acao perigo" (click)="abrirExclusao()">
-          <span class="texto"><span class="legenda-forte">Excluir conta e apagar dados</span></span>
-        </button>
-      }
-      <button type="button" class="acao" (click)="sair()">
-        <span class="texto"><span class="legenda-forte">Sair</span></span>
-      </button>
-    </section>
   </div>
 }

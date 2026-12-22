@@ -7,6 +7,7 @@ export type GrupoMuscular =
 
 /** Desenho do mapa do corpo (preferência da conta, não gênero). */
 export type ModeloCorpo = 'MASCULINO' | 'FEMININO';
+export type Genero = 'MASCULINO' | 'FEMININO' | 'OUTRO';
 
 export type Equipamento =
   | 'BARRA' | 'HALTERES' | 'MAQUINA' | 'CABO' | 'PESO_CORPORAL' | 'KETTLEBELL' | 'ELASTICO' | 'OUTRO';
@@ -240,8 +241,10 @@ export interface Perfil {
   fotoGoogleUrl?: string | null;
   /** Tema escolhido pela conta (vale em qualquer aparelho); null = nunca escolheu, fica o do aparelho. */
   tema?: string | null;
-  /** Desenho do mapa do corpo; ausente em resposta antiga vale MASCULINO. */
+  /** Desenho do mapa do corpo, que segue o gênero; ausente em resposta antiga vale MASCULINO. */
   modeloCorpo?: ModeloCorpo;
+  /** null = a pessoa ainda não respondeu; ausente em API antiga. */
+  genero?: Genero | null;
 }
 
 export type TipoFoto = 'PADRAO' | 'GOOGLE' | 'PROPRIA';

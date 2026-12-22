@@ -1,4 +1,9 @@
-<h1 class="titulo-md saudacao">Olá{{ nome() ? ', ' + nome() : '' }} 👋</h1>
+<!-- Vazia (com a altura guardada) até o perfil responder, para a frase não trocar na frente da pessoa. -->
+<h1 class="saudacao">
+  @if (perfilRespondeu()) {
+    <span class="frase">{{ frase() }}{{ nome() ? ',' : '' }}</span> {{ nome() }} 👋
+  }
+</h1>
 
 <!-- As badges sempre aparecem; sem dados (usuário novo ou API fora do ar) valem "sem sequência" e "nível 1 · 0 XP". -->
 @let g = gamificacao.dados();

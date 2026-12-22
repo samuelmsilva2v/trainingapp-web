@@ -119,7 +119,7 @@ describe('FeedbackTela', () => {
       userAgent: navigator.userAgent.slice(0, 500),
       imagens: [],
     });
-    expect(navigate).toHaveBeenCalledWith(['/perfil']);
+    expect(navigate).toHaveBeenCalledWith(['/configuracoes']);
   });
 
   it('sem a tela anterior, o contexto vai com tela nula', async () => {

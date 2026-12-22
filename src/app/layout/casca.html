@@ -1,10 +1,32 @@
 <header class="topo">
+  @if (!noPerfil()) {
+    <a class="foto" routerLink="/perfil" aria-label="Abrir o perfil">
+      @if (perfil.dados()) {
+        @if (perfil.fotoUrl(); as url) {
+          <img [src]="url" alt="" referrerpolicy="no-referrer" (error)="perfil.fotoQuebrada.set(true)" />
+        } @else {
+          <span aria-hidden="true">{{ perfil.iniciais() }}</span>
+        }
+      } @else if (semPerfil()) {
+        <span class="icone" aria-hidden="true">person</span>
+      } @else {
+        <!-- O aria-busy também segura o tutorial até saber se a pergunta do gênero vai abrir. -->
+        <span class="esqueleto" aria-busy="true"></span>
+      }
+    </a>
+  }
   <span class="marca titulo-sm" data-texto="TrainingApp">TrainingApp</span>
+  @if (noPerfil()) {
+    <button type="button" class="btn-icone engrenagem" aria-label="Configurações" (click)="abrirConfiguracoes()">
+      <span class="icone" aria-hidden="true" data-tour="perfil-config">settings</span>
+    </button>
+  } @else {
   @let g = gamificacao.dados();
   <a class="xp" routerLink="/perfil" [attr.aria-label]="'Nível ' + (g?.nivel ?? 1) + ', ' + formatar(g?.xpTotal ?? 0) + ' XP'">
     <span class="icone cheio" aria-hidden="true">bolt</span>
     <span class="num">{{ formatar(g?.xpTotal ?? 0) }} XP</span>
   </a>
+  }
 </header>
 
 <main class="conteudo">
