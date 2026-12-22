@@ -77,8 +77,8 @@ export function verFotos(dialogo: MatDialog, dados: DadosFotos): void {
   styles: `
     /* Fundo preto nos dois temas: a foto é o assunto. */
     .visor { height: 100%; display: flex; flex-direction: column; background: #000; color: #fff; }
-    .topo, .base { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; padding-top: max(8px, env(safe-area-inset-top)); }
-    .base { justify-content: center; gap: 24px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+    .topo, .base { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; padding-top: max(8px, var(--safe-area-inset-top, env(safe-area-inset-top, 0px))); }
+    .base { justify-content: center; gap: 24px; padding-bottom: max(8px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
     .nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .btn-icone { color: #fff; }
     .btn-icone:disabled { opacity: 0.3; }

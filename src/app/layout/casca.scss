@@ -47,7 +47,7 @@
 .conteudo {
   max-width: 640px;
   margin: 0 auto;
-  padding: var(--altura-topo) 12px 96px;
+  padding: var(--altura-topo) 12px calc(var(--altura-abas) + 24px);
 }
 
 .abas {

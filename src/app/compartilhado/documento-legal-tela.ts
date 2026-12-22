@@ -116,8 +116,8 @@ export function abrirDocumento(dialogo: MatDialog, tipo: TipoDocumento): void {
     </article>
   `,
   styles: `
-    :host { display: block; padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); }
-    :host-context(.mat-mdc-dialog-surface) { padding-top: 0; }
+    :host { display: block; padding: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) 0 var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)); }
+    :host-context(.mat-mdc-dialog-surface) { padding: 0; }
     .topo { display: flex; align-items: center; gap: 8px; height: 64px; padding: 0 12px 0 8px; }
     .texto { max-width: 640px; margin: 0 auto; padding: 0 16px 32px; line-height: 1.55; }
     .versao { margin-top: 0; font-size: 13px; }

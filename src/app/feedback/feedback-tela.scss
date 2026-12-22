@@ -14,7 +14,7 @@
   box-shadow: 0 1px 8px color-mix(in srgb, var(--c-sombra) 30%, transparent);
 }
 
-.pagina { max-width: 640px; margin: 0 auto; padding: calc(var(--altura-topo) + 16px) 16px 32px; display: flex; flex-direction: column; gap: 16px; }
+.pagina { max-width: 640px; margin: 0 auto; padding: calc(var(--altura-topo) + 16px) 16px calc(32px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); display: flex; flex-direction: column; gap: 16px; }
 .apoio { font-size: 14px; line-height: 20px; }
 .nota { font-size: 11px; line-height: 14px; text-align: center; }
 .erro { color: var(--c-erro); }

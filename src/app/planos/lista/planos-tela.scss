@@ -83,5 +83,5 @@
 .dia-qtd { flex-shrink: 0; white-space: nowrap; padding: 2px 8px; border-radius: 9999px; background: var(--c-sup-3); color: var(--c-texto-2); font: 600 11px/14px var(--fonte-corpo); }
 .dia-exercicios { margin: 0; padding-left: 14px; font-size: 12px; line-height: 16px; color: var(--c-texto-2); }
 
-.fixo { position: sticky; bottom: 80px; z-index: 30; padding: 16px 0 8px; }
+.fixo { position: sticky; bottom: calc(var(--altura-abas) + 16px); z-index: 30; padding: 16px 0 8px; }
 .novo { width: 100%; box-shadow: 0 8px 24px color-mix(in srgb, var(--c-primaria) 25%, transparent); }

@@ -40,6 +40,6 @@
 .meta { display: flex; align-items: center; gap: 4px; font-size: 12px; .icone { font-size: 14px; } }
 .chip.drop { flex-shrink: 0; }
 
-.fixo { position: sticky; bottom: 0; z-index: 30; padding: 12px 0 calc(8px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 8px; background: var(--c-fundo); }
+.fixo { position: sticky; bottom: 0; z-index: 30; padding: 12px 0 calc(8px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); display: flex; flex-direction: column; gap: 8px; background: var(--c-fundo); }
 .fixo .btn { min-height: 48px; }
 .linha { display: flex; gap: 8px; .btn { flex: 1; } }

@@ -53,6 +53,8 @@ html {
 :root {
   /* Barra superior: 48px livres abaixo da barra de status, que muda de altura entre celulares. */
   --altura-topo: max(64px, calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 48px));
+  /* Barra de abas (layout/casca): 64px mais a barra de navegação do Android, bem mais alta com os 3 botões que com gestos. */
+  --altura-abas: calc(64px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
   --c-fundo: light-dark(#f4f5f2, #121416);
   --c-sup-0: light-dark(#eef0ea, #0c0e10);
   --c-sup-1: light-dark(#ffffff, #1a1c1e);
@@ -268,8 +270,8 @@ a.btn { text-decoration: none; }
 }
 // Avisos (snackbar) acima da barra de navegação do Android no app edge-to-edge; 8px é a margem padrão do Material.
 .mat-mdc-snack-bar-container { margin-bottom: calc(8px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))) !important; }
-// Acima da barra de abas (64px) nas telas que a têm (layout/casca).
-body.com-abas .mat-mdc-snack-bar-container { margin-bottom: calc(72px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))) !important; }
+// Acima da barra de abas nas telas que a têm (layout/casca).
+body.com-abas .mat-mdc-snack-bar-container { margin-bottom: calc(var(--altura-abas) + 8px) !important; }
 .dialogo-confirmar .mat-mdc-dialog-surface { border-radius: var(--r-lg) !important; background: var(--c-sup-1) !important; }
 // Folha na base da tela (formulário "Novo exercício")
 .dialogo-folha .mat-mdc-dialog-surface { border-radius: 24px 24px 0 0 !important; background: var(--c-sup-2) !important; }
