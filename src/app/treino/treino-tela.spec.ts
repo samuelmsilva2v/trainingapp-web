@@ -276,7 +276,7 @@ describe('Treino: lista de exercícios e barra de finalizar', () => {
 
 describe('Treino: XP ao vivo', () => {
   /** 3★ (12 XP por série, +6 de progresso), contra um último treino de 8 × 60 kg. */
-  function abrir(opcoes: { xpTotal?: number; series?: SerieLocal[]; metaDrops?: number; anterior?: boolean } = {}) {
+  function abrir(opcoes: { xpTotal?: number; series?: SerieLocal[]; metaDrops?: number; anterior?: boolean; noPlano?: Anterior[] } = {}) {
     const anteriores: Anterior[] = opcoes.anterior === false ? [] : [
       { exercicioId: 'x1', sessaoId: 'antiga', iniciadoEm: '', series: [{ ordem: 0, reps: 8, carga: 60 }, { ordem: 1, reps: 8, carga: 60 }] },
     ];
@@ -285,12 +285,12 @@ describe('Treino: XP ao vivo', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: SessoesApi, useValue: { anteriores: () => of(anteriores), salvar: (s: SessaoLocal) => of(s) } },
+        { provide: SessoesApi, useValue: { anteriores: (_ids: string[], planoId?: string | null) => of((planoId && opcoes.noPlano) || anteriores), salvar: (s: SessaoLocal) => of(s) } },
       ],
     });
     const xpTotal = opcoes.xpTotal ?? 1000;
     TestBed.inject(GamificacaoStore).dados.set({ xpTotal, nivel: nivelPorXp(xpTotal) } as Gamificacao);
-    const s = sessao();
+    const s: SessaoLocal = { ...sessao(), planoId: 'p1' };
     s.exercicios[0] = {
       ...s.exercicios[0], tier: 3, metaSeries: 2, metaDrops: opcoes.metaDrops,
       series: opcoes.series ?? [{ id: 'r1', reps: 8, carga: 60, concluida: false }, { id: 'r2', reps: 8, carga: 60, concluida: false }],
@@ -327,6 +327,14 @@ describe('Treino: XP ao vivo', () => {
     clicar('Menos uma repetição');
     clicar('Menos 2,5 kg');
     expect(texto('.atual-xp')).toContain('Supere'); // menos carga não é progresso, mas o XP da série continua
+  });
+
+  it('o progresso compara com o último treino em qualquer plano, como a API, e a coluna Anterior segue o plano', () => {
+    const { texto, tela } = abrir({
+      noPlano: [{ exercicioId: 'x1', sessaoId: 'do-plano', iniciadoEm: '', series: [{ ordem: 0, reps: 8, carga: 40 }] }],
+    });
+    expect(texto('.atual-xp')).toContain('Supere 60 kg × 8');
+    expect(tela.textContent).toContain('8 × 40 kg');
   });
 
   it('editar uma série já feita refaz a conta: tirar a rep a mais tira o progresso', () => {

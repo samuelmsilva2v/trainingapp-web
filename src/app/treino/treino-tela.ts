@@ -140,7 +140,7 @@ export class TreinoTela implements OnInit, OnDestroy {
 
   /** XP das séries concluídas até agora (espelho da regra da API; o exato sai na prévia e ao concluir). */
   private readonly xpAoVivo = computed(() =>
-    this.semXpHoje() ? { series: 0, progresso: 0 } : xpSessao(this.sessao()?.exercicios ?? [], this.anteriores()),
+    this.semXpHoje() ? { series: 0, progresso: 0 } : xpSessao(this.sessao()?.exercicios ?? [], this.ultimos()),
   );
   /** Já houve treino válido hoje: só o primeiro do dia rende XP, então este não promete XP ao vivo. */
   protected readonly semXpHoje = computed(() => this.gamificacao.dados()?.treinouHoje === true);
@@ -161,7 +161,7 @@ export class TreinoTela implements OnInit, OnDestroy {
     const bloco = this.blocos()[this.blocoAtivo()];
     if (!ex || !bloco || ex.series[bloco.inicio].concluida || this.semXpHoje()) return null;
     const simular = { exercicio: this.indice(), inicio: bloco.inicio };
-    return xpSessao(this.sessao()?.exercicios ?? [], this.anteriores(), simular).simulada ?? null;
+    return xpSessao(this.sessao()?.exercicios ?? [], this.ultimos(), simular).simulada ?? null;
   });
   protected readonly Math = Math;
 
@@ -184,6 +184,8 @@ export class TreinoTela implements OnInit, OnDestroy {
   /** Série (bloco: a série normal e os drops dela) aberta para edição; null = a primeira ainda não feita. */
   private readonly serieAberta = signal<number | null>(null);
   private readonly anteriores = signal<ReadonlyMap<string, Anterior>>(new Map());
+  /** O último treino de cada exercício em qualquer plano: é com ele que a API compara o progresso. */
+  private readonly ultimos = signal<ReadonlyMap<string, Anterior>>(new Map());
   /** O drop-set é uma série só: a tela anda de bloco em bloco, e cada bloco tem um check (o da série normal). */
   protected readonly blocos = computed(() => {
     const series = this.exercicio()?.series ?? [];
@@ -262,10 +264,18 @@ export class TreinoTela implements OnInit, OnDestroy {
   private carregarAnteriores(): void {
     const ids = [...new Set((this.store.sessao()?.exercicios ?? []).map(e => e.exercicioId))];
     if (ids.length === 0) return;
+    this.carregarUltimos(ids);
     this.api.anteriores(ids, this.store.sessao()?.planoId).subscribe({
       next: lista => this.anteriores.set(new Map(lista.map(a => [a.exercicioId, a]))),
       error: () => this.anteriores.set(new Map()), // sem histórico a coluna fica com —
     });
+  }
+
+  private carregarUltimos(ids: string[]): void {
+    // Se a busca falhar, o XP ao vivo só não mostra o progresso.
+    this.api.anteriores(ids).pipe(catchError(() => of([]))).subscribe(lista =>
+      this.ultimos.update(m => new Map([...m, ...lista.map(a => [a.exercicioId, a] as const)])),
+    );
   }
 
   /**
@@ -444,6 +454,7 @@ export class TreinoTela implements OnInit, OnDestroy {
   }
 
   private aplicarAdicao(depoisDe: string, novo: Exercicio, config: ConfigTroca): void {
+    this.carregarUltimos([novo.id]);
     // Sem histórico (ou se a busca falhar) as cargas começam vazias, como na troca.
     this.api.anteriores([novo.id], this.sessao()?.planoId).pipe(catchError(() => of([]))).subscribe(lista => {
       const anterior = lista[0];
@@ -481,6 +492,7 @@ export class TreinoTela implements OnInit, OnDestroy {
   }
 
   private aplicarTroca(indice: number, novo: Exercicio, config: ConfigTroca): void {
+    this.carregarUltimos([novo.id]);
     // Sem histórico (ou se a busca falhar) as cargas começam vazias.
     this.api.anteriores([novo.id], this.sessao()?.planoId).pipe(catchError(() => of([]))).subscribe(lista => {
       const anterior = lista[0];
