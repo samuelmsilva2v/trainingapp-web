@@ -145,7 +145,7 @@ button.badge-ex {
   padding: 0 12px;
   font: 600 10px/12px var(--fonte-corpo); letter-spacing: 0.05em; text-transform: uppercase; color: var(--c-texto-2);
   span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  // "SÉRIE" passa da coluna de 32px nas fontes mais largas dos temas: invade o vão de 8px em vez de virar "SÉ…".
+  // "SÉRIE" passa da coluna de 32px: invade o vão de 8px em vez de virar "SÉ…".
   span:first-child { overflow: visible; text-overflow: clip; }
   span:nth-child(n + 2):nth-child(-n + 3) { text-align: center; }
   span:last-child { text-align: center; }
@@ -268,7 +268,6 @@ button.badge-ex {
   box-shadow: 0 -4px 16px color-mix(in srgb, var(--c-sombra) 50%, transparent);
 }
 .barra { height: 4px; background: var(--c-sup-4); span { display: block; height: 100%; background: var(--c-primaria); transition: width 1s linear; } }
-.enso { display: none; } // só o Sumi-e mostra o ensō (styles.scss)
 .descanso-corpo {
   max-width: 640px;
   margin: 0 auto;

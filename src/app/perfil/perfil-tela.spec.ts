@@ -10,7 +10,7 @@ import { REDUZIR_FOTO } from './foto';
 import { PerfilTela } from './perfil-tela';
 import { GoogleNativo } from '../core/auth/google-nativo';
 import { CofreRefresh } from '../core/auth/cofre-refresh';
-import { TEMAS_DESBLOQUEAVEIS, lerTema } from '../core/tema';
+import { lerTema } from '../core/tema';
 import { TreinoStore } from '../core/dominio/treino-store';
 
 const gamificacao: Gamificacao = {
@@ -287,7 +287,7 @@ describe('PerfilTela: peso', () => {
     expect(preferencias(tela).querySelector('input[autocomplete="name"]')).toBeNull();
   });
 
-  it.skipIf(TEMAS_DESBLOQUEAVEIS)('com os temas desbloqueáveis desligados, Escuro e Claro voltam aos dois botões e gravam na conta', () => {
+  it('o tema tem os botões Escuro e Claro, que gravam na conta', () => {
     localStorage.clear();
     const escolherTema = vi.fn(() => of(undefined));
     TestBed.overrideProvider(PerfilApi, { useValue: { obter: () => of({ nome: 'Samuel', email: 's@t.com', temSenha: true, lembretePesoDias: null }), atualizar, escolherTema } });
@@ -295,29 +295,12 @@ describe('PerfilTela: peso', () => {
     const botoes = [...preferencias(tela).querySelectorAll<HTMLButtonElement>('.temas .opcao')];
     expect(botoes.map(b => b.textContent!.trim())).toEqual(['dark_mode Escuro', 'light_mode Claro']);
     expect(botoes[0].getAttribute('aria-pressed')).toBe('true');
-    expect(preferencias(tela).querySelector('.tema-atual')).toBeNull();
-    expect(preferencias(tela).querySelector('.proximo-tema')).toBeNull();
 
     botoes[1].click();
     fixture.detectChanges();
     expect(lerTema()).toBe('claro');
     expect(escolherTema).toHaveBeenCalledWith('claro');
     expect(botoes[1].getAttribute('aria-pressed')).toBe('true');
-  });
-
-  it.skipIf(!TEMAS_DESBLOQUEAVEIS)('o tema em uso abre a tela de temas, e o próximo a liberar mostra o nível e o XP que falta', () => {
-    localStorage.clear();
-    const { tela } = abrir({}, []);
-    const entrada = preferencias(tela).querySelector<HTMLButtonElement>('.tema-atual')!;
-    expect(entrada.textContent).toContain('Escuro');
-    expect(entrada.textContent).toContain('2 de 11 liberados');
-    // Nível 1 com 182 XP: o Chrome libera no nível 5 (1.119 XP).
-    expect(preferencias(tela).querySelector('.proximo-tema')!.textContent).toContain('Próximo: Chrome no nível 5');
-    expect(preferencias(tela).querySelector('.proximo-tema')!.textContent).toContain('faltam 937 XP');
-
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    entrada.click();
-    expect(navigate).toHaveBeenCalledWith(['/temas']);
   });
 
   it('lembrete de pesagem desligado não mostra a frequência; ligar salva com 7 dias', () => {

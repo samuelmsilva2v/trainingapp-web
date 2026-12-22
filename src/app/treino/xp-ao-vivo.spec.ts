@@ -1,5 +1,5 @@
 import { Anterior, ExercicioLocal, SerieLocal } from '../core/api/modelos';
-import { nivelPorXp, progrediu, xpSessao } from './xp-ao-vivo';
+import { nivelPorXp, progrediu, xpNivel, xpSessao } from './xp-ao-vivo';
 
 const serie = (reps: number | null, carga: number | null, concluida = true, tipo: 'NORMAL' | 'DROP' = 'NORMAL'): SerieLocal =>
   ({ id: Math.random().toString(), reps, carga, concluida, tipo });
@@ -39,6 +39,7 @@ describe('xp ao vivo (espelho de Regras/Blocos da API)', () => {
   });
 
   it('nível: o maior n com 100 × n^1,5 ≤ XP, mínimo 1', () => {
+    expect([1, 5, 20].map(xpNivel)).toEqual([100, 1119, 8945]);
     expect(nivelPorXp(0)).toBe(1);
     expect(nivelPorXp(282)).toBe(1);
     expect(nivelPorXp(283)).toBe(2);

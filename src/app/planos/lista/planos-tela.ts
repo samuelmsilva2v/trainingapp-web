@@ -6,7 +6,6 @@ import { PlanosApi, mensagemErro } from '../../core/api/api';
 import { compartilharLink } from '../../core/android/integracao-android';
 import { Falha, falhaDe } from '../../core/api/falha';
 import { EstadoErro } from '../../compartilhado/estado-erro';
-import { IlustracaoVazio } from '../../compartilhado/ilustracao-vazio';
 import { Carregando } from '../../compartilhado/carregando';
 import { DiaPlano, Plano, PlanoResumo } from '../../core/api/modelos';
 import { rotuloObjetivo } from '../../core/rotulos';
@@ -14,7 +13,7 @@ import { ConfirmarDialogo } from '../../compartilhado/confirmar-dialogo';
 
 @Component({
   selector: 'app-planos-tela',
-  imports: [RouterLink, EstadoErro, Carregando, IlustracaoVazio],
+  imports: [RouterLink, EstadoErro, Carregando],
   templateUrl: './planos-tela.html',
   styleUrl: './planos-tela.scss',
 })

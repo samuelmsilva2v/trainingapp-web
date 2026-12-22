@@ -8,8 +8,7 @@ import { IntegracaoAndroid } from '../core/android/integracao-android';
 import { SessoesApi } from '../core/api/api';
 import { Anterior, Gamificacao, SerieLocal, SessaoLocal } from '../core/api/modelos';
 import { GamificacaoStore } from '../core/dominio/gamificacao-store';
-import { nivelPorXp } from './xp-ao-vivo';
-import { xpNivel } from '../core/tema';
+import { nivelPorXp, xpNivel } from './xp-ao-vivo';
 import { TreinoStore } from '../core/dominio/treino-store';
 import { TreinoTela } from './treino-tela';
 

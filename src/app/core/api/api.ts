@@ -156,7 +156,7 @@ export class PerfilApi {
     return this.http.put<Perfil>(`${API_URL}/perfil/modelo-corpo`, { modeloCorpo });
   }
 
-  /** O tema acompanha a conta; a API recusa (422) tema acima do nível. */
+  /** O tema acompanha a conta. */
   escolherTema(tema: string): Observable<Perfil> {
     return this.http.put<Perfil>(`${API_URL}/perfil/tema`, { tema });
   }

@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, OnDestroy, OnInit, computed, inject, linkedSignal, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -17,8 +17,7 @@ import { diasEntre, hojeIso } from '../core/dominio/peso';
 import { CofreRefresh, NO_APP } from '../core/auth/cofre-refresh';
 import { IntegracaoAndroid } from '../core/android/integracao-android';
 import { App } from '@capacitor/app';
-import { ORDEM_TEMAS, TEMAS_DESBLOQUEAVEIS, Tema, aplicarTemaConta, gravandoTema, lerTema, nomeTema, proximoTema, salvarTema, temasLiberados } from '../core/tema';
-import { AmostraTema } from './temas/amostra-tema';
+import { Tema, aplicarTemaConta, gravandoTema, lerTema, salvarTema } from '../core/tema';
 import { GoogleNativo } from '../core/auth/google-nativo';
 import { GamificacaoStore } from '../core/dominio/gamificacao-store';
 import { ModeloCorpo, Perfil } from '../core/api/modelos';
@@ -36,7 +35,7 @@ const TITULO_PADRAO = 'Praticante de musculação';
 
 @Component({
   selector: 'app-perfil-tela',
-  imports: [ForcaSenha, PesoSecao, EstadoErro, NgTemplateOutlet, MatTooltip, CuboGelo, AmostraTema, Estrelas],
+  imports: [ForcaSenha, PesoSecao, EstadoErro, NgTemplateOutlet, MatTooltip, CuboGelo, Estrelas],
   templateUrl: './perfil-tela.html',
   styleUrl: './perfil-tela.scss',
 })
@@ -124,22 +123,11 @@ export class PerfilTela implements OnInit, OnDestroy {
     { valor: 'FEMININO', rotulo: 'Feminino' },
   ];
   protected readonly frequenciasPeso = [7, 15, 30];
-  // Relê quando o nível chega: a GamificacaoStore pode ter voltado um tema travado ao padrão (conferirTema).
-  protected readonly tema = linkedSignal<Tema>(() => (this.gamificacao.dados(), lerTema()));
-  protected readonly nomeTema = nomeTema;
-  protected readonly temasDesbloqueaveis = TEMAS_DESBLOQUEAVEIS;
-  protected readonly temasBasicos: readonly { valor: Tema; rotulo: string; icone: string }[] = [
+  protected readonly tema = signal(lerTema());
+  protected readonly temas: readonly { valor: Tema; rotulo: string; icone: string }[] = [
     { valor: 'escuro', rotulo: 'Escuro', icone: 'dark_mode' },
     { valor: 'claro', rotulo: 'Claro', icone: 'light_mode' },
   ];
-  protected readonly totalTemas = ORDEM_TEMAS.length;
-  protected readonly temasLiberados = computed(() => temasLiberados(this.gamificacao.dados()?.nivel ?? 0));
-  /** Próximo tema a liberar, com a barra do XP desde o último liberado (some quando todos estão livres). */
-  protected readonly proximoTema = computed(() => {
-    const g = this.gamificacao.dados();
-    const p = g ? proximoTema(g.nivel, g.xpTotal) : null;
-    return p ? { ...p, pct: Math.round(p.fracao * 100) } : null;
-  });
 
   protected readonly alterado = computed(() => this.salvo()?.nome !== this.nome().trim());
   protected readonly valido = computed(() => this.nome().trim().length > 0);
@@ -370,10 +358,6 @@ export class PerfilTela implements OnInit, OnDestroy {
     void this.roteador.navigate(['/hoje']);
   }
 
-  protected abrirTemas(): void {
-    void this.roteador.navigate(['/temas']);
-  }
-
   /** Troca na hora; se a API recusar, volta ao anterior e avisa. */
   protected escolherModeloCorpo(modelo: ModeloCorpo): void {
     const antes = this.salvo();
@@ -388,7 +372,7 @@ export class PerfilTela implements OnInit, OnDestroy {
     });
   }
 
-  /** Escolha nos dois botões (temas desbloqueáveis desligados); grava no aparelho e na conta, como a tela de temas. */
+  /** Aplica na hora e grava no aparelho e na conta. */
   protected escolherTema(tema: Tema): void {
     if (tema === this.tema()) return;
     salvarTema(tema);

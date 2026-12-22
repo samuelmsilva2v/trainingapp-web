@@ -1,6 +1,5 @@
 import { Anterior, ExercicioLocal } from '../core/api/modelos';
 import { blocos, ehPesoCorporal } from '../core/dominio/series';
-import { xpNivel } from '../core/tema';
 
 // Espelho de `RegrasGamificacao` e `Blocos.xpSessao` da API, só para mostrar o XP durante o treino; o que vale é o da API.
 const XP_BASE_POR_TIER = [6, 9, 12];
@@ -70,6 +69,9 @@ export function xpSessao(
   });
   return total;
 }
+
+/** XP total para chegar ao nível (espelha `RegrasGamificacao.xpParaNivel` da API: 100 × n^1,5, arredondado para cima). */
+export const xpNivel = (nivel: number): number => Math.ceil(100 * nivel ** 1.5);
 
 /** Nível pelo XP total (espelha `RegrasGamificacao.nivel`: o maior n com 100 × n^1,5 ≤ XP, mínimo 1). */
 export function nivelPorXp(xp: number): number {

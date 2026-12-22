@@ -7,7 +7,6 @@ import { ConfirmarDialogo } from '../compartilhado/confirmar-dialogo';
 import { SessoesApi, mensagemErro } from '../core/api/api';
 import { TEXTOS_FALHA, Falha, falhaDe } from '../core/api/falha';
 import { EstadoErro } from '../compartilhado/estado-erro';
-import { IlustracaoVazio, textoVazioTema } from '../compartilhado/ilustracao-vazio';
 import { Carregando } from '../compartilhado/carregando';
 import { GamificacaoStore } from '../core/dominio/gamificacao-store';
 import { duracaoMinutos, formatarCarga, formatarDataRelativa, formatarKg } from '../core/formatos';
@@ -26,7 +25,7 @@ interface Mes {
 
 @Component({
   selector: 'app-historico-tela',
-  imports: [RouterLink, EstadoErro, Carregando, IlustracaoVazio, CorpoPainel],
+  imports: [RouterLink, EstadoErro, Carregando, CorpoPainel],
   templateUrl: './historico-tela.html',
   styleUrl: './historico-tela.scss',
 })
@@ -34,7 +33,6 @@ export class HistoricoTela implements OnInit {
   private readonly api = inject(SessoesApi);
   private readonly dialogo = inject(MatDialog);
   private readonly aviso = inject(MatSnackBar);
-  protected readonly textoVazio = textoVazioTema();
   private readonly gamificacao = inject(GamificacaoStore);
 
   protected readonly sessoes = signal<SessaoResumo[]>([]);

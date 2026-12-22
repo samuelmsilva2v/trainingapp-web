@@ -14,7 +14,6 @@ import { TreinoStore } from '../core/dominio/treino-store';
 import { falhaDe, Falha } from '../core/api/falha';
 import { CuboGelo } from '../compartilhado/cubo-gelo';
 import { EstadoErro } from '../compartilhado/estado-erro';
-import { IlustracaoVazio } from '../compartilhado/ilustracao-vazio';
 import { ehPesoCorporal, seriesFeitas, totalSeries } from '../core/dominio/series';
 import { duracaoMinutos, faixaReps, formatarDataRelativa, formatarKg, kg } from '../core/formatos';
 import { RegistrarPesoDialogo, DadosRegistrarPeso } from '../compartilhado/registrar-peso-dialogo';
@@ -58,7 +57,7 @@ interface CartaoTreino {
 
 @Component({
   selector: 'app-hoje-tela',
-  imports: [RouterLink, EstadoErro, CuboGelo, IlustracaoVazio, MapaCorpo],
+  imports: [RouterLink, EstadoErro, CuboGelo, MapaCorpo],
   templateUrl: './hoje-tela.html',
   styleUrl: './hoje-tela.scss',
 })
