@@ -16,7 +16,8 @@ import { rotuloGrupo } from '../core/rotulos';
     }
   `,
   styles: `
-    :host { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    /* relative: prende o .so-leitor aqui; solto, ele escapa da lista e cria rolagem vazia no diálogo. */
+    :host { position: relative; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
     .t { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 9999px; font: 600 11px/14px var(--fonte-corpo); white-space: nowrap; }
     .alvo { background: var(--c-primaria); color: var(--c-sobre-primaria); }
     .aux { border: 1px solid color-mix(in srgb, var(--c-texto-2) 55%, transparent); color: var(--c-texto-2); padding: 1px 7px; }
