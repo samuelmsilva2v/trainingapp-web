@@ -32,7 +32,41 @@ git tag -a vX.Y.Z -m "- Primeira novidade" -m "- Segunda novidade"
 git push origin vX.Y.Z
 ```
 
-A mensagem da tag é a **nota da versão**, obrigatória: vira o texto do Release e o app a mostra em "O que há de novo", na tela que pede a atualização e, uma vez, depois de atualizar. Escreva para quem usa o app, com uma frase curta por linha, de 1 a 5. Tag sem mensagem (`git tag vX.Y.Z`) faz a esteira falhar antes de gerar o APK. Para corrigir o texto, edite o Release no GitHub.
+A mensagem da tag é a **nota da versão**, obrigatória: vira o texto do Release e o app a mostra em "O que há de novo", na tela que pede a atualização e, uma vez, depois de atualizar. Tag sem mensagem (`git tag vX.Y.Z`) faz a esteira falhar antes de gerar o APK. Para corrigir o texto, edite o Release no GitHub.
+
+### Padrão das versões
+
+Cada versão trava o app até a pessoa atualizar, então o ritmo pesa tanto quanto o número.
+
+**Número** (`vMAIOR.MENOR.CORREÇÃO`; com mais de um tipo de mudança, vale o maior):
+
+| Sobe | Quando |
+|---|---|
+| Correção (1.0.1) | Conserto, ajuste visual ou de texto |
+| Menor (1.1.0) | A pessoa passa a poder fazer algo novo, ou algo muda de comportamento |
+| Maior (2.0.0) | O app muda de cara ou exige recomeçar |
+
+Sem sufixo (`-beta`): a esteira publicaria como versão normal, para todo mundo.
+
+**Quando lançar:**
+
+- Só com mudança que a pessoa percebe. Refatoração, testes e documentos esperam a próxima.
+- Mudanças juntas, no máximo uma versão por dia. A exceção é erro grave: login, perda de treino ou app que não abre.
+- Se depende da API, publique a API antes.
+
+**Nota:**
+
+- De 1 a 5 linhas, uma frase curta por linha, sem ponto final, na linguagem de quem usa.
+- Novidades primeiro, correções depois.
+- Diga o efeito, não a causa: "A lista não rola mais para uma tela vazia", e não "Corrigido o CSS da lista".
+
+**Regras fixas:**
+
+- Tag só na `master`, já enviada e com o CI passando.
+- Tag publicada não se apaga nem se move: erro vira a próxima correção.
+- Só o app tem tag. A API é publicada a cada push na `master`.
+
+### Atualização, instalação e assinatura
 
 **Atualização obrigatória** (`core/android/integracao-android.ts`, `verificarAtualizacao`): ao abrir, o app consulta o último Release; se for mais novo que o instalado, uma tela cheia bloqueia o uso até atualizar, inclusive com treino em andamento (que fica salvo no aparelho). Sem internet ou sem resposta do GitHub, o app abre normalmente. Build de dev (`0.0.0-dev`) não consulta: para testar, gere o APK com `-PversionName` menor que o último Release (bloqueio) ou igual a ele (nota).
 
