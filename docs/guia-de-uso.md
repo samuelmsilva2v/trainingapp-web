@@ -49,7 +49,11 @@ Um plano é uma rotação de dias (A, B, C...), sem dia da semana fixo: faltou n
 
 **Bom saber**
 
-- **Carga** é a soma das anilhas, sem a barra: 20 kg de cada lado são 40 kg.
+- **Carga** é todo o peso que você move em cada repetição, sem contar a barra:
+  - Barra: some os dois lados. 20 kg de cada lado são 40 kg.
+  - Dois halteres juntos: some os dois. Dois de 15 kg são 30 kg.
+  - Unilateral ou alternado: o peso de um halter só, com as repetições de um braço.
+  - Um halter seguro com as duas mãos: o peso dele.
 - **Estrelas** mostram a dificuldade do exercício, de ★ a ★★★. Mais estrelas, mais XP por série.
 - **Drop-set** transforma cada série em 2 a 4 etapas seguidas, com menos carga e sem descanso.
 - **Criar exercício próprio** serve para o que não está no catálogo. Ainda não dá para editar nem apagar um exercício criado, então confira antes de salvar.

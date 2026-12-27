@@ -103,7 +103,7 @@ export const TUTORIAIS: Tutorial[] = [
       {
         alvo: 'editor-exercicio',
         titulo: 'Metas do exercício',
-        texto: 'A carga alvo é a soma das anilhas, sem a barra (20 kg de cada lado = 40 kg). Ela sobe sozinha quando você faz todas as séries no topo da faixa.',
+        texto: 'A carga alvo é todo o peso, sem a barra: 20 kg de cada lado = 40 kg; dois halteres de 15 kg = 30 kg; um halter só, o peso dele. Ela sobe sozinha quando você faz todas as séries no topo da faixa.',
       },
       {
         alvo: 'editor-dropset',
@@ -144,7 +144,7 @@ export const TUTORIAIS: Tutorial[] = [
       {
         alvo: 'treino-serie',
         titulo: 'Registre a série',
-        texto: 'Reps e carga já vêm do último treino. A carga é a soma das anilhas, sem a barra (20 kg de cada lado = 40 kg). Toque no círculo para concluir e começar o descanso.',
+        texto: 'Reps e carga já vêm do último treino. A carga é todo o peso, sem a barra: 20 kg de cada lado = 40 kg; dois halteres de 15 kg = 30 kg. Toque no círculo para concluir e começar o descanso.',
       },
       {
         alvo: 'treino-finalizar',
